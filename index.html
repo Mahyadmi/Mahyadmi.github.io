@@ -24,7 +24,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2300a86b'/><text x='50%25' y='56%25' font-family='Arial' font-weight='800' font-size='26' fill='%23ffffff' text-anchor='middle' dominant-baseline='middle'>MM</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Mahyad Mirzabagheri","url":"https://mahyadmi.github.io/",
    "jobTitle":"IT Specialist & Software Engineer","image":"https://mahyadmi.github.io/assets/og-image.png",
@@ -98,8 +99,8 @@
           </div>
         </div>
         <ul class="socials rv">
-          <li><a href="https://www.linkedin.com/in/mahyad-mirzabagheri" target="_blank" rel="noopener" aria-label="LinkedIn"><svg><use href="#i-in"/></svg></a></li>
-          <li><a href="https://github.com/Mahyadmi" target="_blank" rel="noopener" aria-label="GitHub"><svg><use href="#i-gh"/></svg></a></li>
+          <li><a href="https://www.linkedin.com/in/mahyad-mirzabagheri" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg><use href="#i-in"/></svg></a></li>
+          <li><a href="https://github.com/Mahyadmi" target="_blank" rel="noopener" aria-label="GitHub profile"><svg><use href="#i-gh"/></svg></a></li>
           <li><a href="mailto:mahyad.mirzabagheri@gmail.com" aria-label="Email"><svg><use href="#i-mail"/></svg></a></li>
           <li class="where"><svg><use href="#i-pin"/></svg> Stoke-on-Trent, UK</li>
         </ul>
@@ -290,7 +291,7 @@
             <div class="chips sm"><span>Python</span><span>FastAPI</span><span>Docker Compose</span><span>PostgreSQL</span><span>Redis</span><span>MinIO</span><span>Nginx</span><span>AWS Lambda</span><span>Step Functions</span></div>
             <div class="cta">
               <a class="btn mag" href="https://mahyadmi.github.io/microservice-antipattern-detector/presentation/" target="_blank" rel="noopener">Presentation &amp; demo <svg class="ic"><use href="#i-arrow"/></svg></a>
-              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/microservice-antipattern-detector" target="_blank" rel="noopener">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/microservice-antipattern-detector" target="_blank" rel="noopener" aria-label="Anti-Pattern Detector code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
             </div>
           </div>
           <div class="arch" aria-label="Architecture of the anti-pattern detector" data-edges="web>api,api>sonar,api>archu,api>roslyn,api>redis,api>minio,sonar>pg,archu>pg,roslyn>pg">
@@ -311,7 +312,7 @@
             <p>A banking app for Android, iOS, macOS and Windows with <strong>two-factor sign-in</strong>, account-to-account transfers, <strong>admin approval</strong> for large payments and <strong>fraud alerts</strong> when a transfer comes from a new location. Built for my MSc Critical Systems module, then refactored into a tested, layered codebase.</p>
             <ul class="metrics"><li><b>57</b><span>automated tests</span></li><li><b>4</b><span>platforms</span></li><li><b>2FA</b><span>email sign-in codes</span></li></ul>
             <div class="chips sm"><span>C#</span><span>.NET MAUI</span><span>MVVM</span><span>SQLite</span><span>xUnit</span><span>GitHub Actions</span><span>PBKDF2</span></div>
-            <div class="cta"><a class="btn mag" href="https://github.com/Mahyadmi/SimpleBankApp" target="_blank" rel="noopener">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+            <div class="cta"><a class="btn mag" href="https://github.com/Mahyadmi/SimpleBankApp" target="_blank" rel="noopener" aria-label="Simple Bank App code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a></div>
           </div>
           <div class="arch" aria-label="Architecture of the Simple Bank App" data-edges="views>vm,vm>core,core>sqlite,core>smtp,core>ip">
             <svg class="wires" aria-hidden="true"></svg>
@@ -331,7 +332,7 @@
             <p>Send someone a file that can be downloaded <strong>exactly once</strong> and <strong>expires automatically</strong>. Files go straight from the browser to encrypted S3, the recipient is emailed via SES, and an atomic DynamoDB update guarantees a single download. The whole stack is defined as <strong>infrastructure as code</strong>. Built for my MSc DevOps &amp; Agile in AWS module using Scrum.</p>
             <ul class="metrics"><li><b>1</b><span>download per link</span></li><li><b>36</b><span>automated tests</span></li><li><b>5</b><span>AWS services</span></li></ul>
             <div class="chips sm"><span>Python</span><span>AWS Lambda</span><span>S3</span><span>DynamoDB</span><span>SES</span><span>API Gateway</span><span>AWS SAM</span><span>pytest</span></div>
-            <div class="cta"><a class="btn mag" href="https://github.com/Mahyadmi/secure-file-share-aws" target="_blank" rel="noopener">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+            <div class="cta"><a class="btn mag" href="https://github.com/Mahyadmi/secure-file-share-aws" target="_blank" rel="noopener" aria-label="File sharing service code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a></div>
           </div>
           <div class="arch" aria-label="Architecture of the one-time file sharing service" data-edges="web>gw,gw>up,gw>notify,gw>down,up>s3,up>ddb,notify>ses,down>ddb,down>s3">
             <svg class="wires" aria-hidden="true"></svg>
@@ -353,7 +354,7 @@
             <div class="chips sm"><span>TypeScript</span><span>Next.js</span><span>React</span><span>Tailwind CSS</span><span>Web Crypto</span><span>PWA</span><span>Vitest</span><span>GitHub Actions</span></div>
             <div class="cta">
               <a class="btn mag" href="https://mahyadmi.github.io/dose-relay/" target="_blank" rel="noopener">Live demo <svg class="ic"><use href="#i-arrow"/></svg></a>
-              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/dose-relay" target="_blank" rel="noopener">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/dose-relay" target="_blank" rel="noopener" aria-label="DoseRelay code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
             </div>
           </div>
           <div class="arch" aria-label="Architecture of DoseRelay" data-edges="screens>rules,rules>store,rules>aes,rules>cal">
@@ -495,8 +496,8 @@
           <button class="btn btn-dark mag" id="copyEmail" data-email="mahyad.mirzabagheri@gmail.com">Copy email</button>
         </div>
         <ul class="c-links rv">
-          <li><a href="https://www.linkedin.com/in/mahyad-mirzabagheri" target="_blank" rel="noopener"><svg><use href="#i-in"/></svg> LinkedIn</a></li>
-          <li><a href="https://github.com/Mahyadmi" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg> GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/mahyad-mirzabagheri" target="_blank" rel="noopener"><svg><use href="#i-in"/></svg> LinkedIn profile</a></li>
+          <li><a href="https://github.com/Mahyadmi" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg> GitHub profile</a></li>
           <li><span><svg><use href="#i-pin"/></svg> Stoke-on-Trent, Staffordshire, UK</span></li>
         </ul>
       </div>
