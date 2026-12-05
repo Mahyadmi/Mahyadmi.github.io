@@ -235,7 +235,7 @@ h3{font-size:22px;font-weight:700}
 .f2{background:var(--fill);color:#fff;border-color:transparent}
 .f2 .tag,.f2 strong,.f2 h3{color:#fff}
 .f2 .feature-info>p{color:#fff}
-.f2 .chips span{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+.f2 .chips span{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.3);color:#fff}
 .f2 .metrics li{border-color:rgba(255,255,255,.3)}.f2 .metrics span{color:#fff}
 .f2 .btn{background:#fff;color:#04140d}
 .f3{background:var(--pink);color:var(--pink-ink);border-color:transparent}
