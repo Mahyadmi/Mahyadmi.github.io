@@ -563,3 +563,36 @@ out.insertAdjacentHTML('beforeend', L('Mahyad OS 2.1 — portfolio shell', 'k') 
 const termIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { termIO.disconnect(); setTimeout(() => typeRun('whoami'), 500); } }, { threshold: 0.5 });
 termIO.observe(out);
 }
+
+// ===== v2.2: day / night toggle (follows the system until the visitor chooses) =====
+{
+const root = document.documentElement, btn = document.getElementById('themeBtn');
+const sys = matchMedia('(prefers-color-scheme: dark)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const meta = document.querySelector('meta[name=theme-color]');
+const current = () => root.dataset.theme || (sys.matches ? 'dark' : 'light');
+function sync() {
+  const t = current();
+  btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  btn.title = t === 'dark' ? 'Light mode' : 'Dark mode';
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#04140d' : '#ffffff');
+}
+function apply(next) {
+  // Matching the system again? Forget the override so the site keeps following the device.
+  if (next === (sys.matches ? 'dark' : 'light')) { delete root.dataset.theme; try { localStorage.removeItem('theme'); } catch (e) {} }
+  else { root.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (e) {} }
+  sync();
+}
+btn.addEventListener('click', e => {
+  const next = current() === 'dark' ? 'light' : 'dark';
+  if (!document.startViewTransition || reduce) { apply(next); return; }
+  const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(() => apply(next)).ready.then(() => {
+    root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 700, easing: 'cubic-bezier(.2,.75,.15,1)', pseudoElement: '::view-transition-new(root)' });
+  });
+});
+sys.addEventListener('change', sync);
+sync();
+}

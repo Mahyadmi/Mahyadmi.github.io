@@ -436,3 +436,21 @@ code{font-family:"JetBrains Mono",monospace;font-size:.88em;padding:2px 7px;bord
 .term-chips button:hover{background:var(--fill);border-color:var(--fill);color:#fff;transform:translateY(-2px)}
 .term-chips button:last-child{background:var(--pink);color:var(--pink-ink);border-color:transparent}
 @media (max-width:600px){.term{font-size:13px}.term-out{padding:14px}.term-in{padding:8px 14px 14px}.term-in label{font-size:12px}}
+
+/* day / night toggle */
+.theme-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;transition:transform .6s var(--ease),border-color .3s}
+.theme-btn:hover{transform:rotate(25deg);border-color:var(--em)}
+.sun-moon{width:22px;height:22px;overflow:visible}
+.sun-core{transform-box:fill-box;transform-origin:center;transition:transform .6s var(--ease)}
+.moon-cut{transition:transform .6s var(--ease)}
+.rays{transform-box:view-box;transform-origin:12px 12px;transition:transform .6s var(--ease),opacity .35s}
+:root[data-theme=dark] .sun-core{transform:scale(1.75)}
+:root[data-theme=dark] .moon-cut{transform:translate(-7px,1px)}
+:root[data-theme=dark] .rays{transform:rotate(-90deg) scale(.4);opacity:0}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .sun-core{transform:scale(1.75)}
+  :root:not([data-theme=light]) .moon-cut{transform:translate(-7px,1px)}
+  :root:not([data-theme=light]) .rays{transform:rotate(-90deg) scale(.4);opacity:0}
+}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (max-width:900px){.theme-btn{margin-left:auto}.menu-btn{margin-left:0}}
