@@ -1,155 +1,565 @@
-// ===== Mahyad Mirzabagheri — Portfolio interactions =====
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ===== Mahyad Mirzabagheri — Portfolio v2 interactions =====
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-// Year
-document.getElementById('year').textContent = new Date().getFullYear();
+$('#year').textContent = new Date().getFullYear();
 
-// Nav: scrolled state + scroll progress + active link
-const nav = document.getElementById('nav');
-const progress = document.querySelector('.progress');
-const sections = [...document.querySelectorAll('main section[id]')];
-const navLinks = [...document.querySelectorAll('.links a[href^="#"]')];
-function onScroll() {
-  const y = window.scrollY;
-  nav.classList.toggle('scrolled', y > 30);
-  const h = document.documentElement.scrollHeight - innerHeight;
-  progress.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
-  let current = '';
-  sections.forEach(s => { if (y >= s.offsetTop - 160) current = s.id; });
-  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+/* ---------- hero name: letter-by-letter rise ---------- */
+const name = $('.name');
+name.setAttribute('aria-label', name.textContent.trim());
+let li = 0;
+$$('.w', name).forEach(w => {
+  const t = w.textContent;
+  w.setAttribute('aria-hidden', 'true');
+  w.innerHTML = '<span class="clip">' + [...t].map(c => `<span class="ch" style="--i:${li++}">${c}</span>`).join('') + '</span>';
+});
+
+/* ---------- split headings into words ---------- */
+$$('.split').forEach(h => {
+  const words = h.textContent.trim().split(/\s+/);
+  h.setAttribute('aria-label', h.textContent.trim());
+  h.innerHTML = words.map((w, i) => `<span class="wd" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`).join(' ');
+});
+
+/* ---------- reveal on scroll ---------- */
+$$('.stats, .bento, .skills-grid, .cases, .sites, .minis, .edu, .hero-copy, .c-links').forEach(g => {
+  $$('.rv', g).forEach((el, i) => el.style.setProperty('--d', `${Math.min(i, 8) * 0.08}s`));
+});
+$$('.bars li').forEach((li, i) => li.querySelector('i').style.setProperty('--bd', `${0.2 + i * 0.08}s`));
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  if (e.target.matches('.stat')) countUp(e.target);
+  io.unobserve(e.target);
+}), { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+$$('.rv').forEach(el => io.observe(el));
+
+/* ---------- count-up ---------- */
+function countUp(el) {
+  const b = el.querySelector('[data-count]');
+  if (!b || reduce) return;
+  const end = +b.dataset.count, suf = b.dataset.suffix || '', t0 = performance.now(), dur = 1600;
+  (function tick(t) {
+    const p = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 4);
+    b.textContent = Math.round(end * e) + suf;
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
 }
-addEventListener('scroll', onScroll, { passive: true });
+
+/* ---------- rotating role ---------- */
+const roles = ['IT Support', 'Networking', 'Microsoft 365', 'Python & C#', 'Cloud & DevOps (AWS)', 'Web Development'];
+const typed = $('#typed');
+if (!reduce) {
+  let r = 0;
+  setInterval(() => {
+    typed.classList.add('out');
+    setTimeout(() => {
+      r = (r + 1) % roles.length;
+      typed.textContent = roles[r];
+      typed.classList.remove('out'); typed.classList.add('pre');
+      requestAnimationFrame(() => requestAnimationFrame(() => typed.classList.remove('pre')));
+    }, 380);
+  }, 2400);
+}
+
+/* ---------- nav: progress, hide on scroll, active pill ---------- */
+const nav = $('#nav'), progress = $('.progress'), pill = $('.pill');
+const sections = $$('main section[id]');
+const links = $$('.links a');
+let lastY = scrollY, current = '';
+function movePill(a) {
+  if (!a) { pill.style.opacity = 0; return; }
+  const r = a.getBoundingClientRect(), p = a.closest('nav').getBoundingClientRect();
+  pill.style.width = r.width + 'px';
+  pill.style.transform = `translateX(${r.left - p.left}px)`;
+  pill.style.opacity = 1;
+}
+links.forEach(a => {
+  a.addEventListener('mouseenter', () => movePill(a));
+  a.addEventListener('mouseleave', () => movePill(links.find(l => l.classList.contains('active'))));
+});
+
+/* ---------- timeline + stacking cards ---------- */
+const tl = $('.timeline'), tlFill = $('.t-line i');
+const cards = $$('.feature');
+const stackOn = () => innerWidth > 900 && innerHeight > 760 && !reduce;
+
+function onScroll() {
+  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  progress.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+  nav.classList.toggle('scrolled', y > 20);
+  if (!$('.drawer').classList.contains('open')) nav.classList.toggle('hide', y > lastY && y > 500);
+  lastY = y;
+
+  let cur = '';
+  sections.forEach(s => { if (y >= s.offsetTop - 200) cur = s.id; });
+  if (cur !== current) {
+    current = cur;
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+    movePill(links.find(l => l.classList.contains('active')));
+  }
+
+  const r = tl.getBoundingClientRect();
+  tlFill.style.setProperty('--p', clamp((innerHeight * 0.6 - r.top) / r.height, 0, 1));
+
+  if (stackOn()) {
+    cards.forEach((c, i) => {
+      const next = cards[i + 1];
+      if (!next) { c.style.transform = ''; c.style.filter = ''; return; }
+      const d = next.getBoundingClientRect().top - c.getBoundingClientRect().top;
+      const p = clamp(1 - d / c.offsetHeight, 0, 1);
+      c.style.transform = `scale(${1 - p * 0.06})`;
+      c.style.filter = `brightness(${1 - p * 0.18})`;
+    });
+  }
+}
+addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
+addEventListener('resize', onScroll);
 onScroll();
 
-// Mobile menu
-const menuBtn = document.querySelector('.menu-btn');
-const links = document.querySelector('.links');
-menuBtn.addEventListener('click', () => {
-  const open = links.classList.toggle('open');
+/* ---------- mobile drawer ---------- */
+const menuBtn = $('.menu-btn'), drawer = $('.drawer');
+function setDrawer(open) {
   menuBtn.setAttribute('aria-expanded', open);
-});
-links.addEventListener('click', e => {
-  if (e.target.tagName === 'A') { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); }
-});
+  menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  if (open) { drawer.hidden = false; requestAnimationFrame(() => drawer.classList.add('open')); }
+  else { drawer.classList.remove('open'); setTimeout(() => { if (!drawer.classList.contains('open')) drawer.hidden = true; }, 700); }
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+menuBtn.addEventListener('click', () => setDrawer(menuBtn.getAttribute('aria-expanded') !== 'true'));
+$$('a', drawer).forEach((a, i) => { a.style.transitionDelay = `${0.15 + i * 0.05}s`; a.addEventListener('click', () => setDrawer(false)); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { setDrawer(false); dd.classList.remove('open'); } });
 
-// CV dropdown
-const dd = document.querySelector('.dropdown');
-dd.querySelector('button').addEventListener('click', e => {
+/* ---------- CV dropdown ---------- */
+const dd = $('.dropdown'), ddBtn = $('button', dd);
+ddBtn.addEventListener('click', e => {
   e.stopPropagation();
-  const open = dd.classList.toggle('open');
-  e.currentTarget.setAttribute('aria-expanded', open);
+  ddBtn.setAttribute('aria-expanded', dd.classList.toggle('open'));
 });
-document.addEventListener('click', () => dd.classList.remove('open'));
+document.addEventListener('click', () => { dd.classList.remove('open'); ddBtn.setAttribute('aria-expanded', false); });
 
-// Reveal on scroll (with stagger inside grids)
-const revealEls = document.querySelectorAll('.reveal');
-document.querySelectorAll('.skills-grid, .cards3, .stats, .about-cards, .edu-side, .hero-text').forEach(group => {
-  group.querySelectorAll('.reveal').forEach((el, i) => el.style.setProperty('--d', `${i * 0.08}s`));
-});
-const io = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if (en.isIntersecting) {
-      en.target.classList.add('in');
-      if (en.target.querySelector('[data-count]') || en.target.matches('.stat')) countUp(en.target);
-      io.unobserve(en.target);
-    }
+/* ---------- skill tabs with sliding indicator ---------- */
+const tabs = $$('.tab'), ind = $('.tab-ind');
+function moveInd(t) {
+  ind.style.width = t.offsetWidth + 'px';
+  ind.style.height = t.offsetHeight + 'px';
+  ind.style.transform = `translate(${t.offsetLeft}px,${t.offsetTop}px)`;
+}
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => { x.classList.toggle('active', x === t); x.setAttribute('aria-selected', x === t); });
+  moveInd(t);
+  const cat = t.dataset.tab;
+  $$('.skill').forEach((c, i) => {
+    const show = cat === 'all' || c.dataset.cat === cat;
+    c.classList.toggle('hide', !show);
+    c.classList.add('in');
+    if (show && !reduce) { c.classList.remove('pop'); void c.offsetWidth; c.style.animationDelay = `${i * 0.03}s`; c.classList.add('pop'); }
   });
-}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-revealEls.forEach(el => io.observe(el));
+}));
+const placeInd = () => moveInd($('.tab.active'));
+addEventListener('resize', placeInd);
+document.fonts && document.fonts.ready.then(placeInd);
+placeInd();
 
-// Count-up numbers
-function countUp(scope) {
-  scope.querySelectorAll('[data-count]').forEach(el => {
-    const end = +el.dataset.count, suffix = el.dataset.suffix || (end === 10 ? '' : '');
-    if (reduce) { el.textContent = end + suffix + (end === 10 ? '' : ''); return; }
-    const dur = 1400, t0 = performance.now();
-    (function tick(t) {
-      const p = Math.min((t - t0) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(end * eased) + suffix;
-      if (p < 1) requestAnimationFrame(tick);
-      else if (end === 10) el.textContent = '10';
-    })(t0);
-  });
-}
-
-// Typed roles
-const roles = ['IT Support Specialist', 'Software Engineer', 'Web Developer', 'Networking & VPN', 'Cloud & DevOps (AWS)'];
-const typed = document.getElementById('typed');
-if (reduce) typed.textContent = roles[0];
-else {
-  let r = 0, i = 0, del = false;
-  (function type() {
-    const word = roles[r];
-    typed.textContent = word.slice(0, i);
-    if (!del && i < word.length) i++;
-    else if (del && i > 0) i--;
-    else if (!del) { del = true; return setTimeout(type, 1600); }
-    else { del = false; r = (r + 1) % roles.length; }
-    setTimeout(type, del ? 40 : 75);
-  })();
-}
-
-// Terminal animation
-const term = document.getElementById('term');
-const lines = [
-  ['<span class="p">$</span> whoami', 400],
-  ['mahyad — IT Specialist & Software Engineer', 300],
-  ['<span class="p">$</span> cat profile.json', 400],
-  ['{', 80],
-  ['  <span class="k">"experience"</span>: <span class="s">"~10 years in IT"</span>,', 80],
-  ['  <span class="k">"degree"</span>: <span class="s">"MSc Software Eng (Distinction)"</span>,', 80],
-  ['  <span class="k">"support"</span>: [<span class="s">"Windows"</span>, <span class="s">"M365"</span>, <span class="s">"Networking"</span>],', 80],
-  ['  <span class="k">"build"</span>: [<span class="s">"Python"</span>, <span class="s">"C#/.NET"</span>, <span class="s">"Docker"</span>, <span class="s">"AWS"</span>],', 80],
-  ['  <span class="k">"location"</span>: <span class="s">"Stoke-on-Trent, UK"</span>', 80],
-  ['}', 300],
-  ['<span class="p">$</span> ./status --open-to-work', 400],
-  ['<span class="c">✔ Available for IT & software roles</span>', 0],
-];
-if (reduce) term.innerHTML = lines.map(l => l[0]).join('\n');
-else {
-  let n = 0;
-  (function next() {
-    if (n >= lines.length) return;
-    term.innerHTML += (n ? '\n' : '') + lines[n][0];
-    setTimeout(next, lines[n++][1] + 120);
-  })();
-}
-
-// 3D tilt on terminal
-const tilt = document.querySelector('.tilt');
-if (tilt && !reduce && matchMedia('(hover:hover)').matches) {
-  const wrap = tilt.parentElement;
-  wrap.addEventListener('mousemove', e => {
-    const r = wrap.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    tilt.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
-  });
-  wrap.addEventListener('mouseleave', () => tilt.style.transform = '');
-}
-
-// Spotlight on skill cards
-document.querySelectorAll('.skill-card').forEach(c => c.addEventListener('mousemove', e => {
+/* ---------- spotlight on skill cards ---------- */
+$$('.skill').forEach(c => c.addEventListener('pointermove', e => {
   const r = c.getBoundingClientRect();
   c.style.setProperty('--mx', `${e.clientX - r.left}px`);
   c.style.setProperty('--my', `${e.clientY - r.top}px`);
 }));
 
-// Skill tabs
-document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  tab.classList.add('active');
-  const cat = tab.dataset.tab;
-  document.querySelectorAll('.skill-card').forEach(c => {
-    c.classList.toggle('hide', cat !== 'all' && c.dataset.cat !== cat);
-    c.classList.add('in');
+/* ---------- magnetic buttons ---------- */
+if (fine && !reduce) $$('.mag').forEach(b => {
+  b.addEventListener('pointermove', e => {
+    const r = b.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width / 2) * 0.22, y = (e.clientY - r.top - r.height / 2) * 0.3;
+    b.style.transform = `translate(${x}px,${y}px)`;
   });
-}));
-
-// Copy email
-const toast = document.querySelector('.toast');
-document.getElementById('copyEmail').addEventListener('click', async e => {
-  try { await navigator.clipboard.writeText(e.currentTarget.dataset.email); toast.textContent = 'Email copied to clipboard ✓'; }
-  catch { toast.textContent = e.currentTarget.dataset.email; }
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2200);
+  b.addEventListener('pointerleave', () => {
+    b.style.transition = 'transform .6s cubic-bezier(.2,.75,.15,1)';
+    b.style.transform = '';
+    setTimeout(() => b.style.transition = '', 600);
+  });
 });
+
+/* ---------- copy email ---------- */
+const toast = $('.toast');
+$('#copyEmail').addEventListener('click', async e => {
+  const email = e.currentTarget.dataset.email;
+  try { await navigator.clipboard.writeText(email); toast.textContent = 'Email copied to clipboard'; }
+  catch { toast.textContent = email; }
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2400);
+});
+
+/* ---------- network map canvas ---------- */
+const cv = $('#net'), ctx = cv.getContext('2d'), wrap = cv.parentElement, pingEl = $('#ping');
+const labels = ['Windows', 'Microsoft 365', 'TCP/IP', 'DNS', 'Python', 'C# / .NET', 'FastAPI', 'Docker', 'AWS', 'SQL', 'WordPress', 'GitHub Actions'];
+let W = 0, H = 0, dpr = 1, nodes = [], edges = [], packets = [], mouse = { x: -999, y: -999 }, col = {};
+function readColours() {
+  const cs = getComputedStyle(document.body);
+  col = { em: cs.getPropertyValue('--em').trim() || '#00a86b', ink: getComputedStyle(document.body).color, line: cs.getPropertyValue('--line').trim(), card: cs.getPropertyValue('--card').trim(), pink: '#ffd6e0' };
+  // light-dark() values resolve through a probe element
+  const p = document.createElement('i'); p.style.display = 'none'; document.body.appendChild(p);
+  ['em', 'line', 'card', 'mute'].forEach(k => { p.style.color = `var(--${k})`; col[k] = getComputedStyle(p).color; });
+  p.remove();
+}
+function build() {
+  const r = wrap.getBoundingClientRect();
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = W * 0.5, cy = H * 0.46, small = W < 520;
+  nodes = [{ x: cx, y: cy, ox: cx, oy: cy, r: small ? 36 : 44, label: 'Mahyad', hub: true }];
+  const n = small ? 8 : labels.length, R1 = Math.min(W, H) * (small ? 0.36 : 0.37);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2 + (i % 2 ? 0.12 : -0.08);
+    const rr = R1 * (i % 2 ? 0.78 : 1.02);
+    const x = cx + Math.cos(a) * rr * (W > H ? 1.15 : 1), y = cy + Math.sin(a) * rr;
+    nodes.push({ x, y, ox: x, oy: y, r: 6, label: labels[i], ph: Math.random() * 6.28 });
+  }
+  for (let i = 0; i < (small ? 14 : 26); i++) {
+    const x = Math.random() * W, y = Math.random() * H;
+    nodes.push({ x, y, ox: x, oy: y, r: 2.2, ph: Math.random() * 6.28, dot: true });
+  }
+  edges = [];
+  const lab = nodes.filter(n => n.label && !n.hub);
+  lab.forEach((a, i) => { edges.push([nodes[0], a]); edges.push([a, lab[(i + 1) % lab.length]]); });
+  nodes.filter(n => n.dot).forEach(d => {
+    let best = null, bd = 1e9;
+    lab.forEach(l => { const dd = Math.hypot(l.ox - d.ox, l.oy - d.oy); if (dd < bd) { bd = dd; best = l; } });
+    if (bd < 170) edges.push([d, best]);
+  });
+  packets = [];
+  for (let i = 0; i < (small ? 7 : 12); i++) spawn(true);
+}
+function spawn(rand) {
+  const e = edges[(Math.random() * edges.length) | 0];
+  packets.push({ e, t: rand ? Math.random() : 0, v: 0.004 + Math.random() * 0.006, rev: Math.random() < 0.5, pink: Math.random() < 0.3 });
+}
+function tagPill(x, y, text, hub) {
+  ctx.font = `${hub ? 800 : 600} ${hub ? 14 : 13}px "Schibsted Grotesk", system-ui, sans-serif`;
+  const w = ctx.measureText(text).width + (hub ? 0 : 20), h = 28;
+  if (hub) { ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 1); return; }
+  let tx = x - w / 2, ty = y + 12;
+  tx = clamp(tx, 6, W - w - 6); ty = clamp(ty, 6, H - h - 6);
+  ctx.fillStyle = col.card; ctx.strokeStyle = col.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(tx, ty, w, h, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col.ink || '#000'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, tx + 10, ty + h / 2 + 1);
+}
+let t = 0, lastPing = 0, pingIdx = 0;
+function frame() {
+  t += 1;
+  ctx.clearRect(0, 0, W, H);
+  nodes.forEach(n => {
+    if (n.hub) return;
+    const wob = reduce ? 0 : 1;
+    let tx = n.ox + Math.sin(t * 0.012 + n.ph) * 6 * wob, ty = n.oy + Math.cos(t * 0.01 + n.ph) * 6 * wob;
+    const dx = n.x - mouse.x, dy = n.y - mouse.y, d = Math.hypot(dx, dy);
+    if (d < 120 && !reduce) { tx += dx / d * (120 - d) * 0.5; ty += dy / d * (120 - d) * 0.5; }
+    n.x += (tx - n.x) * 0.08; n.y += (ty - n.y) * 0.08;
+  });
+  ctx.lineWidth = 1.2;
+  edges.forEach(([a, b]) => {
+    ctx.strokeStyle = col.line; ctx.globalAlpha = a.hub || b.hub ? 1 : 0.8;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+  if (!reduce) packets.forEach((p, i) => {
+    p.t += p.v;
+    if (p.t >= 1) { packets.splice(i, 1); spawn(false); return; }
+    const [a, b] = p.rev ? [p.e[1], p.e[0]] : p.e;
+    const x = a.x + (b.x - a.x) * p.t, y = a.y + (b.y - a.y) * p.t;
+    ctx.fillStyle = p.pink ? '#ff8fab' : col.em;
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.28); ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+  nodes.forEach(n => {
+    if (n.dot) { ctx.fillStyle = col.mute; ctx.globalAlpha = .5; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; return; }
+    if (n.hub) {
+      const pulse = reduce ? 0 : (t % 140) / 140;
+      ctx.strokeStyle = col.em; ctx.globalAlpha = 1 - pulse; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r + pulse * 46, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = col.em; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.28); ctx.fill();
+      tagPill(n.x, n.y, n.label, true); return;
+    }
+    const active = n === nodes[pingIdx];
+    ctx.fillStyle = active ? '#ff8fab' : col.em;
+    ctx.beginPath(); ctx.arc(n.x, n.y, active ? n.r + 2 : n.r, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = col.card; ctx.lineWidth = 3; ctx.stroke();
+    tagPill(n.x, n.y, n.label);
+  });
+  if (!reduce && t - lastPing > 110) {
+    lastPing = t;
+    const lab = nodes.filter(n => n.label && !n.hub);
+    const n = lab[(Math.random() * lab.length) | 0];
+    pingIdx = nodes.indexOf(n);
+    pingEl.textContent = `ping ${n.label.toLowerCase()} — ${(Math.random() * 14 + 4).toFixed(1)} ms`;
+  }
+  if (!reduce && visible) requestAnimationFrame(frame);
+}
+let visible = true;
+new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(frame); }).observe(cv);
+wrap.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+wrap.addEventListener('pointerleave', () => mouse = { x: -999, y: -999 });
+const ro = new ResizeObserver(() => { readColours(); build(); if (reduce) frame(); });
+ro.observe(wrap);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColours);
+new MutationObserver(readColours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColours(); build();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { requestAnimationFrame(frame); });
+}
+
+// ===== v2.1: troubleshooting flow, live architecture diagrams, terminal =====
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- 1. How I fix problems ---------- */
+const steps = [
+  { t: 'Report', s: 'Listen first', h: 'Listen, then ask the right questions',
+    d: 'I let the person explain what happened in their own words, then ask structured questions: what changed, when it started and who else is affected.',
+    ex: 'Office and site staff kept reporting the same hardware, software and connectivity faults, and each one was being diagnosed from scratch.', src: 'Support · Arvin Bokhar Heating Industries' },
+  { t: 'Diagnose', s: 'Test, don’t guess', h: 'Reproduce it and test it',
+    d: 'I reproduce the fault and run checks that separate hardware, software and network causes, instead of guessing.',
+    ex: 'I wrote diagnostic test scripts so common faults could be identified quickly rather than worked out from the beginning each time.', src: 'Support · Process' },
+  { t: 'Isolate', s: 'Find the cause', h: 'Narrow it to the real cause',
+    d: 'I narrow the problem down to one component before changing anything, so the fix targets the cause and not just the symptom.',
+    ex: 'The company website was receiving suspicious requests. I reviewed the traffic and traced it to specific malicious IP addresses.', src: 'Security · arvinbokhar.ir' },
+  { t: 'Fix', s: 'Resolve or escalate', h: 'Fix it, or escalate it cleanly',
+    d: 'Most issues I resolve at first contact. When something needs another team, I escalate with clear notes so nobody has to start again.',
+    ex: 'I set up firewall rules to block the offending IP addresses and hardened the WordPress installation.', src: 'Security · arvinbokhar.ir' },
+  { t: 'Document', s: 'Write it down', h: 'Record it for next time',
+    d: 'I record the fault, its cause and the fix in a shared knowledge base, so the next person can solve it in minutes.',
+    ex: 'Each fault and its fix went into a shared support knowledge base, so most repeat issues could be fixed at first contact.', src: 'Support · Process' },
+  { t: 'Prevent', s: 'Stop it returning', h: 'Make sure it doesn’t come back',
+    d: 'I look for the change that stops the problem returning: a setting, an update, a better process or a clear guide.',
+    ex: 'For a slow six-language website, I set up and tuned WP Rocket caching so pages load faster and the server handles more visitors.', src: 'Performance · arvinbokhar.ir' },
+];
+const flow = $('.flow'), panel = $('#flowPanel'), timer = $('.fp-timer i');
+flow.insertAdjacentHTML('beforeend', steps.map((s, i) =>
+  `<button type="button" class="fstep" role="tab" id="fs${i}" aria-controls="flowPanel" aria-selected="false"><span class="fnum">${i + 1}</span><b>${s.t}</b><small>${s.s}</small></button>`).join(''));
+const fbtns = $$('.fstep', flow);
+let fi = -1, auto = !reduce, fTimer = null, fVisible = false;
+function showStep(i) {
+  fi = i;
+  const s = steps[i];
+  fbtns.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.classList.toggle('done', j < i); b.tabIndex = j === i ? 0 : -1; });
+  flow.style.setProperty('--fp', i / (steps.length - 1));
+  $('.flow-track i').style.setProperty('--fp', i / (steps.length - 1));
+  panel.setAttribute('aria-labelledby', 'fs' + i);
+  $('.fp-step', panel).textContent = `Step ${i + 1} of ${steps.length}`;
+  $('h4', panel).textContent = s.h;
+  $('.fp-text', panel).textContent = s.d;
+  $('.fp-example', panel).textContent = s.ex;
+  $('.fp-src', panel).textContent = s.src;
+  panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
+  timer.classList.remove('run'); void timer.offsetWidth;
+  clearTimeout(fTimer);
+  if (auto && fVisible) { timer.classList.add('run'); fTimer = setTimeout(() => showStep((fi + 1) % steps.length), 6000); }
+}
+fbtns.forEach((b, i) => {
+  b.addEventListener('click', () => { auto = false; showStep(i); });
+  b.addEventListener('keydown', e => {
+    const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!k) return;
+    e.preventDefault(); auto = false;
+    const n = (i + k + steps.length) % steps.length; showStep(n); fbtns[n].focus();
+  });
+});
+panel.addEventListener('pointerenter', () => { clearTimeout(fTimer); timer.classList.remove('run'); });
+panel.addEventListener('pointerleave', () => { if (auto) showStep(fi); });
+const flowIO = new IntersectionObserver(([e]) => { fVisible = e.isIntersecting; if (fVisible) showStep(fi < 0 ? 0 : fi); else clearTimeout(fTimer); }, { threshold: 0.35 });
+flowIO.observe(panel);
+showStep(0);
+
+/* ---------- 2. Live architecture diagrams ---------- */
+$$('.arch').forEach(arch => {
+  const svg = $('.wires', arch), info = $('.arch-info', arch);
+  const nodes = Object.fromEntries($$('.node', arch).map(n => [n.dataset.id, n]));
+  const edges = arch.dataset.edges.split(',').map(p => p.split('>'));
+  let paths = [], packets = [], running = false, inView = false, locked = null;
+  const NS = 'http://www.w3.org/2000/svg';
+  function draw() {
+    svg.innerHTML = '';
+    paths = edges.map(([a, b]) => {
+      const A = nodes[a], B = nodes[b];
+      const x1 = A.parentElement.offsetLeft + A.offsetLeft + A.offsetWidth / 2, y1 = A.parentElement.offsetTop + A.offsetTop + A.offsetHeight;
+      const x2 = B.parentElement.offsetLeft + B.offsetLeft + B.offsetWidth / 2, y2 = B.parentElement.offsetTop + B.offsetTop;
+      const my = (y1 + y2) / 2;
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
+      p.dataset.a = a; p.dataset.b = b;
+      svg.appendChild(p);
+      return p;
+    });
+    packets = paths.map((p, i) => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', 3.4);
+      svg.appendChild(c);
+      return { c, p, len: p.getTotalLength(), t: (i * 0.37) % 1, v: 0.006 + (i % 3) * 0.0015 };
+    });
+    packets.forEach(pk => { const pt = pk.p.getPointAtLength(pk.t * pk.len); pk.c.setAttribute('cx', pt.x); pk.c.setAttribute('cy', pt.y); });
+    if (locked) highlight(locked);
+  }
+  function tick() {
+    if (!inView || reduce) { running = false; return; }
+    packets.forEach(pk => {
+      pk.t = (pk.t + pk.v) % 1;
+      const pt = pk.p.getPointAtLength(pk.t * pk.len);
+      pk.c.setAttribute('cx', pt.x); pk.c.setAttribute('cy', pt.y);
+    });
+    requestAnimationFrame(tick);
+  }
+  function highlight(id) {
+    const n = nodes[id];
+    arch.classList.add('focus');
+    const linked = new Set([id]);
+    paths.forEach((p, i) => {
+      const hot = p.dataset.a === id || p.dataset.b === id;
+      p.classList.toggle('hot', hot); packets[i].c.classList.toggle('hot', hot);
+      if (hot) { linked.add(p.dataset.a); linked.add(p.dataset.b); }
+    });
+    Object.entries(nodes).forEach(([k, el]) => el.classList.toggle('lit', linked.has(k)));
+    info.innerHTML = `<b>${esc(n.firstChild.textContent.trim())}</b>${esc(n.dataset.info)}`;
+  }
+  function clear() {
+    arch.classList.remove('focus');
+    paths.forEach((p, i) => { p.classList.remove('hot'); packets[i].c.classList.remove('hot'); });
+    Object.values(nodes).forEach(el => el.classList.remove('lit'));
+    info.textContent = 'Hover or tap any part to see what it does.';
+  }
+  Object.entries(nodes).forEach(([id, el]) => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') highlight(id); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') locked ? highlight(locked) : clear(); });
+    el.addEventListener('focus', () => highlight(id));
+    el.addEventListener('blur', () => { if (!locked) clear(); });
+    el.addEventListener('click', () => { if (locked === id) { locked = null; clear(); } else { locked = id; highlight(id); } });
+  });
+  const archRO = new ResizeObserver(draw); archRO.observe(arch);
+  const archIO = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView && !running) { running = true; requestAnimationFrame(tick); } });
+  archIO.observe(arch);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+});
+
+/* ---------- 3. Interactive terminal ---------- */
+const out = $('#termOut'), form = $('#termForm'), input = $('#termInput');
+const L = (html, cls = '') => `<div${cls ? ` class="${cls}"` : ''}>${html}</div>`;
+const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+const sections = ['about', 'skills', 'experience', 'projects', 'education', 'terminal', 'contact'];
+const cmds = {
+  help: () => [
+    L('Available commands:', 'k'),
+    L('  <span class="p">whoami</span>       who I am, in one line'),
+    L('  <span class="p">skills</span>       what I work with'),
+    L('  <span class="p">experience</span>   where I have worked'),
+    L('  <span class="p">projects</span>     things I have built, with links'),
+    L('  <span class="p">education</span>    degrees, papers and certificates'),
+    L('  <span class="p">cv</span>           download my CVs'),
+    L('  <span class="p">contact</span>      how to reach me'),
+    L('  <span class="p">open</span> &lt;name&gt;  jump to a section, e.g. open projects'),
+    L('  <span class="p">ls</span> · <span class="p">ping</span> · <span class="p">date</span> · <span class="p">clear</span>'),
+    L('Tip: try <span class="p">sudo hire mahyad</span>', 'm'),
+  ],
+  whoami: () => [
+    L('<span class="k">Mahyad Mirzabagheri</span> — IT Specialist &amp; Software Engineer'),
+    L('Stoke-on-Trent, UK · ~10 years in IT · MSc Software Engineering (Distinction)', 'm'),
+    L('Open to IT Support / IT Specialist and Junior Software Engineer / Web Developer roles.'),
+  ],
+  skills: () => [
+    L('IT &amp; networking', 'k'), L('  1st &amp; 2nd line support · Windows 10/11 · Microsoft 365 · TCP/IP · DNS · DHCP · subnetting · LAN / Wi-Fi'),
+    L('Software &amp; web', 'k'), L('  Python · C# / .NET MAUI · JavaScript · SQL · FastAPI · REST APIs · WordPress'),
+    L('Cloud &amp; DevOps', 'k'), L('  AWS Lambda · S3 · DynamoDB · API Gateway · SES · Docker · GitHub Actions · AWS SAM'),
+  ],
+  experience: () => [
+    L('<span class="k">Oct 2025 — now</span>  Sortation Associate · Amazon UK, DST1 Stoke-on-Trent'),
+    L('<span class="k">2017 — 2024</span>     IT Specialist (Support &amp; Web) · Arvin Bokhar Heating Industries'),
+    L('<span class="k">2015 — 2016</span>     WordPress Developer (part-time) · Farstech Co.'),
+  ],
+  projects: () => [
+    L('Microservice Anti-Pattern Detector  <span class="m">100% precision · MSc dissertation</span>'), L('  ' + link('https://mahyadmi.github.io/microservice-antipattern-detector/presentation/', 'demo') + '  ' + link('https://github.com/Mahyadmi/microservice-antipattern-detector', 'code')),
+    L('Simple Bank App  <span class="m">.NET MAUI · 57 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/SimpleBankApp', 'code')),
+    L('Secure One-Time File Sharing  <span class="m">AWS serverless · 36 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/secure-file-share-aws', 'code')),
+    L('DoseRelay  <span class="m">Next.js PWA · 29 tests</span>'), L('  ' + link('https://mahyadmi.github.io/dose-relay/', 'demo') + '  ' + link('https://github.com/Mahyadmi/dose-relay', 'code')),
+    L('Live sites: ' + link('https://mananshahidi.ir/', 'mananshahidi.ir') + '  ' + link('https://arvinbokhar.ir/', 'arvinbokhar.ir')),
+  ],
+  education: () => [
+    L('<span class="k">MSc Software Engineering</span> — Distinction · University of Staffordshire · 2024–2025'),
+    L('<span class="k">BSc Computer Engineering</span> — Islamic Azad University, North Tehran Branch · 2012–2016'),
+    L('2 published conference papers (2020) · 5 Coursera certificates (IBM, Figma)', 'm'),
+  ],
+  cv: () => [
+    L(link('assets/Mahyad_Mirzabagheri_CV_IT_Specialist.pdf', 'Mahyad_Mirzabagheri_CV_IT_Specialist.pdf')),
+    L(link('assets/Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf', 'Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf')),
+  ],
+  contact: () => [
+    L('email     <a href="mailto:mahyad.mirzabagheri@gmail.com">mahyad.mirzabagheri@gmail.com</a>'),
+    L('linkedin  ' + link('https://www.linkedin.com/in/mahyad-mirzabagheri', 'linkedin.com/in/mahyad-mirzabagheri')),
+    L('github    ' + link('https://github.com/Mahyadmi', 'github.com/Mahyadmi')),
+  ],
+  ls: () => [L(sections.map(s => `<span class="k">${s}/</span>`).join('  ') + '  cv.pdf')],
+  date: () => [L(new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }))],
+  ping: () => {
+    const ms = () => (Math.random() * 12 + 4).toFixed(1);
+    return [L('PING mahyad.uk: 56 data bytes'), ...[1, 2, 3].map(i => L(`64 bytes: icmp_seq=${i} ttl=64 time=${ms()} ms`, 'm')), L('Status: online and available for work ✔', 'k')];
+  },
+  sudo: args => /hire/.test(args)
+    ? [L('[sudo] password for recruiter: ********', 'm'), L('✔ Access granted. Great choice.', 'k'), L('Next step: email <a href="mailto:mahyad.mirzabagheri@gmail.com">mahyad.mirzabagheri@gmail.com</a>')]
+    : [L('Nice try. Only <span class="p">sudo hire mahyad</span> is allowed here.', 'e')],
+  open: args => {
+    const s = sections.find(x => x.startsWith((args || '').toLowerCase().trim()) && args.trim());
+    if (!s) return [L('Usage: open &lt;' + sections.join('|') + '&gt;', 'e')];
+    setTimeout(() => document.getElementById(s).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 350);
+    return [L(`Opening ${s}…`, 'm')];
+  },
+  clear: () => { out.innerHTML = ''; return []; },
+};
+const aliases = { about: 'whoami', hire: 'sudo', email: 'contact', resume: 'cv', exit: 'clear', '?': 'help' };
+const hist = []; let hi = 0;
+function run(raw) {
+  const line = raw.trim();
+  if (!line) return;
+  hist.push(line); hi = hist.length;
+  out.insertAdjacentHTML('beforeend', L(esc(line), 'cmd'));
+  const [name, ...rest] = line.split(/\s+/);
+  const key = aliases[name.toLowerCase()] || name.toLowerCase();
+  const fn = cmds[key];
+  const res = fn ? fn(rest.join(' ')) : [L(`command not found: ${esc(name)}. Type <span class="p">help</span> to see what I can do.`, 'e')];
+  out.insertAdjacentHTML('beforeend', res.join('') + '<div class="gap"></div>');
+  out.scrollTop = out.scrollHeight;
+}
+form.addEventListener('submit', e => { e.preventDefault(); run(input.value); input.value = ''; });
+input.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' && hist.length) { e.preventDefault(); hi = Math.max(0, hi - 1); input.value = hist[hi]; }
+  else if (e.key === 'ArrowDown' && hist.length) { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] || ''; }
+  else if (e.key === 'Tab' && input.value.trim()) {
+    const m = Object.keys(cmds).filter(c => c.startsWith(input.value.trim().toLowerCase()));
+    if (m.length) { e.preventDefault(); if (m.length === 1) input.value = m[0] + ' '; else out.insertAdjacentHTML('beforeend', L(m.join('  '), 'm')); out.scrollTop = out.scrollHeight; }
+  } else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.innerHTML = ''; }
+});
+$('.term-out').addEventListener('click', () => { if (!getSelection().toString()) input.focus({ preventScroll: true }); });
+let typing = false;
+function typeRun(cmd) {
+  if (typing) return;
+  if (reduce) { run(cmd); return; }
+  typing = true; input.value = ''; let i = 0;
+  (function step() {
+    input.value = cmd.slice(0, ++i);
+    if (i < cmd.length) setTimeout(step, 45 + Math.random() * 40);
+    else setTimeout(() => { run(cmd); input.value = ''; typing = false; }, 250);
+  })();
+}
+$$('.term-chips button').forEach(b => b.addEventListener('click', () => typeRun(b.dataset.cmd)));
+out.insertAdjacentHTML('beforeend', L('Mahyad OS 2.1 — portfolio shell', 'k') + L('Type <span class="p">help</span> to list commands.', 'm') + '<div class="gap"></div>');
+const termIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { termIO.disconnect(); setTimeout(() => typeRun('whoami'), 500); } }, { threshold: 0.5 });
+termIO.observe(out);
+}
