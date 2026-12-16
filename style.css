@@ -28,7 +28,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 ul,ol{list-style:none}
@@ -88,6 +88,7 @@ h3{font-size:22px;font-weight:700}
 .dropdown.open .chev{transform:rotate(180deg)}
 .dropdown .menu{position:absolute;top:calc(100% + 10px);left:0;min-width:280px;padding:8px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:20;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:20% 0;transition:.3s var(--ease)}
 .dropdown.open .menu{opacity:1;visibility:visible;transform:none}
+@media (max-width:600px){.cta{position:relative}.dropdown{position:static}.dropdown .menu{left:0;right:auto;min-width:0;width:min(300px,100%)}}
 .menu a{display:block;padding:12px 14px;border-radius:12px;transition:background .2s}
 .menu a:hover{background:var(--bg2)}
 .menu b{display:block;font-weight:600}
