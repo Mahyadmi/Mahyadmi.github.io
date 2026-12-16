@@ -101,7 +101,7 @@
         <ul class="socials rv">
           <li><a href="https://www.linkedin.com/in/mahyad-mirzabagheri" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg><use href="#i-in"/></svg></a></li>
           <li><a href="https://github.com/Mahyadmi" target="_blank" rel="noopener" aria-label="GitHub profile"><svg><use href="#i-gh"/></svg></a></li>
-          <li><a href="mailto:mahyad.mirzabagheri@gmail.com" aria-label="Email"><svg><use href="#i-mail"/></svg></a></li>
+          <li><a href="mailto:me@mahyad.uk" aria-label="Email"><svg><use href="#i-mail"/></svg></a></li>
           <li class="where"><svg><use href="#i-pin"/></svg> Stoke-on-Trent, UK</li>
         </ul>
       </div>
@@ -491,16 +491,67 @@
       <div class="contact-in">
         <p class="kicker rv">Contact</p>
         <h2 class="big rv split">Let's work together.</h2>
-        <p class="rv">I'm open to <strong>IT Support / IT Specialist</strong> and <strong>Junior Software Engineer / Web Developer</strong> roles across the UK. The quickest way to reach me is by email.</p>
-        <div class="mailrow rv">
-          <a class="mail mag" href="mailto:mahyad.mirzabagheri@gmail.com">mahyad.mirzabagheri@gmail.com</a>
-          <button class="btn btn-dark mag" id="copyEmail" data-email="mahyad.mirzabagheri@gmail.com">Copy email</button>
+        <div class="contact-grid">
+          <div class="contact-copy">
+            <p class="rv">I'm open to <strong>IT Support / IT Specialist</strong> and <strong>Junior Software Engineer / Web Developer</strong> roles across the UK. Send me a message and I'll get back to you, usually within a day.</p>
+            <ul class="c-links rv">
+              <li><a href="mailto:me@mahyad.uk"><svg><use href="#i-mail"/></svg> me@mahyad.uk</a></li>
+              <li><a href="https://www.linkedin.com/in/mahyad-mirzabagheri" target="_blank" rel="noopener"><svg><use href="#i-in"/></svg> LinkedIn profile</a></li>
+              <li><a href="https://github.com/Mahyadmi" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg> GitHub profile</a></li>
+              <li><span><svg><use href="#i-pin"/></svg> Stoke-on-Trent, Staffordshire, UK</span></li>
+            </ul>
+          </div>
+
+          <form class="cform rv" id="contactForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
+            <div class="cform-head">
+              <span class="cform-dot" aria-hidden="true"></span>
+              <span class="mono">new_message.txt</span>
+            </div>
+            <input type="hidden" name="access_key" value="94ec9349-00fa-4ef7-9b6a-ba18e81c26a8">
+            <input type="hidden" name="subject" value="New message from mahyad.uk">
+            <input type="hidden" name="from_name" value="mahyad.uk contact form">
+            <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="frow">
+              <div class="field">
+                <input id="cf-name" name="name" type="text" placeholder=" " autocomplete="name" required maxlength="100">
+                <label for="cf-name">Your name</label>
+              </div>
+              <div class="field">
+                <input id="cf-email" name="email" type="email" placeholder=" " autocomplete="email" required maxlength="150">
+                <label for="cf-email">Email address</label>
+              </div>
+            </div>
+            <div class="field">
+              <input id="cf-company" name="company" type="text" placeholder=" " autocomplete="organization" maxlength="120">
+              <label for="cf-company">Company <em>(optional)</em></label>
+            </div>
+            <div class="field">
+              <textarea id="cf-msg" name="message" rows="5" placeholder=" " required maxlength="4000"></textarea>
+              <label for="cf-msg">Your message</label>
+              <span class="count mono" aria-hidden="true"><b>0</b>/4000</span>
+            </div>
+
+            <div class="cform-foot">
+              <div class="captcha-box">
+                <div class="h-captcha" data-captcha="true" data-sitekey="50b2fe65-b00b-4b9e-ad62-3ba471098be2" data-theme="dark"></div>
+              </div>
+              <button class="btn btn-dark send mag" type="submit">
+                <span class="send-label">Send message</span>
+                <svg class="send-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3L3 11.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span class="spin" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="cform-status" role="status" aria-live="polite"></p>
+
+            <div class="cform-done" aria-hidden="true">
+              <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+              <h3>Message sent!</h3>
+              <p>Thanks for getting in touch. I'll reply to you soon.</p>
+              <button type="button" class="btn btn-sm cform-again">Send another</button>
+            </div>
+          </form>
         </div>
-        <ul class="c-links rv">
-          <li><a href="https://www.linkedin.com/in/mahyad-mirzabagheri" target="_blank" rel="noopener"><svg><use href="#i-in"/></svg> LinkedIn profile</a></li>
-          <li><a href="https://github.com/Mahyadmi" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg> GitHub profile</a></li>
-          <li><span><svg><use href="#i-pin"/></svg> Stoke-on-Trent, Staffordshire, UK</span></li>
-        </ul>
       </div>
     </section>
   </main>
@@ -512,5 +563,6 @@
 
   <div class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
+  <script src="https://js.hcaptcha.com/1/api.js?onload=hcLoaded&render=explicit" async defer></script>
 </body>
 </html>

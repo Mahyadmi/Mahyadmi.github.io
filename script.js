@@ -186,15 +186,50 @@ if (fine && !reduce) $$('.mag').forEach(b => {
   });
 });
 
-/* ---------- copy email ---------- */
+/* ---------- toast ---------- */
 const toast = $('.toast');
-$('#copyEmail').addEventListener('click', async e => {
-  const email = e.currentTarget.dataset.email;
-  try { await navigator.clipboard.writeText(email); toast.textContent = 'Email copied to clipboard'; }
-  catch { toast.textContent = email; }
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2400);
-});
+const showToast = msg => { toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2600); };
+
+/* ---------- contact form (Web3Forms + hCaptcha) ---------- */
+const cform = $('#contactForm');
+let hcId = null;
+window.hcLoaded = () => {
+  const box = $('.h-captcha', cform);
+  hcId = hcaptcha.render(box, { sitekey: box.dataset.sitekey, theme: 'dark', callback: () => cform.classList.remove('need-captcha') });
+};
+if (cform) {
+  cform.addEventListener('pointermove', e => { const r = cform.getBoundingClientRect(); cform.style.setProperty('--mx', `${e.clientX - r.left}px`); cform.style.setProperty('--my', `${e.clientY - r.top}px`); });
+  const status = $('.cform-status', cform), msg = $('#cf-msg'), count = $('.count b', cform);
+  const setStatus = (t, bad) => { status.textContent = t; status.classList.toggle('bad', !!bad); };
+  msg.addEventListener('input', () => { count.textContent = msg.value.length; });
+  $$('input,textarea', cform).forEach(f => f.addEventListener('blur', () => { if (f.value) f.parentElement.classList.toggle('invalid', !f.checkValidity()); }));
+  cform.addEventListener('submit', async e => {
+    e.preventDefault();
+    setStatus('');
+    let ok = true;
+    $$('[required]', cform).forEach(f => { const v = f.checkValidity() && f.value.trim() !== ''; f.parentElement.classList.toggle('invalid', !v); if (!v && ok) { f.focus(); ok = false; } });
+    if (!ok) return setStatus('Please fill in your name, a valid email and a message.', true);
+    const fd = new FormData(cform);
+    if (!fd.get('h-captcha-response')) { cform.classList.add('need-captcha'); return setStatus('Please tick the captcha to show you\'re human.', true); }
+    fd.set('subject', `New message from ${fd.get('name')} via mahyad.uk`);
+    cform.classList.add('sending');
+    try {
+      const r = await fetch(cform.action, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) throw new Error(j.message || 'Something went wrong.');
+      cform.reset(); count.textContent = 0;
+      cform.classList.add('done');
+      $('.cform-done', cform).setAttribute('aria-hidden', 'false');
+      showToast('Message sent. Thank you!');
+    } catch (err) {
+      setStatus(`Sorry, it didn't send (${err.message}). You can email me at me@mahyad.uk.`, true);
+    } finally {
+      cform.classList.remove('sending');
+      if (window.hcaptcha && hcId !== null) hcaptcha.reset(hcId);
+    }
+  });
+  $('.cform-again', cform).addEventListener('click', () => { cform.classList.remove('done'); $('.cform-done', cform).setAttribute('aria-hidden', 'true'); $('#cf-name').focus(); });
+}
 
 /* ---------- network map canvas ---------- */
 const cv = $('#net'), ctx = cv.getContext('2d'), wrap = cv.parentElement, pingEl = $('#ping');
@@ -502,7 +537,7 @@ const cmds = {
     L(link('assets/Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf', 'Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf')),
   ],
   contact: () => [
-    L('email     <a href="mailto:mahyad.mirzabagheri@gmail.com">mahyad.mirzabagheri@gmail.com</a>'),
+    L('email     <a href="mailto:me@mahyad.uk">me@mahyad.uk</a>'),
     L('linkedin  ' + link('https://www.linkedin.com/in/mahyad-mirzabagheri', 'linkedin.com/in/mahyad-mirzabagheri')),
     L('github    ' + link('https://github.com/Mahyadmi', 'github.com/Mahyadmi')),
   ],
@@ -513,7 +548,7 @@ const cmds = {
     return [L('PING mahyad.uk: 56 data bytes'), ...[1, 2, 3].map(i => L(`64 bytes: icmp_seq=${i} ttl=64 time=${ms()} ms`, 'm')), L('Status: online and available for work ✔', 'k')];
   },
   sudo: args => /hire/.test(args)
-    ? [L('[sudo] password for recruiter: ********', 'm'), L('✔ Access granted. Great choice.', 'k'), L('Next step: email <a href="mailto:mahyad.mirzabagheri@gmail.com">mahyad.mirzabagheri@gmail.com</a>')]
+    ? [L('[sudo] password for recruiter: ********', 'm'), L('✔ Access granted. Great choice.', 'k'), L('Next step: email <a href="mailto:me@mahyad.uk">me@mahyad.uk</a>')]
     : [L('Nice try. Only <span class="p">sudo hire mahyad</span> is allowed here.', 'e')],
   open: args => {
     const s = sections.find(x => x.startsWith((args || '').toLowerCase().trim()) && args.trim());
