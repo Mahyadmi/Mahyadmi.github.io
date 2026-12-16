@@ -495,7 +495,7 @@ const cmds = {
   education: () => [
     L('<span class="k">MSc Software Engineering</span> — Distinction · University of Staffordshire · 2024–2025'),
     L('<span class="k">BSc Computer Engineering</span> — Islamic Azad University, North Tehran Branch · 2012–2016'),
-    L('2 published conference papers (2020) · 5 Coursera certificates (IBM, Figma)', 'm'),
+    L('2 published conference papers (2020) · AWS Educate badge · 5 Coursera certificates (IBM, Figma)', 'm'),
   ],
   cv: () => [
     L(link('assets/Mahyad_Mirzabagheri_CV_IT_Specialist.pdf', 'Mahyad_Mirzabagheri_CV_IT_Specialist.pdf')),
