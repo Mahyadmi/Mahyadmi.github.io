@@ -211,6 +211,7 @@ if (cform) {
     if (!ok) return setStatus('Please fill in your name, a valid email and a message.', true);
     const fd = new FormData(cform);
     if (!fd.get('h-captcha-response')) { cform.classList.add('need-captcha'); return setStatus('Please tick the captcha to show you\'re human.', true); }
+    fd.delete('g-recaptcha-response');
     fd.set('subject', `New message from ${fd.get('name')} via mahyad.uk`);
     cform.classList.add('sending');
     try {
