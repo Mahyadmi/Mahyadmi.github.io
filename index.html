@@ -36,7 +36,7 @@
    "sameAs":["https://github.com/Mahyadmi","https://www.linkedin.com/in/mahyad-mirzabagheri","https://www.credly.com/users/mahyad-mirzabagheri"]}
   </script>
   <script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
-  <link rel="stylesheet" href="style.css?v=20261216e">
+  <link rel="stylesheet" href="style.css?v=20261216f">
 </head>
 <body>
   <!-- icon sprite -->
@@ -66,6 +66,7 @@
       </ul>
       <span class="pill" aria-hidden="true"></span>
     </nav>
+    <button class="kbtn" id="cmdkBtn" type="button" aria-label="Open quick search (Ctrl+K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><kbd><span class="kmod">Ctrl</span> K</kbd></button>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to dark mode">
       <svg class="sun-moon" viewBox="0 0 24 24" aria-hidden="true">
         <mask id="moonMask"><rect width="24" height="24" fill="#fff"/><circle class="moon-cut" cx="24" cy="6" r="7" fill="#000"/></mask>
@@ -77,7 +78,7 @@
     <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span></button>
   </header>
   <div class="drawer" id="drawer" hidden>
-    <a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#education">Education</a><a href="#contact">Contact</a>
+    <a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#education">Education</a><a href="#learning">Learning</a><a href="#contact">Contact</a>
   </div>
 
   <main id="top">
@@ -596,8 +597,20 @@
     <a href="#top" class="to-top" aria-label="Back to top"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-down"/></svg></a>
   </footer>
 
+  <dialog class="cmdk" id="cmdk" aria-label="Quick search">
+    <div class="cmdk-box">
+      <div class="cmdk-in">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="cmdkInput" type="text" placeholder="Search sections and actions…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-autocomplete="list">
+        <kbd>Esc</kbd>
+      </div>
+      <ul class="cmdk-list" id="cmdkList" role="listbox"></ul>
+      <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> select</span><span><kbd>Esc</kbd> close</span></div>
+    </div>
+  </dialog>
+
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=20261216e"></script>
+  <script src="script.js?v=20261216f"></script>
   <script src="https://js.hcaptcha.com/1/api.js?onload=hcLoaded&render=explicit&recaptchacompat=off" async defer></script>
 </body>
 </html>

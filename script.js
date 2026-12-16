@@ -215,7 +215,7 @@ if (fine && !reduce) $$('.mag').forEach(b => {
 })();
 
 /* ---------- visitor stats (GoatCounter) ---------- */
-const GC_CODE = ''; // e.g. 'mahyad' for mahyad.goatcounter.com
+const GC_CODE = 'mahyad'; // e.g. 'mahyad' for mahyad.goatcounter.com
 const track = (name, title) => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path: name, title: title || name, event: true }); } catch {} };
 if (GC_CODE && location.hostname === 'mahyad.uk') {
   const g = document.createElement('script');
@@ -232,6 +232,71 @@ document.addEventListener('click', e => {
   else if (/^mailto:/.test(h)) track('click-email', 'Clicked email');
   else if (/-learning\//.test(h)) track('click-learning', 'Opened a study site');
 });
+
+/* ---------- quick search / command palette (Ctrl+K) ---------- */
+(() => {
+  const dlg = $('#cmdk'), inp = $('#cmdkInput'), list = $('#cmdkList'), openBtn = $('#cmdkBtn');
+  if (!dlg) return;
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) $$('.kmod').forEach(k => k.textContent = '⌘');
+  const go = id => () => { const el = document.getElementById(id); el && el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+  const open = url => () => window.open(url, '_blank', 'noopener');
+  const items = [
+    { g: 'Go to', t: 'About', i: '👋', k: 'who bio', run: go('about') },
+    { g: 'Go to', t: 'Skills', i: '🧰', k: 'tools stack tech', run: go('skills') },
+    { g: 'Go to', t: 'Experience', i: '💼', k: 'jobs work history career', run: go('experience') },
+    { g: 'Go to', t: 'Projects', i: '🚀', k: 'portfolio code apps websites', run: go('projects') },
+    { g: 'Go to', t: 'Education', i: '🎓', k: 'msc degree university papers certificates', run: go('education') },
+    { g: 'Go to', t: 'Currently learning', i: '📚', k: 'study lessons courses', run: go('learning') },
+    { g: 'Go to', t: 'Terminal', i: '⌨️', k: 'command line shell', run: () => { go('terminal')(); setTimeout(() => $('#termInput') && $('#termInput').focus({ preventScroll: true }), 600); } },
+    { g: 'Go to', t: 'Contact form', i: '✉️', k: 'message hire', run: () => { go('contact')(); setTimeout(() => $('#cf-name') && $('#cf-name').focus({ preventScroll: true }), 700); } },
+    { g: 'Actions', t: 'Download IT Specialist CV', i: '📄', s: 'PDF', k: 'resume support', run: () => { track('cv-download-it', 'Downloaded IT Specialist CV'); open('assets/Mahyad_Mirzabagheri_CV_IT_Specialist.pdf')(); } },
+    { g: 'Actions', t: 'Download Software / Web CV', i: '📄', s: 'PDF', k: 'resume developer engineer', run: () => { track('cv-download-software', 'Downloaded Software / Web CV'); open('assets/Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf')(); } },
+    { g: 'Actions', t: 'Copy email address', i: '📋', s: 'me@mahyad.uk', k: 'mail contact', run: async () => { try { await navigator.clipboard.writeText('me@mahyad.uk'); showToast('Email copied to clipboard'); } catch { showToast('me@mahyad.uk'); } } },
+    { g: 'Actions', t: 'Send an email', i: '📨', s: 'me@mahyad.uk', k: 'mail contact', run: () => { track('click-email', 'Clicked email'); location.href = 'mailto:me@mahyad.uk'; } },
+    { g: 'Actions', t: 'Switch light / dark mode', i: '🌓', k: 'theme dark light colour', run: () => $('#themeBtn') && $('#themeBtn').click() },
+    { g: 'Links', t: 'LinkedIn profile', i: 'in', s: 'linkedin.com', k: 'social', run: () => { track('click-linkedin', 'Clicked LinkedIn'); open('https://www.linkedin.com/in/mahyad-mirzabagheri')(); } },
+    { g: 'Links', t: 'GitHub profile', i: '⌥', s: 'github.com/Mahyadmi', k: 'code repos', run: () => { track('click-github', 'Clicked GitHub'); open('https://github.com/Mahyadmi')(); } },
+    { g: 'Links', t: 'IT Support study site', i: '🖥️', k: 'learning lessons', run: open('https://mahyad.uk/it-support-learning/') },
+    { g: 'Links', t: 'Software Engineering study site', i: '🧩', k: 'learning lessons', run: open('https://mahyad.uk/software-engineering-learning/') },
+    { g: 'Links', t: 'Web Design study site', i: '🎨', k: 'learning lessons wordpress', run: open('https://mahyad.uk/web-design-learning/') },
+  ];
+  let shown = [], sel = 0, lastFocus = null;
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hi = (t, q) => { if (!q) return esc(t); const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+  const score = (it, q) => { if (!q) return 1; const t = it.t.toLowerCase(), k = (it.k || '') + ' ' + it.g.toLowerCase(); if (t.startsWith(q)) return 4; if (t.includes(q)) return 3; if (k.includes(q)) return 2; let j = 0; for (const c of t) if (c === q[j]) j++; return j === q.length ? 1 : 0; };
+  function render() {
+    const q = inp.value.trim().toLowerCase();
+    shown = items.map(it => [it, score(it, q)]).filter(x => x[1] > 0).sort((a, b) => q ? b[1] - a[1] : 0).map(x => x[0]);
+    if (!shown.length) { list.innerHTML = `<li class="cmdk-empty">No results for “${esc(inp.value)}”</li>`; return; }
+    sel = Math.min(sel, shown.length - 1);
+    let html = '', g = '';
+    shown.forEach((it, n) => {
+      if (!q && it.g !== g) { g = it.g; html += `<li class="cmdk-group" role="presentation">${g}</li>`; }
+      html += `<li class="cmdk-item" role="option" id="ck${n}" data-n="${n}" aria-selected="${n === sel}"><span class="ci" aria-hidden="true">${it.i}</span><span class="ct">${hi(it.t, q)}</span>${it.s ? `<small>${esc(it.s)}</small>` : ''}</li>`;
+    });
+    list.innerHTML = html;
+    inp.setAttribute('aria-activedescendant', 'ck' + sel);
+  }
+  function move(d) { if (!shown.length) return; sel = (sel + d + shown.length) % shown.length; $$('.cmdk-item', list).forEach(el => el.setAttribute('aria-selected', +el.dataset.n === sel)); const cur = $(`#ck${sel}`); cur && cur.scrollIntoView({ block: 'nearest' }); inp.setAttribute('aria-activedescendant', 'ck' + sel); }
+  function show() { if (dlg.open) return; lastFocus = document.activeElement; inp.value = ''; sel = 0; render(); dlg.showModal(); inp.focus(); track('open-quick-search', 'Opened quick search'); }
+  function hide() { if (dlg.open) dlg.close(); }
+  function choose(n) { const it = shown[n]; if (!it) return; hide(); setTimeout(it.run, 60); }
+  dlg.addEventListener('close', () => { lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); });
+  openBtn.addEventListener('click', show);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dlg.open ? hide() : show(); }
+    else if (e.key === '/' && !dlg.open && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); show(); }
+  });
+  inp.addEventListener('input', () => { sel = 0; render(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(sel); }
+  });
+  list.addEventListener('click', e => { const li = e.target.closest('.cmdk-item'); if (li) choose(+li.dataset.n); });
+  list.addEventListener('mousemove', e => { const li = e.target.closest('.cmdk-item'); if (li && +li.dataset.n !== sel) { sel = +li.dataset.n; move(0); } });
+  dlg.addEventListener('click', e => { if (e.target === dlg) hide(); });
+})();
 
 /* ---------- toast ---------- */
 const toast = $('.toast');
