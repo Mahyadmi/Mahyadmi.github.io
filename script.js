@@ -621,7 +621,7 @@ const cmds = {
   ],
   whoami: () => [
     L('<span class="k">Mahyad Mirzabagheri</span> — IT Specialist &amp; Software Engineer'),
-    L('Stoke-on-Trent, UK · ~10 years in IT · MSc Software Engineering (Distinction)', 'm'),
+    L('Stoke-on-Trent, UK · nearly 10 years in IT · MSc Software Engineering (Distinction)', 'm'),
     L('Open to IT Support / IT Specialist and Junior Software Engineer / Web Developer roles.'),
   ],
   skills: () => [
@@ -630,7 +630,7 @@ const cmds = {
     L('Cloud &amp; DevOps', 'k'), L('  AWS Lambda · S3 · DynamoDB · API Gateway · SES · Docker · GitHub Actions · AWS SAM'),
   ],
   experience: () => [
-    L('<span class="k">Oct 2025 — now</span>  Sortation Associate · Amazon UK, DST1 Stoke-on-Trent'),
+    L('<span class="k">Feb 2026 — now</span>  Sortation Associate · Amazon UK, DST1 Stoke-on-Trent'),
     L('<span class="k">2017 — 2024</span>     IT Specialist (Support &amp; Web) · Arvin Bokhar Heating Industries'),
     L('<span class="k">2015 — 2016</span>     WordPress Developer (part-time) · Farstech Co.'),
   ],
