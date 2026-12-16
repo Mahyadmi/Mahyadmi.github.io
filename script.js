@@ -186,6 +186,53 @@ if (fine && !reduce) $$('.mag').forEach(b => {
   });
 });
 
+/* ---------- currently learning (live from the study sites) ---------- */
+(() => {
+  const cards = $$('.learn-card');
+  if (!cards.length) return;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  cards.forEach(async card => {
+    try {
+      const r = await fetch(`/${card.dataset.repo}/curriculum.json`, { cache: 'no-cache' });
+      if (!r.ok) throw 0;
+      const cur = await r.json();
+      const start = new Date(cur.start + 'T00:00:00');
+      const total = cur.lessons.length, weeks = cur.weeks.length;
+      const byDate = clamp(Math.floor((today - start) / 864e5) + 1, 1, total);
+      const pub = cur.lessons.filter(l => l.published && l.day <= byDate);
+      const latest = pub[pub.length - 1] || cur.lessons.find(l => l.published);
+      if (!latest) return;
+      const wk = latest.week, theme = (cur.weeks.find(w => w.week === wk) || {}).theme;
+      $('.lc-wk b', card).textContent = wk;
+      $('.lc-wk', card).setAttribute('aria-label', `Week ${wk} of ${weeks}`);
+      if (theme) $('.lc-theme', card).textContent = theme;
+      $('.lc-lesson', card).textContent = `Day ${latest.day}: ${latest.title}`;
+      $$('.lc-weeks i', card).forEach((b, i) => { b.classList.toggle('on', i + 1 < wk); b.classList.toggle('cur', i + 1 === wk); });
+      const ring = $('.lc-ring', card);
+      new IntersectionObserver(([e], o) => { if (e.isIntersecting) { ring.style.setProperty('--p', (latest.day / total).toFixed(3)); o.disconnect(); } }).observe(ring);
+    } catch { /* keep the static text */ }
+  });
+})();
+
+/* ---------- visitor stats (GoatCounter) ---------- */
+const GC_CODE = ''; // e.g. 'mahyad' for mahyad.goatcounter.com
+const track = (name, title) => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path: name, title: title || name, event: true }); } catch {} };
+if (GC_CODE && location.hostname === 'mahyad.uk') {
+  const g = document.createElement('script');
+  g.async = true; g.src = 'https://gc.zgo.at/count.js'; g.dataset.goatcounter = `https://${GC_CODE}.goatcounter.com/count`;
+  document.head.append(g);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const h = a.href;
+  if (/CV_IT_Specialist\.pdf/.test(h)) track('cv-download-it', 'Downloaded IT Specialist CV');
+  else if (/CV_Software_Web_Developer\.pdf/.test(h)) track('cv-download-software', 'Downloaded Software / Web CV');
+  else if (/linkedin\.com/.test(h)) track('click-linkedin', 'Clicked LinkedIn');
+  else if (/github\.com/.test(h)) track('click-github', 'Clicked GitHub');
+  else if (/^mailto:/.test(h)) track('click-email', 'Clicked email');
+  else if (/-learning\//.test(h)) track('click-learning', 'Opened a study site');
+});
+
 /* ---------- toast ---------- */
 const toast = $('.toast');
 const showToast = msg => { toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2600); };
@@ -222,6 +269,7 @@ if (cform) {
       cform.classList.add('done');
       $('.cform-done', cform).setAttribute('aria-hidden', 'false');
       showToast('Message sent. Thank you!');
+      track('contact-form-sent', 'Contact form sent');
     } catch (err) {
       setStatus(`Sorry, it didn't send (${err.message}). You can email me at me@mahyad.uk.`, true);
     } finally {
@@ -491,7 +539,7 @@ $$('.arch').forEach(arch => {
 const out = $('#termOut'), form = $('#termForm'), input = $('#termInput');
 const L = (html, cls = '') => `<div${cls ? ` class="${cls}"` : ''}>${html}</div>`;
 const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
-const sections = ['about', 'skills', 'experience', 'projects', 'education', 'terminal', 'contact'];
+const sections = ['about', 'skills', 'experience', 'projects', 'education', 'learning', 'terminal', 'contact'];
 const cmds = {
   help: () => [
     L('Available commands:', 'k'),
