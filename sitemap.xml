@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mahyad.uk/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://mahyad.uk/it-support-learning/</loc>
@@ -15,5 +15,50 @@
   <url>
     <loc>https://mahyad.uk/web-design-learning/</loc>
     <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/cloud-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/devops-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/linux-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/cyber-security-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/networking-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/ai-ml-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/data-engineering-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/microsoft-365-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/software-testing-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/system-design-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/database-engineering-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/system-design-learning/collection/business-analysis-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/system-design-learning/collection/it-project-management-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/system-design-learning/collection/data-analysis-learning/</loc>
+  </url>
+  <url>
+    <loc>https://mahyad.uk/system-design-learning/collection/technical-english-learning/</loc>
   </url>
 </urlset>

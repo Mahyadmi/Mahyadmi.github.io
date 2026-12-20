@@ -191,27 +191,106 @@ if (fine && !reduce) $$('.mag').forEach(b => {
   const cards = $$('.learn-card');
   if (!cards.length) return;
   const today = new Date(); today.setHours(0, 0, 0, 0);
+  const fillRing = (ring, p) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { ring.style.setProperty('--p', p.toFixed(3)); o.disconnect(); } }).observe(ring);
   cards.forEach(async card => {
     try {
       const r = await fetch(`/${card.dataset.repo}/curriculum.json`, { cache: 'no-cache' });
       if (!r.ok) throw 0;
       const cur = await r.json();
-      const start = new Date(cur.start + 'T00:00:00');
-      const total = cur.lessons.length, weeks = cur.weeks.length;
-      const byDate = clamp(Math.floor((today - start) / 864e5) + 1, 1, total);
-      const pub = cur.lessons.filter(l => l.published && l.day <= byDate);
-      const latest = pub[pub.length - 1] || cur.lessons.find(l => l.published);
-      if (!latest) return;
-      const wk = latest.week, theme = (cur.weeks.find(w => w.week === wk) || {}).theme;
-      $('.lc-wk b', card).textContent = wk;
-      $('.lc-wk', card).setAttribute('aria-label', `Week ${wk} of ${weeks}`);
-      if (theme) $('.lc-theme', card).textContent = theme;
-      $('.lc-lesson', card).textContent = `Day ${latest.day}: ${latest.title}`;
-      $$('.lc-weeks i', card).forEach((b, i) => { b.classList.toggle('on', i + 1 < wk); b.classList.toggle('cur', i + 1 === wk); });
+      const weeks = cur.weeks.length;
+      const bars = $('.lc-weeks', card);
+      if (bars.children.length !== weeks) { bars.style.gridTemplateColumns = `repeat(${weeks},1fr)`; bars.innerHTML = '<i></i>'.repeat(weeks); }
       const ring = $('.lc-ring', card);
-      new IntersectionObserver(([e], o) => { if (e.isIntersecting) { ring.style.setProperty('--p', (latest.day / total).toFixed(3)); o.disconnect(); } }).observe(ring);
+      if (cur.start && Array.isArray(cur.lessons)) {
+        // dated plan: show where I am today
+        const start = new Date(cur.start + 'T00:00:00');
+        const total = cur.lessons.length;
+        const byDate = clamp(Math.floor((today - start) / 864e5) + 1, 1, total);
+        const pub = cur.lessons.filter(l => l.published && l.day <= byDate);
+        const latest = pub[pub.length - 1] || cur.lessons.find(l => l.published);
+        if (!latest) return;
+        const wk = latest.week, theme = (cur.weeks.find(w => w.week === wk) || {}).theme;
+        $('.lc-wk', card).innerHTML = `Wk <b>${wk}</b>/${weeks}`;
+        $('.lc-wk', card).setAttribute('aria-label', `Week ${wk} of ${weeks}`);
+        if (theme) $('.lc-theme', card).textContent = theme;
+        $('.lc-lesson', card).textContent = `Day ${latest.day}: ${latest.title}`;
+        $$('.lc-weeks i', card).forEach((b, i) => { b.classList.toggle('on', i + 1 < wk); b.classList.toggle('cur', i + 1 === wk); });
+        fillRing(ring, latest.day / total);
+      } else {
+        // course plan: show its length and where it goes
+        const name = w => w.title || w.theme || '';
+        const lessons = Array.isArray(cur.lessons) ? cur.lessons.length : 0;
+        $('.lc-wk', card).innerHTML = `<b>${weeks}</b> wks`;
+        $('.lc-wk', card).setAttribute('aria-label', `${weeks}-week course`);
+        $('.lc-now small', card).textContent = lessons ? `${weeks} weeks · ${lessons} lessons` : `${weeks}-week course`;
+        $('.lc-lesson', card).textContent = `From ${name(cur.weeks[0])} to ${name(cur.weeks[weeks - 1])}`;
+        $$('.lc-weeks i', card).forEach(b => b.classList.add('on'));
+        fillRing(ring, 1);
+      }
     } catch { /* keep the static text */ }
   });
+})();
+
+/* ---------- learning slider ---------- */
+(() => {
+  const track = $('#learnTrack');
+  if (!track) return;
+  const cards = $$('.learn-card', track);
+  const prev = $('.ls-prev'), next = $('.ls-next'), count = $('.learn-count b'), thumb = $('.learn-bar i');
+  const gap = () => parseFloat(getComputedStyle(track).columnGap) || 18;
+  const step = () => cards[0].getBoundingClientRect().width + gap();
+  const perView = () => Math.max(1, Math.floor((track.clientWidth + gap()) / step() + 0.05));
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const max = track.scrollWidth - track.clientWidth;
+    const first = Math.min(cards.length - 1, Math.round(track.scrollLeft / step()));
+    const pv = perView();
+    const last = Math.min(first + pv, cards.length);
+    count.textContent = pv > 1 ? `${first + 1}–${last}` : `${first + 1}`;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max - 2;
+    const frac = Math.min(1, track.clientWidth / track.scrollWidth);
+    thumb.style.width = `${frac * 100}%`;
+    thumb.style.transform = `translateX(${max > 0 ? (track.scrollLeft / max) * (1 / frac - 1) * 100 : 0}%)`;
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+  const go = dir => track.scrollBy({ left: dir * step() * perView(), behavior: reduce ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  track.addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  track.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+  // drag to scroll with a mouse (touch already swipes natively)
+  let down = false, moved = false, sx = 0, sl = 0;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = true; moved = false; sx = e.clientX; sl = track.scrollLeft;
+  });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('drag'); }
+    if (moved) track.scrollLeft = sl - dx;
+  });
+  addEventListener('pointerup', () => {
+    if (!down) return;
+    down = false;
+    if (moved) {
+      track.classList.remove('drag');
+      // settle on the nearest card
+      const s = step();
+      track.scrollTo({ left: Math.round(track.scrollLeft / s) * s, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  });
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  track.addEventListener('dragstart', e => e.preventDefault());
+  // reveal every card together once the slider is on screen, so the next card peeks in
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { cards.forEach(c => c.classList.add('in')); o.disconnect(); } }, { threshold: 0.15 }).observe(track);
+  update();
 })();
 
 /* ---------- visitor stats (GoatCounter) ---------- */
@@ -259,6 +338,21 @@ document.addEventListener('click', e => {
     { g: 'Links', t: 'IT Support study site', i: '🖥️', k: 'learning lessons', run: open('https://mahyad.uk/it-support-learning/') },
     { g: 'Links', t: 'Software Engineering study site', i: '🧩', k: 'learning lessons', run: open('https://mahyad.uk/software-engineering-learning/') },
     { g: 'Links', t: 'Web Design study site', i: '🎨', k: 'learning lessons wordpress', run: open('https://mahyad.uk/web-design-learning/') },
+    { g: 'Links', t: 'Cloud Computing course', i: '☁️', k: 'learning lessons study aws azure google cloud', run: open('https://mahyad.uk/cloud-learning/') },
+    { g: 'Links', t: 'DevOps & Platform Engineering course', i: '⚙️', k: 'learning lessons study docker kubernetes ci cd terraform', run: open('https://mahyad.uk/devops-learning/') },
+    { g: 'Links', t: 'Linux & System Administration course', i: '🐧', k: 'learning lessons study bash shell sysadmin', run: open('https://mahyad.uk/linux-learning/') },
+    { g: 'Links', t: 'Cyber Security course', i: '🛡️', k: 'learning lessons study security soc incident', run: open('https://mahyad.uk/cyber-security-learning/') },
+    { g: 'Links', t: 'Networking course', i: '🌐', k: 'learning lessons study subnet routing dns vlan', run: open('https://mahyad.uk/networking-learning/') },
+    { g: 'Links', t: 'AI & Machine Learning course', i: '🤖', k: 'learning lessons study ai ml rag models', run: open('https://mahyad.uk/ai-ml-learning/') },
+    { g: 'Links', t: 'Data Engineering course', i: '🏗️', k: 'learning lessons study spark databricks pipelines', run: open('https://mahyad.uk/data-engineering-learning/') },
+    { g: 'Links', t: 'Microsoft 365 Administration course', i: '📧', k: 'learning lessons study m365 entra exchange intune teams', run: open('https://mahyad.uk/microsoft-365-learning/') },
+    { g: 'Links', t: 'Software Testing & QA course', i: '🧪', k: 'learning lessons study testing playwright selenium qa', run: open('https://mahyad.uk/software-testing-learning/') },
+    { g: 'Links', t: 'System Design course', i: '🏛️', k: 'learning lessons study architecture scalability', run: open('https://mahyad.uk/system-design-learning/') },
+    { g: 'Links', t: 'Database Engineering course', i: '🗄️', k: 'learning lessons study sql postgresql mongodb redis', run: open('https://mahyad.uk/database-engineering-learning/') },
+    { g: 'Links', t: 'Business Analysis course', i: '📋', k: 'learning lessons study ba requirements bpmn jira', run: open('https://mahyad.uk/system-design-learning/collection/business-analysis-learning/') },
+    { g: 'Links', t: 'IT Project Management course', i: '📅', k: 'learning lessons study prince2 scrum itil', run: open('https://mahyad.uk/system-design-learning/collection/it-project-management-learning/') },
+    { g: 'Links', t: 'Data Analysis course', i: '📊', k: 'learning lessons study excel power bi tableau pandas', run: open('https://mahyad.uk/system-design-learning/collection/data-analysis-learning/') },
+    { g: 'Links', t: 'Technical English course', i: '💬', k: 'learning lessons study english communication writing', run: open('https://mahyad.uk/system-design-learning/collection/technical-english-learning/') },
   ];
   let shown = [], sel = 0, lastFocus = null;
   const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
