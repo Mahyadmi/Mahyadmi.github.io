@@ -403,7 +403,17 @@ window.hcLoaded = () => {
   const box = $('.h-captcha', cform);
   hcId = hcaptcha.render(box, { sitekey: box.dataset.sitekey, theme: 'dark', callback: () => cform.classList.remove('need-captcha') });
 };
+// load hCaptcha only when the contact form is near the screen (keeps it off the initial load)
+let hcAdded = false;
+const loadHc = () => {
+  if (hcAdded) return; hcAdded = true;
+  const sc = document.createElement('script');
+  sc.src = 'https://js.hcaptcha.com/1/api.js?onload=hcLoaded&render=explicit&recaptchacompat=off';
+  sc.async = true; document.head.appendChild(sc);
+};
 if (cform) {
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { loadHc(); o.disconnect(); } }, { rootMargin: '600px 0px' }).observe(cform);
+  cform.addEventListener('focusin', loadHc, { once: true });
   cform.addEventListener('pointermove', e => { const r = cform.getBoundingClientRect(); cform.style.setProperty('--mx', `${e.clientX - r.left}px`); cform.style.setProperty('--my', `${e.clientY - r.top}px`); });
   const status = $('.cform-status', cform), msg = $('#cf-msg'), count = $('.count b', cform);
   const setStatus = (t, bad) => { status.textContent = t; status.classList.toggle('bad', !!bad); };

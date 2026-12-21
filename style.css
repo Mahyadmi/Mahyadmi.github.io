@@ -101,9 +101,9 @@ h3{font-size:22px;font-weight:700}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(0,168,107,0)}100%{box-shadow:0 0 0 0 rgba(0,168,107,0)}}
 .name{font-size:min(clamp(46px,6vw,88px),calc((100vw - 32px) / 8.1));font-weight:900;letter-spacing:-.045em;line-height:.92;margin-bottom:22px}
 .name .w{display:inline-block;white-space:nowrap}
-.name .ch{display:inline-block;transform:translateY(105%) rotate(6deg);opacity:0;animation:rise 1s var(--ease) forwards;animation-delay:calc(var(--i)*35ms + .15s)}
+.name .ch{display:inline-block;transform:translateY(105%) rotate(6deg);animation:rise 1s var(--ease) forwards;animation-delay:calc(var(--i)*35ms + .15s)}
 .name .clip{display:inline-block;overflow:hidden;padding-bottom:.06em;vertical-align:bottom}
-@keyframes rise{to{transform:none;opacity:1}}
+@keyframes rise{to{transform:none}}
 .role{font-size:clamp(18px,2vw,22px);font-weight:600;color:var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
 .role i{font-style:normal;color:var(--em)}
 .role .sep{color:var(--line)}
@@ -137,6 +137,9 @@ h3{font-size:22px;font-weight:700}
 /* ---------- reveal ---------- */
 .js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
 .js .rv.in{opacity:1;transform:none}
+/* hero is visible from the first paint (keeps LCP measurable); it only slides in */
+.js .hero .rv{opacity:1;transform:none;transition:none;animation:heroUp .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes heroUp{from{transform:translateY(28px)}}
 .split .wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .split .wd>span{display:inline-block;transform:translateY(110%);transition:transform .9s var(--ease);transition-delay:calc(var(--i)*40ms)}
 .split.in .wd>span{transform:none}
