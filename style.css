@@ -140,6 +140,8 @@ h3{font-size:22px;font-weight:700}
 /* hero is visible from the first paint (keeps LCP measurable); it only slides in */
 .js .hero .rv{opacity:1;transform:none;transition:none;animation:heroUp .9s var(--ease) both;animation-delay:var(--d,0s)}
 @keyframes heroUp{from{transform:translateY(28px)}}
+/* the intro text stays completely still so every Lighthouse/Chrome version picks it as LCP */
+.js .hero .role.rv,.js .hero .lead.rv{animation:none}
 .split .wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .split .wd>span{display:inline-block;transform:translateY(110%);transition:transform .9s var(--ease);transition-delay:calc(var(--i)*40ms)}
 .split.in .wd>span{transform:none}
