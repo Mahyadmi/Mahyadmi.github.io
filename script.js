@@ -739,7 +739,7 @@ const cmds = {
     L('<span class="k">2015 — 2016</span>     WordPress Developer (part-time) · Farstech Co.'),
   ],
   projects: () => [
-    L('Microservice Anti-Pattern Detector  <span class="m">100% precision · MSc dissertation</span>'), L('  ' + link('https://mahyad.uk/microservice-antipattern-detector/presentation/', 'demo') + '  ' + link('https://github.com/Mahyadmi/microservice-antipattern-detector', 'code')),
+    L('Microservice Anti-Pattern Detector  <span class="m">100% precision in a 2-file pilot · MSc dissertation</span>'), L('  ' + link('https://mahyad.uk/microservice-antipattern-detector/presentation/', 'demo') + '  ' + link('https://github.com/Mahyadmi/microservice-antipattern-detector', 'code')),
     L('Simple Bank App  <span class="m">.NET MAUI · 57 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/SimpleBankApp', 'code')),
     L('Secure One-Time File Sharing  <span class="m">AWS serverless · 36 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/secure-file-share-aws', 'code')),
     L('DoseRelay  <span class="m">Next.js PWA · 29 tests</span>'), L('  ' + link('https://mahyad.uk/dose-relay/', 'demo') + '  ' + link('https://github.com/Mahyadmi/dose-relay', 'code')),
