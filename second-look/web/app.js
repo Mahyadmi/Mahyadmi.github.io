@@ -311,6 +311,8 @@ async function copy(button, text) {
   setTimeout(() => { button.textContent = label; }, 1600);
 }
 for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => copy(b, $(b.dataset.copy).value));
+// The helpdesk form fills itself in. This copy is the backup if it opens empty.
+for (const [link, text] of [['helpdesk', 'ticket'], ['many-helpdesk', 'many-ticket']]) $(link).addEventListener('click', () => navigator.clipboard?.writeText($(text).value).catch(() => {}));
 $('csv').addEventListener('click', () => copy($('csv'), indicatorsCsv(current)));
 
 // Lets the page open without a connection after the first visit.
