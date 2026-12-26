@@ -60,9 +60,11 @@ export function actions(result, event = 'none') {
   return list;
 }
 
+const safeText = (s) => s.replace(/http(s?):/gi, 'hxxp$1:');
+
 export function ticket(result, event = 'none') {
   const lines = [
-    `Reported email: ${(result.subject || '(no subject)').replace(/http(s?):/gi, 'hxxp$1:')}`,
+    safeText(`Reported email: ${result.subject || '(no subject)'}`),
     `Result: ${result.level.label} (${result.score}/100)`,
     `Priority: ${priority(result, event)}`,
     `User action: ${EVENTS[event]}`,
@@ -105,6 +107,21 @@ export function reply(result, event = 'none') {
     paid: 'Because you sent money or card details, please phone your bank now, using the number on your card. You can also reach most UK banks by dialling 159.',
   }[event];
   return `${open} ${verdict}\n\nWhat gave it away:\n${top.join('\n')}\n\n${next}${event === 'none' ? '' : '\n\nYou have done the right thing by telling us, and quickly.'}\n\nKind regards,\nIT Support`;
+}
+
+// A link that opens a ready-filled ticket in Patchbay (github.com/Mahyadmi/patchbay).
+// The text goes after the #, which browsers never send to a server.
+export function helpdeskLink(result, event, base) {
+  // A stolen password or infected computer can harm the whole team, so it is not a one-person problem.
+  const [impact, urgency] = { Critical: ['High', 'High'], High: ['Medium', 'High'], Medium: ['Medium', 'Medium'], Low: ['Low', 'Low'] }[priority(result, event)];
+  const fields = new URLSearchParams({
+    title: safeText(`Reported email: ${result.subject || '(no subject)'}`).slice(0, 150),
+    details: ticket(result, event).slice(0, 12000),
+    category: 'Security',
+    impact,
+    urgency,
+  });
+  return `${base}/tickets/new#ticket&${fields}`;
 }
 
 export function indicatorsCsv(result) {

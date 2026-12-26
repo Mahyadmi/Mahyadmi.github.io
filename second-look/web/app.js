@@ -2,7 +2,7 @@ import { analyse } from '../src/analyse.js';
 import { defang } from '../src/domains.js';
 import { withoutInvisible } from '../src/disguise.js';
 import { TRAINING, score, shuffle } from './training.js';
-import { EVENTS, actions, indicators, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
+import { EVENTS, actions, helpdeskLink, indicators, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
 
 const SAMPLES = {
   'password-expiry': ['Your password expires today', 'From “IT Service Desk”'],
@@ -12,6 +12,7 @@ const SAMPLES = {
 };
 // Advice a person can follow. The ticket keeps the technical wording.
 const ADVICE = { high: 'Don’t trust this email', medium: 'Be careful with this email', low: 'No strong warning signs' };
+const HELPDESK = 'https://helpdesk.mahyad.uk';
 const SAMPLE_COMPANY = 'larkfield.example';
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -92,6 +93,7 @@ function drawResponse() {
   $('steps').replaceChildren(...actions(current, event).map((a, i) => el('li', {}, el('label', {}, el('input', { type: 'checkbox', id: `step-${i}` }), el('span', {}, a)))));
   $('ticket').value = ticket(current, event);
   $('reply').value = reply(current, event);
+  $('helpdesk').href = helpdeskLink(current, event, HELPDESK);
 }
 
 function drawTechnical() {
