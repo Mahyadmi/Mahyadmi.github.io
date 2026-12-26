@@ -1,0 +1,29 @@
+.story a.brand{text-decoration:none;color:var(--ink)}
+.story main>section{padding:clamp(2rem,4.5vw,4rem) var(--side);border:0}
+.story h2{font-size:clamp(1.8rem,3.4vw,2.5rem);letter-spacing:-.02em;margin-bottom:1.2rem}
+.story h3{font-size:1.35rem;margin-bottom:.6rem}
+.open-story h1{font-size:clamp(2.4rem,6vw,4.8rem);font-weight:780;letter-spacing:-.03em;line-height:1.02;max-width:17ch}
+.story .lead{max-width:44ch}
+.go a:not(.big){color:var(--accent)}
+.go{display:flex;flex-wrap:wrap;gap:1rem 1.8rem;align-items:center}
+.story .film{background:#00663f;color:#fff}
+.film video{width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:var(--r);background:#04140d;margin-bottom:1.2rem}
+.film p{max-width:80ch}
+.results table{margin:1.6rem 0 1rem}
+.results td,.results th{padding:1.1rem 1.5rem 1.1rem 0;vertical-align:middle;font-family:inherit}
+.results tbody th{color:var(--ink);font-weight:700;border-top:1px solid var(--line);white-space:nowrap}
+.results td b{white-space:nowrap;font-size:clamp(1.5rem,5vw,3.4rem);font-weight:780;letter-spacing:-.03em;line-height:1}
+.results .now td b{color:var(--accent)}
+.results progress{display:block;width:100%;height:1rem;margin-top:.5rem;border-radius:3px}
+.results td:first-of-type{width:60%}
+.lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4rem 4rem}
+.lessons article{border-top:3px solid var(--ink);padding-top:1rem}
+.story .how{background:var(--panel)}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem}
+.how b{display:block;font-size:1.6rem;margin-bottom:.4rem;color:var(--accent)}
+.honest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 4rem}
+.honest ul{margin:0;padding-left:1.2rem}
+.honest li{margin-bottom:.7rem}
+.honest p+h2{margin-top:2rem}
+@media(max-width:900px){.lessons,.honest{grid-template-columns:minmax(0,1fr)}.how ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.how ol{grid-template-columns:minmax(0,1fr)}.results td,.results th{padding-right:.8rem}}

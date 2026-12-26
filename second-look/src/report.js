@@ -111,18 +111,17 @@ export function reply(result, event = 'none') {
 
 // A link that opens a ready-filled ticket in Patchbay (github.com/Mahyadmi/patchbay).
 // The text goes after the #, which browsers never send to a server.
-export function helpdeskLink(result, event, base) {
+export function ticketLink(base, { title, details, level }) {
   // A stolen password or infected computer can harm the whole team, so it is not a one-person problem.
-  const [impact, urgency] = { Critical: ['High', 'High'], High: ['Medium', 'High'], Medium: ['Medium', 'Medium'], Low: ['Low', 'Low'] }[priority(result, event)];
-  const fields = new URLSearchParams({
-    title: safeText(`Reported email: ${result.subject || '(no subject)'}`).slice(0, 150),
-    details: ticket(result, event).slice(0, 12000),
-    category: 'Security',
-    impact,
-    urgency,
-  });
+  const [impact, urgency] = { Critical: ['High', 'High'], High: ['Medium', 'High'], Medium: ['Medium', 'Medium'], Low: ['Low', 'Low'] }[level];
+  const fields = new URLSearchParams({ title: safeText(title).slice(0, 150), details: details.slice(0, 12000), category: 'Security', impact, urgency });
   return `${base}/tickets/new#ticket&${fields}`;
 }
+export const helpdeskLink = (result, event, base) => ticketLink(base, {
+  title: `Reported email: ${result.subject || '(no subject)'}`,
+  details: ticket(result, event),
+  level: priority(result, event),
+});
 
 export function indicatorsCsv(result) {
   const safe = (v) => `"${(/^[=+\-@\t]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;

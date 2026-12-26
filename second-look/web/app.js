@@ -2,7 +2,8 @@ import { analyse } from '../src/analyse.js';
 import { defang } from '../src/domains.js';
 import { withoutInvisible } from '../src/disguise.js';
 import { TRAINING, score, shuffle } from './training.js';
-import { EVENTS, actions, helpdeskLink, indicators, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
+import { batchCsv, batchTicket, campaigns, ranked } from '../src/batch.js';
+import { EVENTS, actions, helpdeskLink, indicators, indicatorsCsv, priority, reply, ticket, ticketLink } from '../src/report.js';
 
 const SAMPLES = {
   'password-expiry': ['Your password expires today', 'From “IT Service Desk”'],
@@ -14,12 +15,15 @@ const SAMPLES = {
 const ADVICE = { high: 'Don’t trust this email', medium: 'Be careful with this email', low: 'No strong warning signs' };
 const HELPDESK = 'https://helpdesk.mahyad.uk';
 const SAMPLE_COMPANY = 'larkfield.example';
+const MANY = ['password-expiry', 'password-expiry-2', 'mailbox-full', 'parcel-fee', 'manager-favour', 'genuine-order', 'normal-newsletter'];
+const MAX_FILES = 300;
 const MAX_BYTES = 25 * 1024 * 1024;
 
 const $ = (id) => document.getElementById(id);
 let current = null;
 let source = null;
 let event = 'none';
+let many = null; // several reports opened together: { entries, own }
 let test = null; // the training test in progress: { emails, at, answers }
 
 // Every value from an email is added as text, never as HTML, so nothing inside it can run.
@@ -145,6 +149,7 @@ function drawAnswer() {
   $('compare').textContent = lesson;
 }
 async function startTest() {
+  many = null;
   test = { emails: shuffle(TRAINING), at: 0, answers: [] };
   document.body.classList.remove('finished');
   await openSample(test.emails[0].name);
@@ -162,7 +167,8 @@ async function nextEmail() {
 }
 function goHome() {
   test = null;
-  document.body.classList.remove('result', 'finished', 'testing', 'hiding');
+  many = null;
+  document.body.classList.remove('result', 'finished', 'testing', 'hiding', 'listing', 'one-of-many');
   document.body.classList.add('start');
   fail('');
   scrollTo({ top: 0 });
@@ -192,10 +198,10 @@ function draw() {
 
 function fail(message) { $('error').textContent = message; $('error').hidden = !message; }
 
-async function check(bytes, sampleName = '', scroll = true) {
+async function check(bytes, sampleName = '', scroll = true, given = null) {
   fail('');
   if (bytes.length > MAX_BYTES) return fail('That file is over 25 MB. Save the email without its attachments and try again.');
-  const own = $('own').value.split(',');
+  const own = given ? [...given] : ownDomains();
   if (sampleName) own.push(SAMPLE_COMPANY);
   let result = null;
   try { result = await analyse(bytes, { ownDomains: own }); } catch { /* damaged file */ }
@@ -203,26 +209,87 @@ async function check(bytes, sampleName = '', scroll = true) {
   result.findings.forEach((f, i) => { f.n = i + 1; });
   current = result;
   source = { bytes, sampleName };
-  document.body.classList.remove('start', 'finished');
+  document.body.classList.remove('start', 'finished', 'listing');
   document.body.classList.add('result');
+  document.body.classList.toggle('one-of-many', Boolean(many));
   for (const b of document.querySelectorAll('#samples button')) b.setAttribute('aria-pressed', b.dataset.name === sampleName);
   draw();
   if (scroll) showTop();
 }
-async function openFile(file) {
-  if (!file) return;
+const readBytes = async (file) => new Uint8Array(await file.arrayBuffer());
+const ownDomains = () => $('own').value.split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
+
+async function openFiles(list) {
+  const files = [...list];
+  if (!files.length) return;
   test = null;
-  await check(new Uint8Array(await file.arrayBuffer()));
+  many = null;
+  if (files.length === 1) return check(await readBytes(files[0]));
+  if (files.length > MAX_FILES) return fail(`That is ${files.length} files. Open up to ${MAX_FILES} at a time.`);
+  await openMany(files.map((f) => ({ name: f.name, size: f.size, read: () => readBytes(f) })), ownDomains());
 }
+
+// ---------- Several reports together ----------
+async function openMany(files, own) {
+  fail('');
+  const entries = [];
+  const skipped = [];
+  for (const f of files) {
+    try {
+      if (f.size > MAX_BYTES) throw new Error('too large');
+      const bytes = await f.read();
+      const result = await analyse(bytes, { ownDomains: own });
+      if (!result.looksLikeEmail) throw new Error('not an email');
+      entries.push({ name: f.name, bytes, result });
+    } catch { skipped.push(f.name); }
+  }
+  if (!entries.length) return fail('None of those files could be read as emails. Save the messages as .msg or .eml and try again.');
+  many = { entries, own };
+  drawMany();
+  showMany();
+  if (skipped.length) fail(`${skipped.length} file${skipped.length === 1 ? '' : 's'} could not be read and ${skipped.length === 1 ? 'was' : 'were'} left out: ${skipped.slice(0, 5).join(', ')}${skipped.length > 5 ? ' and more' : ''}.`);
+}
+function showMany() {
+  document.body.classList.remove('start', 'result', 'finished', 'testing', 'hiding', 'one-of-many');
+  document.body.classList.add('listing');
+  scrollTo({ top: 0 });
+  $('many-title').focus({ preventScroll: true });
+}
+function drawMany() {
+  const { entries, own } = many;
+  const attacks = campaigns(entries, own);
+  const bad = entries.filter((e) => e.result.level.id !== 'low').length;
+  $('many-title').textContent = `${bad} of ${entries.length} need attention`;
+  $('many-summary').textContent = attacks.length
+    ? `${attacks[0].emails.length} of them look like one attack, so you can deal with them together.`
+    : 'No two of them share a sender, link site or attachment.';
+  $('attacks').replaceChildren(...attacks.map((a, i) => el('article', { className: 'attack' },
+    el('h2', {}, `Attack ${i + 1}: ${a.emails.length} emails`),
+    el('ul', {}, ...a.links.slice(0, 5).map((l) => el('li', {}, `Same ${l.kind} in ${l.count}: `, el('span', { className: 'dest' }, l.kind === 'attachment' ? `${l.value.slice(0, 16)}…` : defang(l.value))))),
+    el('p', {}, el('b', {}, 'Received by: '), [...new Set(a.emails.map((e) => e.result.to.address || 'not shown'))].join(', ')))));
+  $('reports').replaceChildren(...ranked(entries).map((e) => {
+    const n = attacks.findIndex((a) => a.emails.includes(e)) + 1;
+    return el('li', {}, el('button', { type: 'button', 'data-level': e.result.level.id, onclick: () => check(e.bytes, '', true, own) },
+      el('b', { className: 'points' }, String(e.result.score)),
+      el('span', {}, el('b', {}, e.result.subject || '(no subject)'), el('small', {}, `${e.result.from.address || e.name}${e.result.to.address ? `, to ${e.result.to.address}` : ''}`)),
+      el('span', { className: 'tag' }, n ? `Attack ${n}` : { high: 'High risk', medium: 'Suspicious', low: 'Few signs' }[e.result.level.id])));
+  }));
+  $('many-ticket').value = batchTicket(entries, own);
+  $('many-helpdesk').href = ticketLink(HELPDESK, { title: `${entries.length} reported emails${attacks.length ? `, ${attacks[0].emails.length} from one attack` : ''}`, details: $('many-ticket').value, level: bad ? (attacks.length ? 'High' : 'Medium') : 'Low' });
+}
+
 async function openSample(name) {
   const res = await fetch(`samples/${name}.eml`);
   if (!res.ok) return fail('The example could not be loaded. Reload the page and try again.');
   await check(new Uint8Array(await res.arrayBuffer()), name);
 }
 
-$('samples').append(...Object.entries(SAMPLES).map(([name, [subject, from]]) => el('button', { type: 'button', 'data-name': name, 'aria-pressed': 'false', onclick: () => { test = null; openSample(name); } }, el('b', {}, subject), el('span', {}, from))));
+$('samples').append(...Object.entries(SAMPLES).map(([name, [subject, from]]) => el('button', { type: 'button', 'data-name': name, 'aria-pressed': 'false', onclick: () => { test = null; many = null; openSample(name); } }, el('b', {}, subject), el('span', {}, from))));
 for (const id of ['home', 'leave', 'done']) $(id).addEventListener('click', goHome);
 for (const id of ['start-test', 'again']) $(id).addEventListener('click', startTest);
+$('back').addEventListener('click', showMany);
+$('many').addEventListener('click', () => openMany(MANY.map((name) => ({ name, size: 0, read: async () => { const res = await fetch(`samples/${name}.eml`); if (!res.ok) throw new Error('missing'); return new Uint8Array(await res.arrayBuffer()); } })), [SAMPLE_COMPANY]));
+$('many-csv').addEventListener('click', () => copy($('many-csv'), batchCsv(many.entries)));
 $('next').addEventListener('click', nextEmail);
 $('report').addEventListener('click', () => answer(false));
 $('trust').addEventListener('click', () => answer(true));
@@ -230,13 +297,13 @@ $('events').append(...Object.entries(EVENTS).map(([id, label]) => el('label', {}
 for (const bar of document.querySelectorAll('[data-w]')) bar.style.setProperty('--w', bar.dataset.w);
 
 
-$('file').addEventListener('change', (e) => { openFile(e.target.files[0]); e.target.value = ''; });
+$('file').addEventListener('change', async (e) => { await openFiles(e.target.files); e.target.value = ''; });
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
-addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); openFile(e.dataTransfer.files[0]); });
-$('check').addEventListener('click', async () => { test = null; await check(new TextEncoder().encode($('paste').value)); if (!$('error').hidden) $('error').scrollIntoView({ block: 'center' }); });
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); openFiles(e.dataTransfer.files); });
+$('check').addEventListener('click', async () => { test = null; many = null; await check(new TextEncoder().encode($('paste').value)); if (!$('error').hidden) $('error').scrollIntoView({ block: 'center' }); });
 $('own').value = remember.get();
-$('own').addEventListener('change', () => { remember.set($('own').value); if (source) check(source.bytes, source.sampleName, false); });
+$('own').addEventListener('change', () => { remember.set($('own').value); if (source && !many) check(source.bytes, source.sampleName, false); });
 
 async function copy(button, text) {
   const label = button.dataset.label ??= button.textContent;

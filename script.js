@@ -753,7 +753,7 @@ const cmds = {
   ],
   projects: () => [
     L('Patchbay  <span class="m">ASP.NET Core helpdesk · 72 tests</span>'), L('  ' + link('https://helpdesk.mahyad.uk', 'demo') + '  ' + link('https://github.com/Mahyadmi/patchbay', 'code')),
-    L('Second Look  <span class="m">email safety checker · 36 tests</span>'), L('  ' + link('https://mahyad.uk/second-look/', 'demo') + '  ' + link('https://github.com/Mahyadmi/hookline', 'code')),
+    L('Second Look  <span class="m">email safety checker · 41 tests</span>'), L('  ' + link('https://mahyad.uk/second-look/', 'demo') + '  ' + link('https://github.com/Mahyadmi/hookline', 'code')),
     L('Microservice Anti-Pattern Detector  <span class="m">8-service Docker prototype · MSc dissertation</span>'), L('  ' + link('https://mahyad.uk/microservice-antipattern-detector/presentation/', 'demo') + '  ' + link('https://github.com/Mahyadmi/microservice-antipattern-detector', 'code')),
     L('Simple Bank App  <span class="m">.NET MAUI · 57 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/SimpleBankApp', 'code')),
     L('Secure One-Time File Sharing  <span class="m">AWS serverless · 36 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/secure-file-share-aws', 'code')),

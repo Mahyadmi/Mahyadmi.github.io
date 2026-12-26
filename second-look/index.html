@@ -27,8 +27,8 @@
     <h1>Not sure about an email? Give it a second look.</h1>
     <p class="lead">Check it before anyone clicks. Second Look explains the warning signs in plain English and writes the helpdesk ticket for you.</p>
     <div class="open">
-      <label class="drop" for="file"><b>Choose an email file</b><span>or drop it here. Works with Outlook (.msg) and other apps (.eml).</span></label>
-      <input id="file" type="file" accept=".eml,.msg,.txt,message/rfc822,application/vnd.ms-outlook">
+      <label class="drop" for="file"><b>Choose email files</b><span>or drop them here, one or many. Works with Outlook (.msg) and other apps (.eml).</span></label>
+      <input id="file" type="file" multiple accept=".eml,.msg,.txt,message/rfc822,application/vnd.ms-outlook">
       <p class="private"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Private: the email never leaves your device.</p>
     </div>
   </div>
@@ -50,6 +50,13 @@
   <h2>See it work on an example</h2>
   <div id="samples" class="samples"></div>
 </section>
+<section class="invite plain">
+  <div>
+    <h2>Has everyone reported the same scam?</h2>
+    <p>Open all the reports together. Second Look puts the worst first and shows which ones come from the same attack.</p>
+  </div>
+  <button type="button" id="many" class="big">Try it with 7 reports</button>
+</section>
 <section class="invite">
   <div>
     <h2>Could you spot a scam?</h2>
@@ -58,6 +65,8 @@
   <button type="button" id="start-test" class="big">Start the test</button>
 </section>
 <p id="error" class="error" role="alert" hidden></p>
+
+<div class="back"><button type="button" id="back">Back to all reports</button></div>
 
 <div class="progress">
   <label for="progress-bar" id="progress"></label>
@@ -83,6 +92,18 @@
 </section>
 
 <div class="body">
+  <section class="reports">
+    <h1 id="many-title" tabindex="-1"></h1>
+    <p id="many-summary"></p>
+    <div id="attacks"></div>
+    <h2>All reports, highest risk first</h2>
+    <ol id="reports"></ol>
+    <div class="head"><h2>One ticket for everything</h2><span><button type="button" data-copy="many-ticket">Copy</button> <button type="button" id="many-csv">Copy indicators as CSV</button></span></div>
+    <textarea id="many-ticket" rows="14" aria-label="Ticket for all reports" spellcheck="false"></textarea>
+    <div class="handover"><a id="many-helpdesk" class="big" href="https://helpdesk.mahyad.uk/" target="_blank" rel="noopener">Open as a helpdesk ticket</a>
+      <p>Opens Patchbay, my helpdesk project, with this ticket filled in. It is a public demo, so use the example emails only.</p></div>
+  </section>
+
   <section class="scorecard">
     <h1 id="score" tabindex="-1"></h1>
     <p id="advice"></p>
@@ -167,7 +188,7 @@
       <div><span>Normal emails flagged by mistake</span><b>2.0%</b><i data-w="2.0%"></i></div>
     </div>
     <p>So it misses about one in four. “No strong signs” never means safe, and a person makes the final decision. The wording checks read English, German, French, Spanish, Portuguese and Dutch. The normal emails were from 2002, so results on modern office mail will differ.</p>
-    <p>Everything runs in your browser. The page is not allowed to send data to any other site, and it never opens the links it finds. You can read the <a href="https://github.com/Mahyadmi/hookline">source code on GitHub</a>.</p>
+    <p>Everything runs in your browser. The page is not allowed to send data to any other site, and it never opens the links it finds. You can read the <a href="https://github.com/Mahyadmi/hookline">source code on GitHub</a>, or see <a href="how-it-was-built/">how it was built and tested</a>.</p>
   </section>
 </div>
 </main>

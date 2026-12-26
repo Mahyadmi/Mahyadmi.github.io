@@ -1,0 +1,17 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Mon, 14 Dec 2026 11:16:19 +0000
+Received: from vps-4471.hosting.example (vps-4471.hosting.example [203.0.113.77]) by mx1.larkfield.example; Mon, 14 Dec 2026 11:16:11 +0000
+Authentication-Results: mx1.larkfield.example; spf=softfail smtp.mailfrom=mail-helpdesk.example; dkim=none; dmarc=fail header.from=mail-helpdesk.example
+From: "Mailbox Team" <support@mail-helpdesk.example>
+X-Note: sample
+To: Ella Novak <ella.novak@larkfield.example>
+Subject: Your mailbox is almost full
+Date: Mon, 14 Dec 2026 11:16:03 +0000
+Message-ID: <b114@vps-4471.hosting.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Dear user,</p>
+<p>Your mailbox is 98% full and new messages will stop arriving. Confirm your account below to get more space.</p>
+<p><a href="https://larkfield.example.signin-portal.top/keep?u=ella.novak@larkfield.example">https://portal.larkfield.example/password</a></p>
+<p>If you do nothing, your account will be suspended.</p>
+<p>Larkfield IT Service Desk</p></body></html>

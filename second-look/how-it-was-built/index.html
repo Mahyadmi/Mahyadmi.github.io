@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Second Look was built</title>
+<meta name="description" content="How Second Look, an email safety checker for IT support, was built and tested on more than 9,000 unseen emails, including what went wrong and what it still misses.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../web/icon.svg">
+<link rel="stylesheet" href="../web/style.css">
+<link rel="stylesheet" href="story.css">
+</head>
+<body class="story">
+<header class="top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="s1" d="M16 2.5 28 7v8.5c0 7-5 11.8-12 14-7-2.2-12-7-12-14V7z"/><path class="s2" d="m10.5 16 4 4 7.5-8"/></svg>Second Look</a>
+  <a href="https://mahyad.uk/">Built by Mahyad Mirzabagheri</a>
+</header>
+
+<main>
+<section class="open-story">
+  <h1>It missed one scam in three. Studying the misses made it better.</h1>
+  <p class="lead">Second Look helps an IT support team check emails that staff report. This page shows how it was tested, what went wrong and what it still cannot do.</p>
+  <p class="go"><a class="big" href="../">Try Second Look</a> <a href="https://github.com/Mahyadmi/hookline">Read the code on GitHub</a></p>
+</section>
+
+<section class="film">
+  <h2>See it in under a minute</h2>
+  <video controls preload="none" poster="poster.jpg" width="1920" height="1080" aria-describedby="film-text"><source src="demo.mp4" type="video/mp4"></video>
+  <p id="film-text">There is no sound. The captions tell the story: someone reports an email, Second Look finds ten warning signs, the user says they typed their password, and a ready-filled critical ticket opens in Patchbay. Then seven reports are opened together and three turn out to be one attack.</p>
+</section>
+
+<section class="results">
+  <h2>What the test showed</h2>
+  <p>The rules were adjusted on one half of the emails. The other half was used only for scoring: 7,175 real phishing and scam emails, and 2,048 normal ones.</p>
+  <table>
+    <thead><tr><th>Version</th><th>Scams flagged</th><th>False alarms</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">First version</th><td><b>64.1%</b><progress max="100" value="64.1" aria-label="First version, scams flagged"></progress></td><td><b>1.9%</b></td></tr>
+      <tr class="now"><th scope="row">Now</th><td><b>73.0%</b><progress max="100" value="73" aria-label="Now, scams flagged"></progress></td><td><b>2.0%</b></td></tr>
+    </tbody>
+  </table>
+  <p>A false alarm is a normal email flagged as suspicious or worse.</p>
+</section>
+
+<section>
+  <h2>Four things that went wrong</h2>
+  <div class="lessons">
+    <article>
+      <h3>Scammers hide their words</h3>
+      <p>Many missed emails split words with invisible characters, swapped letters for lookalikes from other alphabets, or added blocks of random text. A person sees nothing odd. A filter sees nonsense.</p>
+      <p><b>Fix:</b> look for the disguise itself. That works in every language. Phrases in five more languages were added too.</p>
+    </article>
+    <article>
+      <h3>A hostile email could freeze it</h3>
+      <p>A stress test sent an email with 30,000 unfinished tags. One slow search pattern made it freeze for several seconds.</p>
+      <p><b>Fix:</b> a simple loop replaced the pattern, and a test now sends hostile emails on every change.</p>
+    </article>
+    <article>
+      <h3>The helpdesk link was not private</h3>
+      <p>The ticket is passed to Patchbay in a part of the link that browsers never send. But Patchbay’s guide search sent the ticket title to the server as soon as the form opened.</p>
+      <p><b>Fix:</b> the search now waits until the person types. It was found by watching every request during a full run.</p>
+    </article>
+    <article>
+      <h3>The first design looked like the scam</h3>
+      <p>It was called Hookline, and it opened on a giant red “Likely phishing” above my name. It looked as if I was the one sending the emails.</p>
+      <p><b>Fix:</b> a new name, a calm welcome page, and results written as advice: “Don’t trust this email”.</p>
+    </article>
+  </div>
+</section>
+
+<section class="how">
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Read</b><span>It takes the email apart: headers, text, links and attachments. It opens Outlook .msg files too. All 57 real test files opened without a crash.</span></li>
+    <li><b>Check</b><span>42 small rules look at the sender, links, wording and files. Each one gives its evidence and its reason.</span></li>
+    <li><b>Score</b><span>The points add up to a risk score. Wording alone can never reach the highest level, because honest emails can sound urgent too.</span></li>
+    <li><b>Help</b><span>It writes the ticket, the reply and the next steps. If several reports share a sender, link site or file, it treats them as one attack.</span></li>
+  </ol>
+</section>
+
+<section class="honest">
+  <div>
+    <h2>What it still cannot do</h2>
+    <ul>
+      <li>It misses about one scam in four, so it never says an email is safe.</li>
+      <li>The normal test emails are from 2002. Results on modern office email will differ.</li>
+      <li>Scams are sent in bulk, so similar ones can appear in both halves of the test. That makes the result look a little better.</li>
+      <li>It trusts the sender checks recorded by the mail server. It does not repeat them.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Private on purpose</h2>
+    <p>Reported emails hold personal data, so there is no server. Everything runs in the browser, and the page is blocked from sending data to other sites.</p>
+    <h2>Built with AI</h2>
+    <p>The code was written with an AI coding assistant. The test script is in the repository, with links to both email collections, so anyone can repeat the numbers.</p>
+  </div>
+</section>
+</main>
+</body>
+</html>
