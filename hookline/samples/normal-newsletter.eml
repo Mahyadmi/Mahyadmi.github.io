@@ -1,0 +1,14 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Thu, 17 Dec 2026 07:00:12 +0000
+Received: from mail.trentvalleycycling.example (mail.trentvalleycycling.example [198.51.100.60]) by mx1.larkfield.example; Thu, 17 Dec 2026 07:00:09 +0000
+Authentication-Results: mx1.larkfield.example; spf=pass smtp.mailfrom=trentvalleycycling.example; dkim=pass header.d=trentvalleycycling.example; dmarc=pass header.from=trentvalleycycling.example
+From: Trent Valley Cycling Club <news@trentvalleycycling.example>
+To: priya.shah@larkfield.example
+Subject: January rides and the winter social
+Date: Thu, 17 Dec 2026 07:00:01 +0000
+List-Unsubscribe: <https://trentvalleycycling.example/unsubscribe>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Hi Priya,</p><p>Our first ride of the new year is on Sunday 10 January, meeting at the canal basin at 9:30. It is a gentle 25 miles with a caf&eacute; stop.</p>
+<p>The winter social is on the 23rd. <a href="https://trentvalleycycling.example/events">See all events</a>.</p>
+<p>Happy riding,<br>Trent Valley Cycling Club</p></body></html>

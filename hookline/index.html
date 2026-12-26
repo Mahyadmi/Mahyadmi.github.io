@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hookline phishing triage</title>
+<meta name="claude:search" content="Hookline is a phishing email triage tool for IT support. Open a suspicious email file and it marks the warning signs in the message, explains each one, and writes the helpdesk ticket and the reply to the user. A practice mode hides the answer first. Large coloured result band above an annotated email.">
+<meta name="description" content="Open a suspicious email and see what is wrong with it. Hookline explains each warning sign and writes the helpdesk ticket.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="web/icon.svg">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header class="top">
+  <strong>Hookline</strong>
+  <span>Phishing email triage for IT support</span>
+</header>
+
+<section id="verdict" class="verdict" aria-live="polite">
+  <div class="result">
+    <h1 id="level" tabindex="-1">Loading an example…</h1>
+    <p id="summary"></p>
+    <p id="compare"></p>
+    <div id="guesses" class="guesses" hidden></div>
+    <div class="scale" aria-hidden="true"><i id="needle"></i><span>No strong signs</span><span>Suspicious</span><span>Likely phishing</span></div>
+  </div>
+  <div class="open">
+    <label class="drop" for="file"><b>Open an email file</b><span>Choose or drop a message saved from Outlook (.msg) or any other app (.eml). It stays on this device.</span></label>
+    <input id="file" type="file" accept=".eml,.msg,.txt,message/rfc822,application/vnd.ms-outlook">
+    <p class="samples"><span>Or try an example:</span> <span id="samples"></span></p>
+    <label class="practise"><input id="practice" type="checkbox"><span>Practise: hide the answer until I have decided</span></label>
+  </div>
+</section>
+<p id="error" class="error" role="alert" hidden></p>
+
+<main>
+  <section class="exhibit">
+    <div>
+      <h2>The email</h2>
+      <article id="email" class="email"></article>
+    </div>
+    <div class="signs">
+      <h2 id="count">Warning signs</h2>
+      <ol id="findings" class="findings"></ol>
+    </div>
+  </section>
+
+  <section class="respond">
+    <h2>What did the user do?</h2>
+    <div id="events" class="events" role="radiogroup" aria-label="What did the user do?"></div>
+    <div class="work">
+      <div>
+        <h3>Next steps <span id="priority" class="priority"></span></h3>
+        <ul id="steps" class="steps"></ul>
+      </div>
+      <div>
+        <div class="head"><h3>Ticket note</h3><button type="button" data-copy="ticket">Copy</button></div>
+        <textarea id="ticket" rows="14" aria-label="Ticket note" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <div class="head"><h3>Reply to the user</h3><button type="button" data-copy="reply">Copy</button></div>
+        <textarea id="reply" rows="14" aria-label="Reply to the user"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="technical">
+    <h2>Technical details</h2>
+    <div class="pair">
+      <div>
+        <h3>Sender identity checks</h3>
+        <dl id="auth" class="auth"></dl>
+      </div>
+      <div>
+        <h3>Route through mail servers</h3>
+        <ol id="route" class="route"></ol>
+      </div>
+    </div>
+    <div class="head"><h3>Indicators to block or search for</h3><button type="button" id="csv">Copy as CSV</button></div>
+    <div class="scroll"><table><thead><tr><th>Type</th><th>Value (made safe)</th></tr></thead><tbody id="iocs"></tbody></table></div>
+  </section>
+
+  <section class="settings">
+    <div>
+      <h2>Your company</h2>
+      <label for="own">Email domains your company owns, separated by commas</label>
+      <input id="own" type="text" placeholder="yourcompany.co.uk" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p>Hookline then spots imitations of your own name too.</p>
+    </div>
+    <div>
+      <h2>Paste the message source</h2>
+      <label for="paste">In Outlook on the web: open the message menu, then View, then View message source</label>
+      <textarea id="paste" rows="4" spellcheck="false"></textarea>
+      <button type="button" id="check">Check this message</button>
+    </div>
+  </section>
+
+  <section class="limits">
+    <h2>How far to trust it</h2>
+    <p>Hookline was measured on <b>7,175 phishing and scam emails</b> and <b>2,048 normal ones</b> it had not been adjusted on.</p>
+    <div class="bars">
+      <div><span>Phishing flagged as suspicious or worse</span><b>73.0%</b><i data-w="73.0%"></i></div>
+      <div><span>Normal emails flagged by mistake</span><b>2.0%</b><i data-w="2.0%"></i></div>
+    </div>
+    <p>So it misses about one in four. “No strong signs” never means safe, and a person makes the final decision. The wording checks read English, German, French, Spanish, Portuguese and Dutch. The normal emails were from 2002, so results on modern office mail will differ.</p>
+    <p>Everything runs in your browser. The page is not allowed to send data to any other site, and it never opens the links it finds.</p>
+  </section>
+</main>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

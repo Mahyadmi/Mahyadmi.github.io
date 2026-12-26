@@ -1,0 +1,17 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Wed, 16 Dec 2026 09:14:06 +0000
+Received: from mail-out.freemail.example (mail-out.freemail.example [203.0.113.5]) by mx1.larkfield.example; Wed, 16 Dec 2026 09:14:02 +0000
+Authentication-Results: mx1.larkfield.example; spf=pass smtp.mailfrom=freemail.example; dkim=pass header.d=freemail.example; dmarc=pass header.from=freemail.example
+From: "Helen Marsh helen.marsh@larkfield.example" <h.marsh.director77@freemail.example>
+To: tom.reid@larkfield.example
+Subject: Quick favour
+Date: Wed, 16 Dec 2026 09:13:58 +0000
+Content-Type: text/plain; charset=utf-8
+
+Hi Tom,
+
+Are you at your desk? I'm going into a meeting and can't talk on the phone.
+
+I need to get some gift cards for a client today. Can you buy 5 Amazon vouchers of £100 each and send me the codes? Please keep this between us until I've announced it.
+
+Helen
+Sent from my phone

@@ -1,0 +1,29 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Tue, 15 Dec 2026 13:05:40 +0000
+Received: from smtp.northgate-supplies.example (unknown [198.51.100.23]) by mx1.larkfield.example; Tue, 15 Dec 2026 13:05:31 +0000
+Authentication-Results: mx1.larkfield.example; spf=none smtp.mailfrom=northgate-supplies.example; dkim=none; dmarc=none header.from=northgate-supplies.example
+From: Northgate Supplies Accounts <accounts@northgate-supplies.example>
+To: accounts@larkfield.example
+Subject: Overdue invoice 20418 and updated bank details
+Date: Tue, 15 Dec 2026 13:05:22 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="part"
+
+--part
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+Invoice 20418 is now overdue. Please note our new bank details, which are in the attached document, and make payment today.
+
+I am in a meeting all afternoon and cannot take calls, so please reply by email.
+
+Regards,
+Accounts team
+
+--part
+Content-Type: application/octet-stream; name="Invoice_20418.pdf.js"
+Content-Disposition: attachment; filename="Invoice_20418.pdf.js"
+Content-Transfer-Encoding: base64
+
+VGhpcyBpcyBhIGhhcm1sZXNzIHRleHQgZmlsZSB1c2VkIHRvIHRlc3QgSG9va2xpbmUuCg==
+--part--
