@@ -235,8 +235,10 @@ if (fine && !reduce) $$('.mag').forEach(b => {
 (() => {
   const track = $('#learnTrack');
   if (!track) return;
-  const cards = $$('.learn-card', track);
-  const prev = $('.ls-prev'), next = $('.ls-next'), count = $('.learn-count b'), thumb = $('.learn-bar i');
+  const every = $$('.learn-card', track), core = every.filter(c => !c.classList.contains('more'));
+  const slider = track.closest('.learn-slider'), allBtn = $('.learn-all');
+  let cards = core; // the IT support courses first; "See all" switches to every course
+  const prev = $('.ls-prev'), next = $('.ls-next'), count = $('.learn-count'), thumb = $('.learn-bar i');
   const gap = () => parseFloat(getComputedStyle(track).columnGap) || 18;
   const step = () => cards[0].getBoundingClientRect().width + gap();
   const perView = () => Math.max(1, Math.floor((track.clientWidth + gap()) / step() + 0.05));
@@ -247,13 +249,24 @@ if (fine && !reduce) $$('.mag').forEach(b => {
     const first = Math.min(cards.length - 1, Math.round(track.scrollLeft / step()));
     const pv = perView();
     const last = Math.min(first + pv, cards.length);
-    count.textContent = pv > 1 ? `${first + 1}–${last}` : `${first + 1}`;
+    const label = cards === core && track.scrollWidth <= track.clientWidth + 2
+      ? `<b>${core.length}</b> core courses for IT support`
+      : `<b>${pv > 1 ? `${first + 1}–${last}` : first + 1}</b> of ${cards.length} ${cards === core ? 'core courses' : 'courses'}`;
+    if (count.innerHTML !== label) count.innerHTML = label;
     prev.disabled = track.scrollLeft <= 2;
     next.disabled = track.scrollLeft >= max - 2;
     const frac = Math.min(1, track.clientWidth / track.scrollWidth);
     thumb.style.width = `${frac * 100}%`;
     thumb.style.transform = `translateX(${max > 0 ? (track.scrollLeft / max) * (1 / frac - 1) * 100 : 0}%)`;
   };
+  allBtn.addEventListener('click', () => {
+    const all = slider.classList.toggle('all');
+    cards = all ? every : core;
+    allBtn.setAttribute('aria-expanded', all);
+    allBtn.textContent = all ? 'Show core courses only' : `See all ${every.length} courses`;
+    track.scrollTo({ left: 0, behavior: 'instant' });
+    update();
+  });
   const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
   const go = dir => track.scrollBy({ left: dir * step() * perView(), behavior: reduce ? 'auto' : 'smooth' });
   prev.addEventListener('click', () => go(-1));
@@ -289,7 +302,7 @@ if (fine && !reduce) $$('.mag').forEach(b => {
   track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   track.addEventListener('dragstart', e => e.preventDefault());
   // reveal every card together once the slider is on screen, so the next card peeks in
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { cards.forEach(c => c.classList.add('in')); o.disconnect(); } }, { threshold: 0.15 }).observe(track);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { every.forEach(c => c.classList.add('in')); o.disconnect(); } }, { threshold: 0.15 }).observe(track);
   update();
 })();
 
