@@ -121,6 +121,7 @@ td:last-child{font-family:"Atkinson Mono",ui-monospace,monospace;font-size:.9375
 .settings label{display:block;margin-bottom:.5rem}
 .settings p{color:var(--soft);margin-top:.6rem}
 .settings button{margin-top:.7rem}
+.limits a{color:inherit}
 .bars{margin:1.5rem 0;max-width:46rem}
 .bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;margin-bottom:1rem;align-items:end}
 .bars b{font-size:1.6rem;line-height:1}
