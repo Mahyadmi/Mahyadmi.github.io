@@ -340,6 +340,7 @@ document.addEventListener('click', e => {
     { g: 'Go to', t: 'Currently learning', i: '📚', k: 'study lessons courses', run: go('learning') },
     { g: 'Go to', t: 'Terminal', i: '⌨️', k: 'command line shell', run: () => { go('terminal')(); setTimeout(() => $('#termInput') && $('#termInput').focus({ preventScroll: true }), 600); } },
     { g: 'Go to', t: 'Contact form', i: '✉️', k: 'message hire', run: () => { go('contact')(); setTimeout(() => $('#cf-name') && $('#cf-name').focus({ preventScroll: true }), 700); } },
+    { g: 'Go to', t: 'IT support page', i: '🛠️', k: 'helpdesk 1st 2nd line recruiter hire', run: () => { location.href = '/it-support/'; } },
     { g: 'Actions', t: 'Download IT Specialist CV', i: '📄', s: 'PDF', k: 'resume support', run: () => { track('cv-download-it', 'Downloaded IT Specialist CV'); open('assets/Mahyad_Mirzabagheri_CV_IT_Specialist.pdf')(); } },
     { g: 'Actions', t: 'Download Software / Web CV', i: '📄', s: 'PDF', k: 'resume developer engineer', run: () => { track('cv-download-software', 'Downloaded Software / Web CV'); open('assets/Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf')(); } },
     { g: 'Actions', t: 'Copy email address', i: '📋', s: 'me@mahyad.uk', k: 'mail contact', run: async () => { try { await navigator.clipboard.writeText('me@mahyad.uk'); showToast('Email copied to clipboard'); } catch { showToast('me@mahyad.uk'); } } },
