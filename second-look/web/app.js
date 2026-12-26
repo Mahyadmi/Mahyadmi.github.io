@@ -4,11 +4,13 @@ import { withoutInvisible } from '../src/disguise.js';
 import { EVENTS, actions, indicators, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
 
 const SAMPLES = {
-  'password-expiry': 'Password expiry',
-  'invoice-attachment': 'Overdue invoice',
-  'manager-favour': 'Favour for the boss',
-  'normal-newsletter': 'Normal newsletter',
+  'password-expiry': ['Your password expires today', 'From “IT Service Desk”'],
+  'invoice-attachment': ['Overdue invoice and new bank details', 'From a supplier'],
+  'manager-favour': ['Quick favour', 'From “the director”'],
+  'normal-newsletter': ['January rides and the winter social', 'From a cycling club'],
 };
+// Advice a person can follow. The ticket keeps the technical wording.
+const ADVICE = { high: 'Don’t trust this email', medium: 'Be careful with this email', low: 'No strong warning signs' };
 const SAMPLE_COMPANY = 'larkfield.example';
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -30,8 +32,8 @@ function el(tag, props = {}, ...children) {
 }
 
 const remember = {
-  get() { try { return localStorage.getItem('hookline.own') ?? ''; } catch { return ''; } },
-  set(v) { try { localStorage.setItem('hookline.own', v); } catch { /* storage is off */ } },
+  get() { try { return localStorage.getItem('second-look.own') ?? ''; } catch { return ''; } },
+  set(v) { try { localStorage.setItem('second-look.own', v); } catch { /* storage is off */ } },
 };
 
 // Wraps each finding's quote in a numbered highlight. `left` holds the findings not yet placed.
@@ -113,7 +115,7 @@ function drawPractice() {
   $('guesses').hidden = !hiding();
   const same = guess === current.level.id;
   $('compare').textContent = !practice || !guess ? '' : same
-    ? `You said “${GUESSES[guess]}”, and Hookline agrees.`
+    ? `You said “${GUESSES[guess]}”, and Second Look agrees.`
     : `You said “${GUESSES[guess]}”. Compare your reasons with the signs below.`;
 }
 
@@ -128,10 +130,10 @@ function draw() {
     return;
   }
   $('verdict').dataset.level = r.level.id;
-  $('level').textContent = r.level.label;
+  $('level').textContent = ADVICE[r.level.id];
   const areas = [...new Set(r.findings.map((f) => f.area.toLowerCase()))];
   $('summary').textContent = r.findings.length
-    ? `Scored ${r.score} out of 100, from problems with the ${areas.join(', ').replace(/, ([^,]*)$/, ' and $1')}.${r.proven ? ` The sender was confirmed as ${r.proven}, which lowers the score.` : ''}`
+    ? `Risk score ${r.score} out of 100, from problems with the ${areas.join(', ').replace(/, ([^,]*)$/, ' and $1')}.${r.proven ? ` The sender was confirmed as ${r.proven}, which lowers the score.` : ''}`
     : 'Nothing matched, but that does not prove it is safe.';
   $('needle').style.left = `${Math.min(r.score, 99)}%`;
   drawEmail(); drawFindings(); drawResponse(); drawTechnical();
@@ -139,7 +141,7 @@ function draw() {
 
 function fail(message) { $('error').textContent = message; $('error').hidden = !message; }
 
-async function check(bytes, sampleName = '') {
+async function check(bytes, sampleName = '', scroll = true) {
   fail('');
   if (bytes.length > MAX_BYTES) return fail('That file is over 25 MB. Save the email without its attachments and try again.');
   const own = $('own').value.split(',');
@@ -151,8 +153,10 @@ async function check(bytes, sampleName = '') {
   current = result;
   guess = '';
   source = { bytes, sampleName };
+  const first = document.body.classList.replace('start', 'result');
   for (const b of document.querySelectorAll('#samples button')) b.setAttribute('aria-pressed', b.dataset.name === sampleName);
   draw();
+  if (first || scroll) $('verdict').scrollIntoView({ block: 'start' });
 }
 async function openFile(file) {
   if (!file) return;
@@ -164,7 +168,8 @@ async function openSample(name) {
   await check(new Uint8Array(await res.arrayBuffer()), name);
 }
 
-$('samples').append(...Object.entries(SAMPLES).map(([name, label]) => el('button', { type: 'button', 'data-name': name, onclick: () => openSample(name) }, label)));
+$('samples').append(...Object.entries(SAMPLES).map(([name, [subject, from]]) => el('button', { type: 'button', 'data-name': name, 'aria-pressed': 'false', onclick: () => openSample(name) }, el('b', {}, subject), el('span', {}, from))));
+$('home').addEventListener('click', () => { document.body.classList.replace('result', 'start'); fail(''); scrollTo({ top: 0 }); });
 $('events').append(...Object.entries(EVENTS).map(([id, label]) => el('label', {}, el('input', { type: 'radio', name: 'event', id: `event-${id}`, checked: id === event, onchange: () => { event = id; drawResponse(); } }), el('span', {}, label))));
 for (const bar of document.querySelectorAll('[data-w]')) bar.style.setProperty('--w', bar.dataset.w);
 
@@ -175,9 +180,9 @@ $('file').addEventListener('change', (e) => { openFile(e.target.files[0]); e.tar
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); openFile(e.dataTransfer.files[0]); });
-$('check').addEventListener('click', async () => { await check(new TextEncoder().encode($('paste').value)); if ($('error').hidden) scrollTo({ top: 0 }); else $('error').scrollIntoView(); });
+$('check').addEventListener('click', async () => { await check(new TextEncoder().encode($('paste').value)); if (!$('error').hidden) $('error').scrollIntoView({ block: 'center' }); });
 $('own').value = remember.get();
-$('own').addEventListener('change', () => { remember.set($('own').value); if (source) check(source.bytes, source.sampleName); });
+$('own').addEventListener('change', () => { remember.set($('own').value); if (source) check(source.bytes, source.sampleName, false); });
 
 async function copy(button, text) {
   const label = button.dataset.label ??= button.textContent;
@@ -186,5 +191,3 @@ async function copy(button, text) {
 }
 for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => copy(b, $(b.dataset.copy).value));
 $('csv').addEventListener('click', () => copy($('csv'), indicatorsCsv(current)));
-
-openSample('password-expiry');

@@ -40,7 +40,7 @@
    "sameAs":["https://github.com/Mahyadmi","https://www.linkedin.com/in/mahyad-mirzabagheri","https://www.credly.com/users/mahyad-mirzabagheri"]}
   </script>
   <script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
-  <link rel="stylesheet" href="style.css?v=20261226d">
+  <link rel="stylesheet" href="style.css?v=20261226e">
 </head>
 <body>
   <!-- icon sprite -->
@@ -125,7 +125,7 @@
       <div class="stat rv"><b data-count="9" data-suffix="+">9+</b><span>years in IT</span></div>
       <div class="stat rv"><b>MSc</b><span>Distinction, 2025</span></div>
       <div class="stat rv"><b data-count="8">8</b><span>Docker services in my dissertation prototype</span></div>
-      <div class="stat rv"><b data-count="189" data-suffix="+">189+</b><span>automated tests across my projects</span></div>
+      <div class="stat rv"><b data-count="220" data-suffix="+">220+</b><span>automated tests across my projects</span></div>
       <div class="stat rv"><b data-count="2">2</b><span>published papers</span></div>
     </section>
 
@@ -307,6 +307,29 @@
             <div class="arch-row three"><button type="button" class="node" data-id="rules" data-info="Priority, allowed status changes and deadlines that count working hours only.">Rules<small>deadlines</small></button><button type="button" class="node" data-id="db" data-info="Stores tickets, people and equipment. Every value is sent as a parameter, which prevents SQL injection.">SQLite<small>data</small></button><button type="button" class="node" data-id="live" data-info="Server-Sent Events push new notifications to open browser tabs.">Live updates<small>SSE</small></button></div>
             <p class="arch-info" aria-live="polite">Hover or tap any part to see what it does.</p>
             <p class="arch-cap">Tested on Windows, macOS and Linux in CI</p>
+          </div>
+        </article>
+
+        <article class="feature f5">
+          <div class="feature-info">
+            <p class="tag">Cyber security · Email safety</p>
+            <h3>Second Look</h3>
+            <p>An email safety checker for IT support. Someone reports a message they are unsure about, and the tool <strong>explains each warning sign in plain English</strong>, then <strong>writes the helpdesk ticket and the reply</strong>. It opens Outlook files, has a practice mode for staff training, and keeps every email private by working only in the browser.</p>
+            <ul class="metrics"><li><b>73%</b><span>of test scams caught</span></li><li><b>2%</b><span>false alarms</span></li><li><b>31</b><span>automated tests</span></li></ul>
+            <div class="chips sm"><span>JavaScript</span><span>SPF, DKIM &amp; DMARC</span><span>MITRE ATT&amp;CK</span><span>Outlook .msg</span><span>Node.js</span><span>GitHub Actions</span></div>
+            <div class="cta">
+              <a class="btn mag" href="https://mahyad.uk/second-look/" target="_blank" rel="noopener" aria-label="Second Look live demo">Live demo <svg class="ic"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/hookline" target="_blank" rel="noopener" aria-label="Second Look code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="arch" aria-label="How Second Look works" data-edges="mail>read,read>who,read>where,read>what,who>out,where>out,what>out">
+            <svg class="wires" aria-hidden="true"></svg>
+            <div class="arch-row"><button type="button" class="node" data-id="mail" data-info="A message saved from Outlook or any other email app. It never leaves the browser.">Reported email<small>.msg · .eml</small></button></div>
+            <div class="arch-row"><button type="button" class="node hl" data-id="read" data-info="Takes the message apart: headers, text, links and attachments. Nothing inside it is ever run.">Reader<small>headers · text · files</small></button></div>
+            <div class="arch-row three"><button type="button" class="node" data-id="who" data-info="Checks the SPF, DKIM and DMARC results, and spots domains that imitate a real company.">Sender<small>identity</small></button><button type="button" class="node" data-id="where" data-info="Finds where each link really goes, without opening it.">Links<small>destination</small></button><button type="button" class="node" data-id="what" data-info="Looks for pressure, password requests, disguised words and risky files.">Content<small>words · files</small></button></div>
+            <div class="arch-row"><button type="button" class="node" data-id="out" data-info="A clear result with reasons, next steps, a ticket note and a reply ready to send.">Advice<small>ticket · reply · next steps</small></button></div>
+            <p class="arch-info" aria-live="polite">Hover or tap any part to see what it does.</p>
+            <p class="arch-cap">42 checks, each with a reason</p>
           </div>
         </article>
 
@@ -768,6 +791,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=20261226h"></script>
+  <script src="script.js?v=20261226i"></script>
 </body>
 </html>

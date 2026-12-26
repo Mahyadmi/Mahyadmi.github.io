@@ -1,4 +1,4 @@
-// Every check Hookline makes. Each rule looks at the email and returns
+// Every check Second Look makes. Each rule looks at the email and returns
 // null (nothing wrong) or { evidence, quote? }:
 //   evidence  one sentence with the exact detail found
 //   quote     text to highlight in the email, when it is visible there
