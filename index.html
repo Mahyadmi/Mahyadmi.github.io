@@ -40,7 +40,7 @@
    "sameAs":["https://github.com/Mahyadmi","https://www.linkedin.com/in/mahyad-mirzabagheri","https://www.credly.com/users/mahyad-mirzabagheri"]}
   </script>
   <script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
-  <link rel="stylesheet" href="style.css?v=20261226c">
+  <link rel="stylesheet" href="style.css?v=20261226d">
 </head>
 <body>
   <!-- icon sprite -->
@@ -125,7 +125,7 @@
       <div class="stat rv"><b data-count="9" data-suffix="+">9+</b><span>years in IT</span></div>
       <div class="stat rv"><b>MSc</b><span>Distinction, 2025</span></div>
       <div class="stat rv"><b data-count="8">8</b><span>Docker services in my dissertation prototype</span></div>
-      <div class="stat rv"><b data-count="122" data-suffix="+">122+</b><span>automated tests across my projects</span></div>
+      <div class="stat rv"><b data-count="175" data-suffix="+">175+</b><span>automated tests across my projects</span></div>
       <div class="stat rv"><b data-count="2">2</b><span>published papers</span></div>
     </section>
 
@@ -287,6 +287,29 @@
       </div>
 
       <div class="stack">
+        <article class="feature f0">
+          <div class="feature-info">
+            <p class="tag">Helpdesk system · ASP.NET Core</p>
+            <h3>Patchbay</h3>
+            <p>A helpdesk for a small IT team. Staff raise tickets, and the team works through them on a <strong>drag-and-drop board</strong> with <strong>deadlines that count working hours only</strong> and pause while waiting for a reply. It also has role-based access, equipment and warranty tracking, help guides, live notifications and reports. In the demo, every visitor gets a private copy to try.</p>
+            <ul class="metrics"><li><b>53</b><span>automated tests</span></li><li><b>3</b><span>user roles</span></li><li><b>0</b><span>NuGet packages</span></li></ul>
+            <div class="chips sm"><span>C#</span><span>ASP.NET Core</span><span>Razor Pages</span><span>SQLite</span><span>JavaScript</span><span>Docker</span><span>GitHub Actions</span></div>
+            <div class="cta">
+              <a class="btn mag" href="https://patchbay-helpdesk.onrender.com" target="_blank" rel="noopener" aria-label="Patchbay live demo">Live demo <svg class="ic"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/patchbay" target="_blank" rel="noopener" aria-label="Patchbay code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
+            </div>
+            <p class="demo-note">The demo sleeps when nobody is using it, so it can take a minute to open.</p>
+          </div>
+          <div class="arch" aria-label="Architecture of Patchbay" data-edges="pages>svc,svc>rules,svc>db,svc>live">
+            <svg class="wires" aria-hidden="true"></svg>
+            <div class="arch-row"><button type="button" class="node" data-id="pages" data-info="The screens for staff, IT agents and admins, on desktop and phone.">Razor Pages<small>staff · agents · admins</small></button></div>
+            <div class="arch-row"><button type="button" class="node hl" data-id="svc" data-info="Every action goes through here, so permissions are always checked on the server.">Services<small>tickets · equipment · people</small></button></div>
+            <div class="arch-row three"><button type="button" class="node" data-id="rules" data-info="Priority, allowed status changes and deadlines that count working hours only.">Rules<small>deadlines</small></button><button type="button" class="node" data-id="db" data-info="Stores tickets, people and equipment. Every value is sent as a parameter, which prevents SQL injection.">SQLite<small>data</small></button><button type="button" class="node" data-id="live" data-info="Server-Sent Events push new notifications to open browser tabs.">Live updates<small>SSE</small></button></div>
+            <p class="arch-info" aria-live="polite">Hover or tap any part to see what it does.</p>
+            <p class="arch-cap">Tested on Windows, macOS and Linux in CI</p>
+          </div>
+        </article>
+
         <article class="feature f1">
           <div class="feature-info">
             <p class="tag">MSc Dissertation · 2025</p>
@@ -745,6 +768,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=20261226e"></script>
+  <script src="script.js?v=20261226f"></script>
 </body>
 </html>

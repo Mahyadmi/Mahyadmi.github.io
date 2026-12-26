@@ -239,6 +239,7 @@ h3{font-size:22px;font-weight:700}
 /* projects: stacking cards */
 .stack{display:grid;gap:28px}
 .feature{position:sticky;top:96px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,48px);padding:clamp(24px,3.6vw,44px);border-radius:32px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-lg);transform-origin:50% 0;will-change:transform}
+.f0{top:80px}.demo-note{margin-top:14px;font-size:14px}
 .f2{top:112px}.f3{top:128px}.f4{top:144px}
 .f2{background:var(--fill);color:#fff;border-color:transparent}
 .f2 .tag,.f2 strong,.f2 h3{color:#fff}
