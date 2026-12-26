@@ -217,15 +217,14 @@ if (fine && !reduce) $$('.mag').forEach(b => {
         $$('.lc-weeks i', card).forEach((b, i) => { b.classList.toggle('on', i + 1 < wk); b.classList.toggle('cur', i + 1 === wk); });
         fillRing(ring, latest.day / total);
       } else {
-        // course plan: show its length and where it goes
+        // course plan with no progress recorded: show its length and where it goes
         const name = w => w.title || w.theme || '';
         const lessons = Array.isArray(cur.lessons) ? cur.lessons.length : 0;
         $('.lc-wk', card).innerHTML = `<b>${weeks}</b> wks`;
         $('.lc-wk', card).setAttribute('aria-label', `${weeks}-week course`);
         $('.lc-now small', card).textContent = lessons ? `${weeks} weeks · ${lessons} lessons` : `${weeks}-week course`;
         $('.lc-lesson', card).textContent = `From ${name(cur.weeks[0])} to ${name(cur.weeks[weeks - 1])}`;
-        $$('.lc-weeks i', card).forEach(b => b.classList.add('on'));
-        fillRing(ring, 1);
+        // no start date yet, so the ring and week bars stay empty
       }
     } catch { /* keep the static text */ }
   });
