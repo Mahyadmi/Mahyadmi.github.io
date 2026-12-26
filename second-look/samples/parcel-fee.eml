@@ -1,0 +1,11 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Fri, 18 Dec 2026 11:20:14 +0000
+Received: from mail.swiftparcel-redelivery.top (mail.swiftparcel-redelivery.top [198.51.100.40]) by mx1.larkfield.example; Fri, 18 Dec 2026 11:20:14 +0000
+Authentication-Results: mx1.larkfield.example; spf=softfail smtp.mailfrom=swiftparcel-redelivery.top; dkim=none; dmarc=fail header.from=swiftparcel-redelivery.top
+From: "SwiftParcel Delivery" <notice@swiftparcel-redelivery.top>
+To: Priya Shah <priya.shah@larkfield.example>
+Subject: Your parcel is on hold
+Date: Fri, 18 Dec 2026 11:20:14 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Dear customer,</p><p>Your parcel could not be delivered because of an unpaid delivery fee of &pound;1.45.</p><p><a href="https://swiftparcel-redelivery.top/pay?id=88213">Pay now and choose a new date</a></p><p>If you do not pay within 24 hours, the parcel will be returned to the sender.</p><p>SwiftParcel</p>

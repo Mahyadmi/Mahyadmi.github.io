@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Second Look email safety checker</title>
-<meta name="claude:search" content="Second Look is an email safety checker for IT support. A person opens a message they are unsure about, sees each warning sign explained beside the email, and gets the helpdesk ticket and reply written. A practice mode hides the answer first. Green and white, with a shield and envelope picture on the welcome screen.">
+<meta name="claude:search" content="Second Look is an email safety checker for IT support. A person opens a message they are unsure about, sees each warning sign explained beside the email, and gets the helpdesk ticket and reply written. It includes a ten email staff training test with a score. Green and white, with a shield and envelope picture on the welcome screen.">
 <meta name="description" content="Unsure about an email? Second Look checks it, explains any warning signs in plain English and writes the helpdesk ticket. Private: everything stays in your browser.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="web/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#007a4d">
 <link rel="stylesheet" href="web/style.css">
 </head>
 <body class="start">
@@ -17,6 +19,8 @@
     Second Look</button>
   <a href="https://mahyad.uk/">Built by Mahyad Mirzabagheri</a>
 </header>
+
+<main>
 
 <section class="hero">
   <div class="ask">
@@ -45,28 +49,55 @@
 <section class="tries">
   <h2>See it work on an example</h2>
   <div id="samples" class="samples"></div>
-  <label class="practise"><input id="practice" type="checkbox"><span><b>Practice mode</b> Hide the answer until I have decided. Good for staff training.</span></label>
+</section>
+<section class="invite">
+  <div>
+    <h2>Could you spot a scam?</h2>
+    <p>Take the staff training test: ten emails, some genuine and some not. It takes about five minutes, and you see why after each answer.</p>
+  </div>
+  <button type="button" id="start-test" class="big">Start the test</button>
 </section>
 <p id="error" class="error" role="alert" hidden></p>
 
+<div class="progress">
+  <label for="progress-bar" id="progress"></label>
+  <progress id="progress-bar" max="10" value="0"></progress>
+  <button type="button" id="leave">Leave the test</button>
+</div>
+
 <section id="verdict" class="verdict" aria-live="polite">
   <div class="card">
-    <svg class="face" viewBox="0 0 32 32" aria-hidden="true"><path class="s1" d="M16 2.5 28 7v8.5c0 7-5 11.8-12 14-7-2.2-12-7-12-14V7z"/><path class="s2 i-high" d="M16 9v8M16 21.8v.1"/><path class="s2 i-low" d="M11 16h10"/><path class="s2 i-ask" d="M12.8 12.5a3.2 3.2 0 1 1 4.600 2.900c-.9.5-1.400 1.100-1.400 2.100M16 21.8v.1"/></svg>
+    <svg class="face" viewBox="0 0 32 32" aria-hidden="true"><path class="s1" d="M16 2.5 28 7v8.5c0 7-5 11.8-12 14-7-2.2-12-7-12-14V7z"/><path class="s2 i-high" d="M16 9v8M16 21.8v.1"/><path class="s2 i-fine" d="m10.5 16 4 4 7.5-8"/><path class="s2 i-low" d="M11 16h10"/><path class="s2 i-ask" d="M12.8 12.5a3.2 3.2 0 1 1 4.600 2.900c-.9.5-1.400 1.100-1.400 2.100M16 21.8v.1"/></svg>
     <div>
-      <h2 id="level" tabindex="-1"></h2>
+      <h1 id="level" tabindex="-1"></h1>
       <p id="summary"></p>
       <p id="compare"></p>
-      <div id="guesses" class="guesses" hidden></div>
+      <div id="choices" class="choices" hidden>
+        <button type="button" id="report">Report it</button>
+        <button type="button" id="trust">Looks fine</button>
+      </div>
+      <button type="button" id="next" class="big" hidden>Next email</button>
     </div>
     <div class="scale" aria-hidden="true"><i id="needle"></i><span>Few signs</span><span>Suspicious</span><span>High risk</span></div>
   </div>
 </section>
 
-<main>
+<div class="body">
+  <section class="scorecard">
+    <h1 id="score" tabindex="-1"></h1>
+    <p id="advice"></p>
+    <div class="choices"><button type="button" id="again">Take it again</button><button type="button" id="done">Finish</button></div>
+    <ol id="answers"></ol>
+  </section>
+
   <section class="exhibit only">
     <div>
       <h2>The email</h2>
       <article id="email" class="email"></article>
+      <div id="hover" class="hover" hidden>
+        <h3>If you hover over the links</h3>
+        <ul id="hover-list"></ul>
+      </div>
     </div>
     <div class="signs">
       <h2 id="count">Warning signs</h2>
@@ -134,6 +165,7 @@
     <p>So it misses about one in four. “No strong signs” never means safe, and a person makes the final decision. The wording checks read English, German, French, Spanish, Portuguese and Dutch. The normal emails were from 2002, so results on modern office mail will differ.</p>
     <p>Everything runs in your browser. The page is not allowed to send data to any other site, and it never opens the links it finds. You can read the <a href="https://github.com/Mahyadmi/hookline">source code on GitHub</a>.</p>
   </section>
+</div>
 </main>
 <script type="module" src="web/app.js"></script>
 </body>

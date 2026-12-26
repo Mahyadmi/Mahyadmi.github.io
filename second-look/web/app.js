@@ -1,6 +1,7 @@
 import { analyse } from '../src/analyse.js';
 import { defang } from '../src/domains.js';
 import { withoutInvisible } from '../src/disguise.js';
+import { TRAINING, score, shuffle } from './training.js';
 import { EVENTS, actions, indicators, indicatorsCsv, priority, reply, ticket } from '../src/report.js';
 
 const SAMPLES = {
@@ -18,8 +19,7 @@ const $ = (id) => document.getElementById(id);
 let current = null;
 let source = null;
 let event = 'none';
-let practice = false;
-let guess = '';
+let test = null; // the training test in progress: { emails, at, answers }
 
 // Every value from an email is added as text, never as HTML, so nothing inside it can run.
 function el(tag, props = {}, ...children) {
@@ -84,7 +84,7 @@ function drawFindings() {
     el('span', { className: 'num' }, String(f.n)), el('b', {}, f.title), el('span', { className: 'pts' }, `+${f.points}`),
     el('p', {}, f.evidence),
     el('p', { className: 'why' }, `${f.why} `, el('a', { href: `https://attack.mitre.org/techniques/${f.technique.replace('.', '/')}/`, rel: 'noreferrer', target: '_blank' }, `ATT&CK ${f.technique}`)),
-  )) : [el('li', { className: 'none' }, 'Nothing matched the checks. If the email was unexpected, confirm it with the sender by phone before trusting it.')]));
+  )) : [el('li', { className: 'none' }, 'Nothing matched the checks. If an email like this is unexpected, confirm it with the sender by phone before trusting it.')]));
 }
 
 function drawResponse() {
@@ -106,29 +106,78 @@ function drawTechnical() {
 }
 const wait = (s) => (s < 120 ? `${s} seconds` : s < 7200 ? `${Math.round(s / 60)} minutes` : `${Math.round(s / 3600)} hours`);
 
-const hiding = () => practice && !guess;
-const GUESSES = { high: 'Phishing', medium: 'Not sure', low: 'Looks fine' };
+// ---------- Training test ----------
+const answered = () => test && test.answers.length > test.at;
+const hiding = () => Boolean(test) && !answered();
 
-// In practice mode the answer stays hidden until the person has made their own choice.
-function drawPractice() {
-  document.body.classList.toggle('hiding', hiding());
-  $('guesses').hidden = !hiding();
-  const same = guess === current.level.id;
-  $('compare').textContent = !practice || !guess ? '' : same
-    ? `You said “${GUESSES[guess]}”, and Second Look agrees.`
-    : `You said “${GUESSES[guess]}”. Compare your reasons with the signs below.`;
+const showTop = () => (test ? document.querySelector('.progress') : $('verdict')).scrollIntoView({ block: 'start' });
+
+function answer(said) {
+  test.answers.push({ ...test.emails[test.at], said });
+  draw();
+  showTop();
+  $('level').focus({ preventScroll: true });
+}
+function drawTest() {
+  const body = document.body.classList;
+  body.toggle('testing', Boolean(test));
+  body.toggle('hiding', hiding());
+  $('choices').hidden = !hiding();
+  $('next').hidden = !answered();
+  $('hover').hidden = !hiding() || !current.links.length;
+  $('compare').textContent = '';
+  if (!test) return;
+  $('progress').textContent = `Email ${test.at + 1} of ${test.emails.length}`;
+  $('progress-bar').value = test.at + (answered() ? 1 : 0);
+  $('next').textContent = test.at + 1 === test.emails.length ? 'See my score' : 'Next email';
+  // People can hover over a link to see its address, so the test shows it too.
+  $('hover-list').replaceChildren(...current.links.map((l) => el('li', {}, `“${l.text || 'picture'}” opens `, el('span', { className: 'dest' }, defang(l.href)))));
+}
+function drawAnswer() {
+  const { real, said, lesson } = test.answers[test.at];
+  $('verdict').dataset.level = real === said ? 'fine' : real ? 'low' : 'high';
+  $('level').textContent = real === said ? 'Correct' : real ? 'This one was genuine' : 'This one was a scam';
+  $('summary').textContent = real === said
+    ? (real ? 'You could trust this email.' : 'You were right to report it.')
+    : (real ? 'Reporting it did no harm. If you are unsure, it is always fine to ask.' : 'Reporting it would have been the right choice.');
+  $('compare').textContent = lesson;
+}
+async function startTest() {
+  test = { emails: shuffle(TRAINING), at: 0, answers: [] };
+  document.body.classList.remove('finished');
+  await openSample(test.emails[0].name);
+}
+async function nextEmail() {
+  if (test.at + 1 < test.emails.length) { test.at++; await openSample(test.emails[test.at].name); return; }
+  const result = score(test.answers);
+  document.body.classList.replace('result', 'finished');
+  $('score').textContent = `${result.right} out of ${test.answers.length}`;
+  $('advice').textContent = result.advice;
+  $('answers').replaceChildren(...test.answers.map((a) => el('li', { className: a.real === a.said ? 'right' : 'wrong' },
+    el('b', {}, a.subject), el('span', {}, `${a.real ? 'Genuine' : 'Scam'}. ${a.real === a.said ? 'You got it right.' : `You said ${a.said ? 'it looked fine' : 'to report it'}.`}`), a.real === a.said ? '' : el('p', {}, a.lesson))));
+  $('score').focus({ preventScroll: true });
+  scrollTo({ top: 0 });
+}
+function goHome() {
+  test = null;
+  document.body.classList.remove('result', 'finished', 'testing', 'hiding');
+  document.body.classList.add('start');
+  fail('');
+  scrollTo({ top: 0 });
 }
 
 function draw() {
   const r = current;
-  drawPractice();
+  drawTest();
   if (hiding()) {
     $('verdict').dataset.level = 'hidden';
-    $('level').textContent = 'What do you think?';
-    $('summary').textContent = 'Read the email below, then choose. The warning signs appear after you answer.';
+    $('level').textContent = 'Would you trust it?';
+    $('summary').textContent = 'Read the email below as if it had just arrived in your Larkfield work inbox.';
     drawEmail();
     return;
   }
+  drawEmail(); drawFindings();
+  if (test) return drawAnswer();
   $('verdict').dataset.level = r.level.id;
   $('level').textContent = ADVICE[r.level.id];
   const areas = [...new Set(r.findings.map((f) => f.area.toLowerCase()))];
@@ -136,7 +185,7 @@ function draw() {
     ? `Risk score ${r.score} out of 100, from problems with the ${areas.join(', ').replace(/, ([^,]*)$/, ' and $1')}.${r.proven ? ` The sender was confirmed as ${r.proven}, which lowers the score.` : ''}`
     : 'Nothing matched, but that does not prove it is safe.';
   $('needle').style.left = `${Math.min(r.score, 99)}%`;
-  drawEmail(); drawFindings(); drawResponse(); drawTechnical();
+  drawResponse(); drawTechnical();
 }
 
 function fail(message) { $('error').textContent = message; $('error').hidden = !message; }
@@ -151,15 +200,16 @@ async function check(bytes, sampleName = '', scroll = true) {
   if (!result?.looksLikeEmail) return fail('That file could not be read as an email. Save the message as .msg or .eml, or paste its full source below.');
   result.findings.forEach((f, i) => { f.n = i + 1; });
   current = result;
-  guess = '';
   source = { bytes, sampleName };
-  const first = document.body.classList.replace('start', 'result');
+  document.body.classList.remove('start', 'finished');
+  document.body.classList.add('result');
   for (const b of document.querySelectorAll('#samples button')) b.setAttribute('aria-pressed', b.dataset.name === sampleName);
   draw();
-  if (first || scroll) $('verdict').scrollIntoView({ block: 'start' });
+  if (scroll) showTop();
 }
 async function openFile(file) {
   if (!file) return;
+  test = null;
   await check(new Uint8Array(await file.arrayBuffer()));
 }
 async function openSample(name) {
@@ -168,19 +218,21 @@ async function openSample(name) {
   await check(new Uint8Array(await res.arrayBuffer()), name);
 }
 
-$('samples').append(...Object.entries(SAMPLES).map(([name, [subject, from]]) => el('button', { type: 'button', 'data-name': name, 'aria-pressed': 'false', onclick: () => openSample(name) }, el('b', {}, subject), el('span', {}, from))));
-$('home').addEventListener('click', () => { document.body.classList.replace('result', 'start'); fail(''); scrollTo({ top: 0 }); });
+$('samples').append(...Object.entries(SAMPLES).map(([name, [subject, from]]) => el('button', { type: 'button', 'data-name': name, 'aria-pressed': 'false', onclick: () => { test = null; openSample(name); } }, el('b', {}, subject), el('span', {}, from))));
+for (const id of ['home', 'leave', 'done']) $(id).addEventListener('click', goHome);
+for (const id of ['start-test', 'again']) $(id).addEventListener('click', startTest);
+$('next').addEventListener('click', nextEmail);
+$('report').addEventListener('click', () => answer(false));
+$('trust').addEventListener('click', () => answer(true));
 $('events').append(...Object.entries(EVENTS).map(([id, label]) => el('label', {}, el('input', { type: 'radio', name: 'event', id: `event-${id}`, checked: id === event, onchange: () => { event = id; drawResponse(); } }), el('span', {}, label))));
 for (const bar of document.querySelectorAll('[data-w]')) bar.style.setProperty('--w', bar.dataset.w);
 
-$('guesses').append(...Object.entries(GUESSES).map(([id, label]) => el('button', { type: 'button', onclick: () => { guess = id; draw(); $('level').focus(); } }, label)));
-$('practice').addEventListener('change', (e) => { practice = e.target.checked; guess = ''; if (current) draw(); });
 
 $('file').addEventListener('change', (e) => { openFile(e.target.files[0]); e.target.value = ''; });
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); openFile(e.dataTransfer.files[0]); });
-$('check').addEventListener('click', async () => { await check(new TextEncoder().encode($('paste').value)); if (!$('error').hidden) $('error').scrollIntoView({ block: 'center' }); });
+$('check').addEventListener('click', async () => { test = null; await check(new TextEncoder().encode($('paste').value)); if (!$('error').hidden) $('error').scrollIntoView({ block: 'center' }); });
 $('own').value = remember.get();
 $('own').addEventListener('change', () => { remember.set($('own').value); if (source) check(source.bytes, source.sampleName, false); });
 
@@ -191,3 +243,6 @@ async function copy(button, text) {
 }
 for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => copy(b, $(b.dataset.copy).value));
 $('csv').addEventListener('click', () => copy($('csv'), indicatorsCsv(current)));
+
+// Lets the page open without a connection after the first visit.
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

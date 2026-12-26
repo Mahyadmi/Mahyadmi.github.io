@@ -1,0 +1,11 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Thu, 24 Dec 2026 07:45:51 +0000
+Received: from mail.larkfield-security.example (mail.larkfield-security.example [198.51.100.40]) by mx1.larkfield.example; Thu, 24 Dec 2026 07:45:51 +0000
+Authentication-Results: mx1.larkfield.example; spf=pass smtp.mailfrom=larkfield-security.example; dkim=pass header.d=larkfield-security.example; dmarc=pass header.from=larkfield-security.example
+From: Larkfield Security <no-reply@larkfield-security.example>
+To: Priya Shah <priya.shah@larkfield.example>
+Subject: Set up your new sign-in app
+Date: Thu, 24 Dec 2026 07:45:51 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Hello,</p><p>We are replacing the app you use to approve sign-ins. Your old app will stop working today.</p><p>Please scan the QR code below with your personal phone to keep your access.</p><p>[QR code picture]</p><p>Immediate action required. Your account will be locked if you do not finish by 5pm.</p><p>Larkfield Security Team</p>

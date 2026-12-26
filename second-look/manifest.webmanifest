@@ -1,0 +1,17 @@
+{
+  "name": "Second Look email safety checker",
+  "short_name": "Second Look",
+  "description": "Check a suspicious email before anyone clicks.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007a4d",
+  "icons": [
+    {
+      "src": "web/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

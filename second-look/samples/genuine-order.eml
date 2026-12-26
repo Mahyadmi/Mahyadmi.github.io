@@ -1,0 +1,11 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Wed, 23 Dec 2026 16:12:09 +0000
+Received: from mail.brooksidebooks.example (mail.brooksidebooks.example [198.51.100.40]) by mx1.larkfield.example; Wed, 23 Dec 2026 16:12:09 +0000
+Authentication-Results: mx1.larkfield.example; spf=pass smtp.mailfrom=brooksidebooks.example; dkim=pass header.d=brooksidebooks.example; dmarc=pass header.from=brooksidebooks.example
+From: Brookside Books <orders@brooksidebooks.example>
+To: Priya Shah <priya.shah@larkfield.example>
+Subject: Your order 50817 is on its way
+Date: Wed, 23 Dec 2026 16:12:09 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Hi Priya,</p><p>Good news: your order has left our shop and should arrive on Tuesday 29 December.</p><p>The Winter Garden, paperback, &pound;9.99<br>Paid with your saved card</p><p><a href="https://www.brooksidebooks.example/orders/50817">View your order</a></p><p>Thank you for supporting an independent bookshop.<br>Brookside Books</p>

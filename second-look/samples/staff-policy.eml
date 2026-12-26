@@ -1,0 +1,11 @@
+Received: from mx1.larkfield.example (mx1.larkfield.example [192.0.2.10]) by mail.larkfield.example; Tue, 22 Dec 2026 08:31:40 +0000
+Received: from mail.staff-notices.example (mail.staff-notices.example [203.0.113.90]) by mx1.larkfield.example; Tue, 22 Dec 2026 08:31:40 +0000
+Authentication-Results: mx1.larkfield.example; spf=softfail smtp.mailfrom=staff-notices.example; dkim=none; dmarc=fail header.from=staff-notices.example
+From: "HR Department" <hr.team@staff-notices.example>
+To: All staff <all.staff@larkfield.example>
+Subject: New holiday policy: sign today
+Date: Tue, 22 Dec 2026 08:31:40 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Hello,</p><p>The new holiday роlicy starts in January. Every member of staff must sign it today, or their hоliday bаlance may be removed.</p><p><a href="http://203.0.113.90/larkfield/sign">Sign in to read the policy</a></p><p>Please confirm your account details when asked.</p><p>HR Department</p>
