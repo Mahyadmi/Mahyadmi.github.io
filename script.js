@@ -353,6 +353,7 @@ document.addEventListener('click', e => {
     { g: 'Links', t: 'Web Design study site', i: '🎨', k: 'learning lessons wordpress', run: open('https://mahyad.uk/web-design-learning/') },
     { g: 'Links', t: 'Cloud Computing course', i: '☁️', k: 'learning lessons study aws azure google cloud', run: open('https://mahyad.uk/cloud-learning/') },
     { g: 'Links', t: 'DevOps & Platform Engineering course', i: '⚙️', k: 'learning lessons study docker kubernetes ci cd terraform', run: open('https://mahyad.uk/devops-learning/') },
+    { g: 'Links', t: 'Windows Server 2025 course', i: '🗃️', k: 'learning lessons study active directory dns dhcp group policy hyper-v', run: open('https://mahyad.uk/windows-server-learning/') },
     { g: 'Links', t: 'Linux & System Administration course', i: '🐧', k: 'learning lessons study bash shell sysadmin', run: open('https://mahyad.uk/linux-learning/') },
     { g: 'Links', t: 'Cyber Security course', i: '🛡️', k: 'learning lessons study security soc incident', run: open('https://mahyad.uk/cyber-security-learning/') },
     { g: 'Links', t: 'Networking course', i: '🌐', k: 'learning lessons study subnet routing dns vlan', run: open('https://mahyad.uk/networking-learning/') },

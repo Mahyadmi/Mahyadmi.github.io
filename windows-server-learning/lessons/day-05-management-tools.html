@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Server Manager, Windows Admin Center and Server Core tools · Mahyad Mirzabagheri</title>
+<meta name="description" content="Learn the tools used to manage Windows Server 2025: Server Manager, Windows Admin Center, RSAT, PowerShell remoting, SSH and SConfig.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-05-management-tools.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Server Manager, Windows Admin Center and Server Core tools · Mahyad Mirzabagheri">
+<meta property="og:description" content="Learn the tools used to manage Windows Server 2025: Server Manager, Windows Admin Center, RSAT, PowerShell remoting, SSH and SConfig.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-05-management-tools.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Server Manager, Windows Admin Center and Server Core tools", "url": "https://mahyad.uk/windows-server-learning/lessons/day-05-management-tools.html", "description": "Learn the tools used to manage Windows Server 2025: Server Manager, Windows Admin Center, RSAT, PowerShell remoting, SSH and SConfig.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Server Manager, Windows Admin Center and Server Core tools", "item": "https://mahyad.uk/windows-server-learning/lessons/day-05-management-tools.html"}]}]</script>
+</head>
+<body data-slug="day-05-management-tools">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 5</p><h1>Server Manager, Windows Admin Center and Server Core tools</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Hands-on</span><span class="badge">Admin tools</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Good administrators rarely sit at the server. They manage it <strong>from their own PC</strong> with Server Manager, Windows Admin Center, RSAT consoles or PowerShell. Remote Desktop is for the times when nothing else works.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Start on your own PC: Use a separate admin account.; One server, quick look: Server Manager or Admin Center.; AD, DNS or DHCP work: RSAT consoles.; Many servers, same task: PowerShell remoting.; No desktop on it: SConfig or SSH.; Last choice: Remote Desktop, then sign out."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Start on your own PC</text><text x="62" y="52" font-size="14" fill="#3a4357">Use a separate admin account.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">One server, quick look</text><text x="62" y="128" font-size="14" fill="#3a4357">Server Manager or Admin Center.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">AD, DNS or DHCP work</text><text x="62" y="204" font-size="14" fill="#3a4357">RSAT consoles.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Many servers, same task</text><text x="62" y="280" font-size="14" fill="#3a4357">PowerShell remoting.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">No desktop on it</text><text x="62" y="356" font-size="14" fill="#3a4357">SConfig or SSH.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Last choice</text><text x="62" y="432" font-size="14" fill="#3a4357">Remote Desktop, then sign out.</text></svg></section>
+<section class="card">
+<h2>Which tool for which job?</h2>
+<table><thead><tr><th>Tool</th><th>Best for</th></tr></thead><tbody><tr><td>Server Manager</td><td>Adding roles, and a view of several servers</td></tr><tr><td>Windows Admin Center</td><td>Managing servers in a web browser</td></tr><tr><td>RSAT</td><td>AD, DNS, DHCP and Group Policy consoles on Windows 11 Pro or Enterprise</td></tr><tr><td>PowerShell remoting</td><td>The same task on many servers</td></tr><tr><td>SConfig</td><td>Basic settings on Server Core</td></tr><tr><td>Event Viewer</td><td>Finding out what went wrong</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>PowerShell remoting</h2>
+<p>It is on by default on Windows Server. In a domain it works straight away:</p>
+<pre><code>Enter-PSSession -ComputerName DC01
+Invoke-Command -ComputerName DC01, FS01 -ScriptBlock { Get-Service Spooler }
+Exit-PSSession</code></pre>
+<p>Add a role without leaving your desk:</p>
+<pre><code>Install-WindowsFeature -Name Web-Server -IncludeManagementTools -ComputerName WEB01</code></pre>
+</section>
+
+<section class="card">
+<h2>Turn on SSH</h2>
+<p>OpenSSH is already installed in Windows Server 2025. Start it and make it start with Windows:</p>
+<pre><code>Start-Service sshd
+Set-Service sshd -StartupType Automatic</code></pre>
+<p>Server Manager has the same switch: <strong>Local Server, Remote SSH Access</strong>. Use the <strong>OpenSSH Users</strong> group to control who may connect.</p>
+</section>
+
+<section class="card">
+<h2>Server Core in five minutes</h2>
+<p>Sign in and SConfig opens. Use its numbers to set the name, network, domain and updates. Choose the option to exit to PowerShell when you need commands. Type <code>SConfig</code> to come back.</p>
+</section>
+
+<section class="card">
+<h2>Install RSAT on Windows 11</h2>
+<pre><code>Get-WindowsCapability -Online -Name RSAT* | Add-WindowsCapability -Online</code></pre>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Working as Domain Admin all day.</strong> Use a normal account for email, and a separate admin account only for admin work.</li><li><strong>Closing a Remote Desktop window without signing out.</strong> The session stays open and can block the next person.</li><li><strong>Opening management ports to the internet.</strong> Use a VPN or a secure gateway.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>RSAT</dt><dd>Remote Server Administration Tools: the admin consoles for your own PC.</dd><dt>PowerShell remoting</dt><dd>Running commands on another computer through WinRM.</dd><dt>SConfig</dt><dd>A simple text menu for basic server settings.</dd><dt>WinRM</dt><dd>The service that remoting uses, on ports 5985 and 5986.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I manage servers remotely where I can. RSAT is good for AD and DNS, Windows Admin Center gives a quick view, and PowerShell is best for repeating a task on several servers. I use a separate admin account and keep Remote Desktop for special cases."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why is Server Core used?"</h3><p>It has fewer components, so there's less to attack and less to update. You manage it remotely, so you don't miss the desktop.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which tool is best for the same change on 20 servers?</p><button class="opt">Remote Desktop to each one</button><button class="opt">Paint</button><button class="opt" data-right>PowerShell remoting</button><div class="why">One command can run on all of them.</div></div>
+<div class="q"><p>2. What does RSAT give you?</p><button class="opt">Free licences</button><button class="opt" data-right>Admin consoles on your own PC</button><button class="opt">A new server</button><div class="why">You manage servers without signing in to them.</div></div>
+<div class="q"><p>3. Which menu helps on Server Core?</p><button class="opt" data-right>SConfig</button><button class="opt">Start menu</button><button class="opt">Control Panel</button><div class="why">It opens when you sign in.</div></div>
+<div class="q"><p>4. What should you do at the end of a Remote Desktop session?</p><button class="opt">Close the window</button><button class="opt">Turn off the server</button><button class="opt" data-right>Sign out</button><div class="why">Closing the window leaves the session running.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Turn on SSH on DC01 and connect from your PC with <code>ssh administrator@10.20.0.10</code>.</li><li>Run <code>Get-WindowsFeature</code> and count the installed roles.</li><li>Open Event Viewer, System log, and find the last restart.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig">Microsoft – Configure a server with SConfig</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/overview">Microsoft – Windows Admin Center overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-04-install-and-first-setup.html">← Day 4: Install and first set-up</a><a href="day-06-server-ip-settings.html">Day 6: IP settings and network tests →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

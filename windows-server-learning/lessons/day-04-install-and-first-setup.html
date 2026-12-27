@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>How to install Windows Server 2025 step by step · Mahyad Mirzabagheri</title>
+<meta name="description" content="Install Windows Server 2025 step by step: choose Desktop Experience or Core, then set the name, IP address, time zone and updates correctly.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-04-install-and-first-setup.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to install Windows Server 2025 step by step · Mahyad Mirzabagheri">
+<meta property="og:description" content="Install Windows Server 2025 step by step: choose Desktop Experience or Core, then set the name, IP address, time zone and updates correctly.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-04-install-and-first-setup.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "How to install Windows Server 2025 step by step", "url": "https://mahyad.uk/windows-server-learning/lessons/day-04-install-and-first-setup.html", "description": "Install Windows Server 2025 step by step: choose Desktop Experience or Core, then set the name, IP address, time zone and updates correctly.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "How to install Windows Server 2025 step by step", "item": "https://mahyad.uk/windows-server-learning/lessons/day-04-install-and-first-setup.html"}]}]</script>
+</head>
+<body data-slug="day-04-install-and-first-setup">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 4</p><h1>How to install Windows Server 2025 step by step</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Installing takes about 20 minutes. The important part comes after it: set a clear <strong>computer name</strong>, a <strong>fixed IP address</strong>, the right <strong>time zone</strong>, then install <strong>updates</strong>. Do these before you add any role, because changing the name or address later can break things.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Start from the ISO: Choose language and keyboard.; Pick the right version: Standard, Desktop Experience.; Choose a custom install: Use the empty disk.; Set the name: DC01, then restart.; Set a fixed address: 10.20.0.10 with DNS.; Update and check: Then take a checkpoint."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Start from the ISO</text><text x="62" y="52" font-size="14" fill="#3a4357">Choose language and keyboard.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Pick the right version</text><text x="62" y="128" font-size="14" fill="#3a4357">Standard, Desktop Experience.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Choose a custom install</text><text x="62" y="204" font-size="14" fill="#3a4357">Use the empty disk.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Set the name</text><text x="62" y="280" font-size="14" fill="#3a4357">DC01, then restart.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Set a fixed address</text><text x="62" y="356" font-size="14" fill="#3a4357">10.20.0.10 with DNS.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Update and check</text><text x="62" y="432" font-size="14" fill="#3a4357">Then take a checkpoint.</text></svg></section>
+<section class="card">
+<h2>Choose the installation option</h2>
+<table><thead><tr><th>Option</th><th>What you get</th><th>Choose it when</th></tr></thead><tbody><tr><td>Desktop Experience</td><td>Full desktop and tools</td><td>You are learning, or an app needs a desktop</td></tr><tr><td>Server Core (the option with no extra words)</td><td>Command line only</td><td>You want a smaller, safer server</td></tr></tbody></table>
+<p>You cannot switch between them later. Changing means installing again, so read the list twice.</p>
+</section>
+
+<section class="card">
+<h2>First set-up in PowerShell</h2>
+<ol class="steps" start="1">
+<li>Check the network adapter's name:</li>
+</ol>
+<pre><code>Get-NetAdapter</code></pre>
+<ol class="steps" start="2">
+<li>Set the address, gateway and DNS. Change <code>Ethernet</code> if yours is different:</li>
+</ol>
+<pre><code>New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.20.0.10 -PrefixLength 24 -DefaultGateway 10.20.0.1
+Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 1.1.1.1</code></pre>
+<ol class="steps" start="3">
+<li>Set the time zone and check the clock:</li>
+</ol>
+<pre><code>Set-TimeZone -Id "GMT Standard Time"
+Get-Date</code></pre>
+<ol class="steps" start="4">
+<li>Rename the server and restart:</li>
+</ol>
+<pre><code>Rename-Computer -NewName DC01 -Restart</code></pre>
+<ol class="steps" start="5">
+<li>After the restart, run Windows Update from <strong>Settings</strong> until nothing is left.</li>
+<li>Check the result:</li>
+</ol>
+<pre><code>hostname
+ipconfig /all
+Get-ComputerInfo OsName, OsVersion</code></pre>
+<p class="small"><strong>Note:</strong> The public DNS address is only for now. When DC01 becomes a DNS server, it will use itself.</p>
+</section>
+
+<section class="card">
+<h2>Activation</h2>
+<p>The evaluation needs the internet to activate. Do it within 10 days, or the server starts shutting itself down. Check with <code>slmgr /dlv</code>, and see how many days remain.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Installing Server Core by accident.</strong> You sign in and see only a black window. Install again and choose Desktop Experience.</li><li><strong>Leaving the name as WIN-7K2...</strong> Nobody can tell what that server does.</li><li><strong>Using a changing DHCP address for a server.</strong> Clients lose it when the address changes.</li><li><strong>Skipping updates.</strong> The ISO can be many months old.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Desktop Experience</dt><dd>Windows Server with the graphical desktop.</dd><dt>Server Core</dt><dd>Windows Server without a desktop.</dd><dt>Static IP address</dt><dd>An address set by hand that does not change.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"After installing, I set the name, a static address, the time zone and updates before I add any roles. I document those settings, because other systems will depend on them."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why does a server need a static IP address?"</h3><p>Clients and other servers are configured to find it at that address. If it changed, DNS, sign-in or file access would stop working.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which option gives you a full desktop?</p><button class="opt" data-right>Standard (Desktop Experience)</button><button class="opt">Server Core</button><button class="opt">Standard</button><div class="why">The option without those words is Server Core.</div></div>
+<div class="q"><p>2. When should you rename the server?</p><button class="opt">After creating the domain</button><button class="opt">Never</button><button class="opt" data-right>Before adding roles</button><div class="why">Renaming later is riskier, especially for a domain controller.</div></div>
+<div class="q"><p>3. What kind of address should a server have?</p><button class="opt">169.254.x.x</button><button class="opt" data-right>A fixed one</button><button class="opt">A new one each day</button><div class="why">Clients must always find it in the same place.</div></div>
+<div class="q"><p>4. How do you change from Server Core to Desktop Experience?</p><button class="opt" data-right>Install again</button><button class="opt">Press F5</button><button class="opt">Change the wallpaper</button><div class="why">Windows Server 2025 cannot switch between them.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Install DC01 and finish all six steps.</li><li>From your PC, run <code>ping 10.20.0.10</code>. If it fails, find out why. (Hint: Windows Firewall blocks ping by default.)</li><li>Shut DC01 down and take a checkpoint called "Clean install".</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/hardware-requirements">Microsoft – Hardware requirements</a></li><li><a href="https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025">Microsoft – Windows Server 2025 free evaluation</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-03-build-your-lab.html">← Day 3: Build your free home lab</a><a href="day-05-management-tools.html">Day 5: Tools to manage a server →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

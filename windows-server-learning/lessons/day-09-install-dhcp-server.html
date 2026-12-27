@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Set up a DHCP server on Windows Server 2025 · Mahyad Mirzabagheri</title>
+<meta name="description" content="Set up a DHCP server on Windows Server 2025: create a scope, exclusions, options and reservations, then test a client step by step.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-09-install-dhcp-server.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Set up a DHCP server on Windows Server 2025 · Mahyad Mirzabagheri">
+<meta property="og:description" content="Set up a DHCP server on Windows Server 2025: create a scope, exclusions, options and reservations, then test a client step by step.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-09-install-dhcp-server.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Set up a DHCP server on Windows Server 2025", "url": "https://mahyad.uk/windows-server-learning/lessons/day-09-install-dhcp-server.html", "description": "Set up a DHCP server on Windows Server 2025: create a scope, exclusions, options and reservations, then test a client step by step.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Set up a DHCP server on Windows Server 2025", "item": "https://mahyad.uk/windows-server-learning/lessons/day-09-install-dhcp-server.html"}]}]</script>
+</head>
+<body data-slug="day-09-install-dhcp-server">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 9</p><h1>Set up a DHCP server on Windows Server 2025</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Networking</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>DHCP gives PCs their address, gateway and DNS server automatically. Install the role, <strong>authorise</strong> it in Active Directory, create a <strong>scope</strong>, set the <strong>options</strong> and test with one client. Use reservations for printers.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Install the role: And authorise it in AD.; Create a scope: 10.20.0.100 to .199; Leave room for servers: Keep .1 to .99 outside.; Set the options: Gateway, DNS, domain name.; Reserve printers: Same address each time.; Test with PC01: ipconfig /renew"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Install the role</text><text x="62" y="52" font-size="14" fill="#3a4357">And authorise it in AD.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Create a scope</text><text x="62" y="128" font-size="14" fill="#3a4357">10.20.0.100 to .199</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Leave room for servers</text><text x="62" y="204" font-size="14" fill="#3a4357">Keep .1 to .99 outside.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Set the options</text><text x="62" y="280" font-size="14" fill="#3a4357">Gateway, DNS, domain name.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Reserve printers</text><text x="62" y="356" font-size="14" fill="#3a4357">Same address each time.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Test with PC01</text><text x="62" y="432" font-size="14" fill="#3a4357">ipconfig /renew</text></svg></section>
+<section class="card">
+<h2>Install and create a scope</h2>
+<pre><code>Install-WindowsFeature -Name DHCP -IncludeManagementTools
+Add-DhcpServerSecurityGroup
+Add-DhcpServerInDC -DnsName DC01.ad.larkfield.example -IPAddress 10.20.0.10
+Add-DhcpServerv4Scope -Name "Lab staff" -StartRange 10.20.0.100 -EndRange 10.20.0.199 -SubnetMask 255.255.255.0 -LeaseDuration 8.00:00:00
+Set-DhcpServerv4OptionValue -ScopeId 10.20.0.0 -Router 10.20.0.1 -DnsServer 10.20.0.10 -DnsDomain ad.larkfield.example</code></pre>
+<p class="small"><strong>Note:</strong> The authorise step needs a domain. If you have not created one yet, do this lesson after Day 12. Authorising stops someone from adding an unapproved Windows DHCP server by accident.</p>
+</section>
+
+<section class="card">
+<h2>The options that matter</h2>
+<table><thead><tr><th>Option</th><th>Meaning</th><th>Number</th></tr></thead><tbody><tr><td>Router</td><td>Default gateway</td><td>003</td></tr><tr><td>DNS servers</td><td>Who to ask for names</td><td>006</td></tr><tr><td>DNS domain name</td><td>Added to short names</td><td>015</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Reservations</h2>
+<p>A reservation always gives the same address to the same device, using its MAC address. You can still change its options in one place.</p>
+<pre><code>Get-DhcpServerv4Lease -ScopeId 10.20.0.0
+Add-DhcpServerv4Reservation -ScopeId 10.20.0.0 -IPAddress 10.20.0.150 -ClientId 00-15-5D-01-02-03 -Name PRN-01</code></pre>
+</section>
+
+<section class="card">
+<h2>Lease time</h2>
+<table><thead><tr><th>Place</th><th>Sensible lease</th></tr></thead><tbody><tr><td>Office desks</td><td>8 days (the default)</td></tr><tr><td>Guest Wi-Fi</td><td>A few hours</td></tr><tr><td>Before changing the gateway</td><td>Shorten it in advance</td></tr></tbody></table>
+<p>A PC asks to renew when half of the lease has passed. So a change to the options reaches everyone only after some days, unless they restart or renew.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>A pool that includes server addresses.</strong> A laptop can then get a server's address, and both fail.</li><li><strong>Forgetting the DNS option.</strong> PCs get an address but cannot find the domain.</li><li><strong>Running two DHCP servers with the same range and no failover.</strong> They give the same address to two PCs.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Scope</dt><dd>A range of addresses for one network.</dd><dt>Lease</dt><dd>The time a device may use its address.</dd><dt>Reservation</dt><dd>A fixed address for one device, given by DHCP.</dd><dt>Exclusion</dt><dd>Addresses inside the scope that DHCP must not give out.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd plan the range first and keep server addresses outside it. Then I'd create the scope, set the gateway, DNS and domain options, and authorise the server. Printers get reservations. I'd test with one client before I turn off the old DHCP."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Reservation or static address for a printer?"</h3><p>A reservation. The printer always gets the same address, but I can see and change it centrally, and nobody has to type settings on the printer.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What must you do before Windows DHCP works in a domain?</p><button class="opt">Add a printer</button><button class="opt" data-right>Authorise the server</button><button class="opt">Turn off DNS</button><div class="why">Active Directory blocks Windows DHCP servers that are not authorised.</div></div>
+<div class="q"><p>2. Which option gives the default gateway?</p><button class="opt" data-right>003 Router</button><button class="opt">015 Domain name</button><button class="opt">006 DNS</button><div class="why">Option 003 is the router.</div></div>
+<div class="q"><p>3. What does a reservation use to recognise a device?</p><button class="opt">Its colour</button><button class="opt">The user's name</button><button class="opt" data-right>Its MAC address</button><div class="why">The client ID is normally the MAC address.</div></div>
+<div class="q"><p>4. What is a good lease for guest Wi-Fi?</p><button class="opt">One year</button><button class="opt" data-right>A few hours</button><button class="opt">No limit</button><div class="why">Guests leave, so addresses should return quickly.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create the scope and renew PC01. Check all four values with <code>ipconfig /all</code>.</li><li>Make a reservation for PC01, renew again and see the address change.</li><li>Turn off your virtual network's own DHCP first, so that only DC01 answers.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top">Microsoft – DHCP overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-08-dns-records-and-faults.html">← Day 8: DNS records, forwarders and clean-up</a><a href="day-10-dhcp-failover-and-faults.html">Day 10: DHCP failover, relay and faults →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Join a Windows 11 PC to a domain, and fix trust errors · Mahyad Mirzabagheri</title>
+<meta name="description" content="Join a Windows 11 PC to an Active Directory domain, and fix errors such as &quot;the trust relationship failed&quot; and &quot;domain could not be contacted&quot;.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-20-join-a-pc-to-the-domain.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Join a Windows 11 PC to a domain, and fix trust errors · Mahyad Mirzabagheri">
+<meta property="og:description" content="Join a Windows 11 PC to an Active Directory domain, and fix errors such as &quot;the trust relationship failed&quot; and &quot;domain could not be contacted&quot;.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-20-join-a-pc-to-the-domain.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Join a Windows 11 PC to a domain, and fix trust errors", "url": "https://mahyad.uk/windows-server-learning/lessons/day-20-join-a-pc-to-the-domain.html", "description": "Join a Windows 11 PC to an Active Directory domain, and fix errors such as \"the trust relationship failed\" and \"domain could not be contacted\".", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Join a Windows 11 PC to a domain, and fix trust errors", "item": "https://mahyad.uk/windows-server-learning/lessons/day-20-join-a-pc-to-the-domain.html"}]}]</script>
+</head>
+<body data-slug="day-20-join-a-pc-to-the-domain">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 20</p><h1>Join a Windows 11 PC to a domain, and fix trust errors</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Clients</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Before you join a PC, check three things: <strong>DNS points to the domain controller</strong>, the <strong>time</strong> is right, and the PC runs Windows <strong>Pro, Enterprise or Education</strong>. Most failures are DNS. A broken trust can usually be repaired without removing the PC from the domain.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Check the edition: Home cannot join.; Check DNS: Must be 10.20.0.10.; Check the time: Within 5 minutes.; Join and choose the OU: Add-Computer; Restart and sign in: LARKFIELD\slee; Check the policies: gpresult /r"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Check the edition</text><text x="62" y="52" font-size="14" fill="#3a4357">Home cannot join.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Check DNS</text><text x="62" y="128" font-size="14" fill="#3a4357">Must be 10.20.0.10.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Check the time</text><text x="62" y="204" font-size="14" fill="#3a4357">Within 5 minutes.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Join and choose the OU</text><text x="62" y="280" font-size="14" fill="#3a4357">Add-Computer</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Restart and sign in</text><text x="62" y="356" font-size="14" fill="#3a4357">LARKFIELD\slee</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Check the policies</text><text x="62" y="432" font-size="14" fill="#3a4357">gpresult /r</text></svg></section>
+<section class="card">
+<h2>Join a PC</h2>
+<pre><code>Resolve-DnsName ad.larkfield.example
+Test-NetConnection DC01.ad.larkfield.example -Port 389
+Rename-Computer -NewName PC01</code></pre>
+<p>Restart, then:</p>
+<pre><code>Add-Computer -DomainName ad.larkfield.example -OUPath "OU=Computers,OU=Larkfield,DC=ad,DC=larkfield,DC=example" -Credential LARKFIELD\Administrator -Restart</code></pre>
+<p>By default, ordinary users can join up to 10 PCs. Many companies set this to 0 and let only IT do it.</p>
+</section>
+
+<section class="card">
+<h2>Common errors</h2>
+<table><thead><tr><th>Message</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Domain could not be contacted</td><td>Wrong DNS server</td><td>Point DNS to the domain controller</td></tr><tr><td>User name or password is incorrect</td><td>Typing error or wrong format</td><td>Use LARKFIELD\name</td></tr><tr><td>Clocks differ</td><td>Time is wrong</td><td>Correct the time and zone</td></tr><tr><td>Account already exists</td><td>An old PC with the same name</td><td>Check, then reuse or delete the old object</td></tr><tr><td>No domain option in Settings</td><td>Windows Home</td><td>Upgrade to Pro</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>The trust relationship failed</h2>
+<p>Each PC has its own password with the domain and changes it by itself. After restoring an old snapshot, the two copies are different. Sign in with a local admin account (LAPS helps here) and run:</p>
+<pre><code>Test-ComputerSecureChannel -Repair -Credential LARKFIELD\Administrator</code></pre>
+<p>Restart and test. If it still fails, reset the computer account in AD and join again.</p>
+</section>
+
+<section class="card">
+<h2>What happens at first sign-in</h2>
+<ul>
+<li>Windows creates a <strong>local profile</strong> in <code>C:\Users</code>.</li>
+<li>Group Policy applies, so the first sign-in is slow.</li>
+<li>Windows keeps a cached copy of the sign-in, so a laptop also works away from the office.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Folder redirection or OneDrive?</h2>
+<p>Files that exist only on one PC are at risk. <strong>Folder redirection</strong> moves Documents to a server. <strong>OneDrive</strong> with Known Folder Move does the same in the cloud and works better for laptops.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Leaving the domain as the first fix.</strong> Try to repair the trust first. It is quicker and keeps the profile.</li><li><strong>Reusing a computer name while the old PC is still in use.</strong> The first PC loses its trust.</li><li><strong>Cloning PCs without Sysprep.</strong> Prepare an image properly before copying it.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Domain join</dt><dd>Registering a PC with the domain.</dd><dt>Secure channel</dt><dd>The trusted connection between PC and domain.</dd><dt>Cached credentials</dt><dd>Let a user sign in when no domain controller is available.</dd><dt>Sysprep</dt><dd>Prepares a Windows image for copying.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"If a PC can't join, I check DNS first, because it must find the domain controller. Then time, edition and the account used. For a broken trust I sign in locally and use Test-ComputerSecureChannel with Repair before I consider rejoining."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"What causes 'the trust relationship failed'?"</h3><p>The PC's own password no longer matches the one in AD, often after a restore or because two PCs used the same name. I'd repair the secure channel with a local admin account.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What is the most common cause of a failed join?</p><button class="opt">Low battery</button><button class="opt">Old wallpaper</button><button class="opt" data-right>Wrong DNS server</button><div class="why">The PC must find the domain through DNS.</div></div>
+<div class="q"><p>2. Which edition cannot join a domain?</p><button class="opt">Windows 11 Enterprise</button><button class="opt" data-right>Windows 11 Home</button><button class="opt">Windows 11 Pro</button><div class="why">Home has no domain join.</div></div>
+<div class="q"><p>3. How do you repair a broken trust quickly?</p><button class="opt" data-right>Test-ComputerSecureChannel -Repair</button><button class="opt">Format the disk</button><button class="opt">Change the user's password</button><div class="why">It resets the PC's password with the domain.</div></div>
+<div class="q"><p>4. How can a laptop user sign in away from the office?</p><button class="opt">They cannot</button><button class="opt">With the DSRM password</button><button class="opt" data-right>With cached credentials</button><div class="why">Windows remembers earlier sign-ins.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Join PC01 to the domain in the right OU.</li><li>Break the trust by going back to an old checkpoint of PC01, then repair it.</li><li>Turn off DC01 and sign in to PC01 with a user who has signed in before.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft – Active Directory Domain Services overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-19-passwords-lockout-laps.html">← Day 19: Passwords, lockouts and Windows LAPS</a><a href="day-21-disks-volumes-refs.html">Day 21: Disks, volumes, NTFS and ReFS →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

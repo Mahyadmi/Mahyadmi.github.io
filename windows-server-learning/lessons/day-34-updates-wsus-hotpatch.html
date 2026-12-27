@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Windows Server 2025 updates: hotpatch, WSUS and safe patching · Mahyad Mirzabagheri</title>
+<meta name="description" content="Plan Windows Server 2025 updates: monthly patching, hotpatch without restarts, WSUS today and its future, and what to do when an update fails.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-34-updates-wsus-hotpatch.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows Server 2025 updates: hotpatch, WSUS and safe patching · Mahyad Mirzabagheri">
+<meta property="og:description" content="Plan Windows Server 2025 updates: monthly patching, hotpatch without restarts, WSUS today and its future, and what to do when an update fails.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-34-updates-wsus-hotpatch.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Windows Server 2025 updates: hotpatch, WSUS and safe patching", "url": "https://mahyad.uk/windows-server-learning/lessons/day-34-updates-wsus-hotpatch.html", "description": "Plan Windows Server 2025 updates: monthly patching, hotpatch without restarts, WSUS today and its future, and what to do when an update fails.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Windows Server 2025 updates: hotpatch, WSUS and safe patching", "item": "https://mahyad.uk/windows-server-learning/lessons/day-34-updates-wsus-hotpatch.html"}]}]</script>
+</head>
+<body data-slug="day-34-updates-wsus-hotpatch">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 34</p><h1>Windows Server 2025 updates: hotpatch, WSUS and safe patching</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Updates</span><span class="badge">Security</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Microsoft releases security updates on the <strong>second Tuesday</strong> of each month. Install them in <strong>rings</strong>, within 14 days. <strong>Hotpatching</strong> avoids most restarts on servers connected to Azure Arc. <strong>WSUS</strong> still works in Windows Server 2025, but it is not in the next version, so plan ahead.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Patch Tuesday: Second Tuesday of the month.; Read the known issues: Before you approve.; Test ring: 1 or 2 unimportant servers.; Main ring: After 2 to 3 days.; Critical ring: One DC at a time.; Check and report: Services up, versions right."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Patch Tuesday</text><text x="62" y="52" font-size="14" fill="#3a4357">Second Tuesday of the month.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Read the known issues</text><text x="62" y="128" font-size="14" fill="#3a4357">Before you approve.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Test ring</text><text x="62" y="204" font-size="14" fill="#3a4357">1 or 2 unimportant servers.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Main ring</text><text x="62" y="280" font-size="14" fill="#3a4357">After 2 to 3 days.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Critical ring</text><text x="62" y="356" font-size="14" fill="#3a4357">One DC at a time.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Check and report</text><text x="62" y="432" font-size="14" fill="#3a4357">Services up, versions right.</text></svg></section>
+<section class="card">
+<h2>Ways to manage updates</h2>
+<table><thead><tr><th>Tool</th><th>Good for</th><th>Note</th></tr></thead><tbody><tr><td>Windows Update directly</td><td>A few servers</td><td>Little control</td></tr><tr><td>WSUS</td><td>Local approval and download</td><td>No longer developed. Removed from the next Windows Server</td></tr><tr><td>Azure Update Manager</td><td>Azure and Arc servers</td><td>Cloud service</td></tr><tr><td>Configuration Manager</td><td>Large companies</td><td>Powerful and complex</td></tr><tr><td>RMM tool</td><td>IT service companies</td><td>Many customers in one view</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Hotpatching</h2>
+<p>A normal update replaces files and needs a restart. A hotpatch changes the running code in memory.</p>
+<table><thead><tr><th>Month</th><th>What you get</th><th>Restart?</th></tr></thead><tbody><tr><td>January, April, July, October</td><td>Baseline: the full update</td><td>Yes</td></tr><tr><td>The two months after each one</td><td>Hotpatch</td><td>No</td></tr></tbody></table>
+<p>So about <strong>4 planned restarts</strong> a year and not 12. Sometimes Microsoft must release an extra baseline, as in June 2026. .NET and driver updates can still need a restart.</p>
+<p>You need Windows Server 2025 Standard or Datacenter, <strong>virtualisation-based security</strong> turned on, and a connection to <strong>Azure Arc</strong>. Since May 2026 there is no extra charge for it.</p>
+</section>
+
+<section class="card">
+<h2>Check updates with PowerShell</h2>
+<pre><code>Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5
+Get-ComputerInfo OsName, OsBuildNumber, OsHotFixes
+(Get-CimInstance Win32_OperatingSystem).LastBootUpTime</code></pre>
+<p>On Server Core, use <strong>SConfig</strong>, option 6.</p>
+</section>
+
+<section class="card">
+<h2>A safe patch evening</h2>
+<ol class="steps" start="1">
+<li>Check last night's backup.</li>
+<li>Tell users when and for how long.</li>
+<li>Update one server and restart it.</li>
+<li>Test its real job: sign in, open a file, load the website.</li>
+<li>Continue with the next. Never restart both domain controllers together.</li>
+<li>Write down what was done and any problem.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>When an update fails</h2>
+<ol class="steps" start="1">
+<li>Restart and try once more.</li>
+<li>Check free space on C:.</li>
+<li>Repair the system files:</li>
+</ol>
+<pre><code>DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow</code></pre>
+<ol class="steps" start="4">
+<li>Read the log with <code>Get-WindowsUpdateLog</code>, and search for the error code.</li>
+<li>If the server works badly after an update: <code>wusa /uninstall /kb:NUMBER</code>. Then plan a safe way to install it later.</li>
+</ol>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>"We don't patch, because it works."</strong> Most attacks use holes that already have a fix.</li><li><strong>Automatic restarts in working hours.</strong> Set a maintenance time.</li><li><strong>Forgetting the other software.</strong> Browsers, Java, backup tools and firmware need updates too.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Patch Tuesday</dt><dd>The monthly release day for security updates.</dd><dt>Cumulative update</dt><dd>One package with all earlier fixes.</dd><dt>Baseline</dt><dd>The quarterly update that hotpatches build on.</dd><dt>Ring</dt><dd>A group of devices that get updates at the same time.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I patch in rings: test servers, then the main group, then critical servers one at a time, all within 14 days. Before I start I check the backup and known issues, and afterwards I test the real service. Hotpatching with Azure Arc can cut restarts from twelve to about four a year."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Is WSUS dead?"</h3><p>It still works and is supported in Windows Server 2025, but Microsoft no longer develops it and has removed it from the next version. For a new project I'd look at Azure Update Manager or Intune.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. When is Patch Tuesday?</p><button class="opt" data-right>The second Tuesday of the month</button><button class="opt">The last Friday</button><button class="opt">Every Tuesday</button><div class="why">Plan your test ring for that week.</div></div>
+<div class="q"><p>2. About how many planned restarts a year with hotpatching?</p><button class="opt">0</button><button class="opt">12</button><button class="opt" data-right>4</button><div class="why">One for each quarterly baseline.</div></div>
+<div class="q"><p>3. What do Standard and Datacenter servers need for hotpatching?</p><button class="opt">A second monitor</button><button class="opt" data-right>Azure Arc and virtualisation-based security</button><button class="opt">Windows 10</button><div class="why">The server must also run Windows Server 2025.</div></div>
+<div class="q"><p>4. How should you update two domain controllers?</p><button class="opt" data-right>One at a time</button><button class="opt">Both together</button><button class="opt">Neither</button><div class="why">Sign-in keeps working during the restart.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Update DC01, note the build number before and after, and check how long the restart took.</li><li>Write a one-page patch plan for five servers.</li><li>Find the "known issues" part of this month's update page.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/hotpatch">Microsoft – Hotpatch for Windows Server</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server">Microsoft – Removed and deprecated features</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-33-event-logs-and-auditing.html">← Day 33: Event logs and auditing</a><a href="day-35-service-accounts-remote-access.html">Day 35: Service accounts: gMSA and dMSA →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

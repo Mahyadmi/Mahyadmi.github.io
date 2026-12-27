@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Slow Windows Server? Find the bottleneck step by step · Mahyad Mirzabagheri</title>
+<meta name="description" content="Is your Windows Server slow? Learn which numbers matter for CPU, memory, disk and network, and find the bottleneck with built-in tools.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-37-monitoring-performance.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Slow Windows Server? Find the bottleneck step by step · Mahyad Mirzabagheri">
+<meta property="og:description" content="Is your Windows Server slow? Learn which numbers matter for CPU, memory, disk and network, and find the bottleneck with built-in tools.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-37-monitoring-performance.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Slow Windows Server? Find the bottleneck step by step", "url": "https://mahyad.uk/windows-server-learning/lessons/day-37-monitoring-performance.html", "description": "Is your Windows Server slow? Learn which numbers matter for CPU, memory, disk and network, and find the bottleneck with built-in tools.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Slow Windows Server? Find the bottleneck step by step", "item": "https://mahyad.uk/windows-server-learning/lessons/day-37-monitoring-performance.html"}]}]</script>
+</head>
+<body data-slug="day-37-monitoring-performance">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 37</p><h1>Slow Windows Server? Find the bottleneck step by step</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>A slow server has a <strong>bottleneck</strong> in one of four places: <strong>processor, memory, disk or network</strong>. Measure all four before you change anything. Compare with a <strong>baseline</strong> from a normal day, or you cannot know what "high" means.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="What exactly is slow?: One app, one user or all?; Since when?: What changed that day?; Look at four numbers: CPU, memory, disk, network.; Find the process: Which program causes it?; Compare with normal: Your baseline.; Change one thing: Measure again."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">What exactly is slow?</text><text x="62" y="52" font-size="14" fill="#3a4357">One app, one user or all?</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Since when?</text><text x="62" y="128" font-size="14" fill="#3a4357">What changed that day?</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Look at four numbers</text><text x="62" y="204" font-size="14" fill="#3a4357">CPU, memory, disk, network.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Find the process</text><text x="62" y="280" font-size="14" fill="#3a4357">Which program causes it?</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Compare with normal</text><text x="62" y="356" font-size="14" fill="#3a4357">Your baseline.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Change one thing</text><text x="62" y="432" font-size="14" fill="#3a4357">Measure again.</text></svg></section>
+<section class="card">
+<h2>The four numbers</h2>
+<table><thead><tr><th>Part</th><th>Counter</th><th>Worry when</th></tr></thead><tbody><tr><td>Processor</td><td>% Processor Time</td><td>Above 85% for a long time</td></tr><tr><td>Memory</td><td>Available MBytes</td><td>Below about 10% of the total</td></tr><tr><td>Memory</td><td>Pages/sec</td><td>High together with low free memory</td></tr><tr><td>Disk</td><td>Avg. Disk sec/Read and /Write</td><td>Above 0.020 (20 ms)</td></tr><tr><td>Disk</td><td>Free space</td><td>Below 15%</td></tr><tr><td>Network</td><td>Bytes Total/sec</td><td>Near the speed of the card</td></tr></tbody></table>
+<pre><code>Get-Counter '\Processor(_Total)\% Processor Time','\Memory\Available MBytes','\PhysicalDisk(_Total)\Avg. Disk sec/Read' -SampleInterval 5 -MaxSamples 6
+Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, @{n='MB';e={[int]($_.WorkingSet/1MB)}}</code></pre>
+</section>
+
+<section class="card">
+<h2>Which tool?</h2>
+<table><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody><tr><td>Task Manager</td><td>A quick look now</td></tr><tr><td>Resource Monitor</td><td>Which process uses which file or connection</td></tr><tr><td>Performance Monitor</td><td>Record numbers over hours or days</td></tr><tr><td>Windows Admin Center</td><td>Charts in the browser</td></tr><tr><td>A monitoring system</td><td>Alerts for many servers, day and night</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Make a baseline</h2>
+<p>Record one normal week. Open <strong>Performance Monitor, Data Collector Sets, User Defined, New</strong>, add the counters above and take a sample each minute. Keep the result. The next time someone says "it's slow", you can compare.</p>
+</section>
+
+<section class="card">
+<h2>Common causes</h2>
+<table><thead><tr><th>Sign</th><th>Likely cause</th></tr></thead><tbody><tr><td>CPU high in one process</td><td>App fault, or a scan or backup in working hours</td></tr><tr><td>Memory slowly filling for days</td><td>A memory leak. Restart the app and tell the supplier</td></tr><tr><td>Disk slow, CPU low</td><td>Too many VMs on the same disk, or a failing disk</td></tr><tr><td>All VMs slow together</td><td>The host, not the guests</td></tr><tr><td>Slow only at 09:00</td><td>Everyone signs in together. Look at profiles and policies</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"The accounts app is slow every day at 11."</strong> CPU and memory are normal, but disk reads take 90 ms from 11:00 to 11:40. Resource Monitor shows the backup program. Someone moved the backup time last week. Move it back to the night, and measure again tomorrow at 11.</p>
+</section>
+
+<section class="card">
+<h2>Alerts worth having</h2>
+<ul>
+<li>Free disk space below 15%</li>
+<li>An important service has stopped</li>
+<li>The backup failed, or did not run</li>
+<li>The server does not answer</li>
+<li>A certificate ends in 30 days</li>
+</ul>
+<p>Few, useful alerts are better than hundreds that people ignore.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Adding memory without measuring.</strong> The problem may be the disk.</li><li><strong>Restarting at once.</strong> It may help for a day, and you lose the evidence.</li><li><strong>Judging one short peak.</strong> 100% for ten seconds is normal.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Bottleneck</dt><dd>The part that limits everything else.</dd><dt>Baseline</dt><dd>Normal numbers to compare with.</dd><dt>Memory leak</dt><dd>A program that takes memory and never gives it back.</dd><dt>Latency</dt><dd>The waiting time, for example for a disk.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I ask what is slow, for whom and since when. Then I measure CPU, memory, disk and network, and compare with a baseline. When I know the bottleneck, I find the process behind it, change one thing and measure again."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"The CPU is low, but the server is slow. What else?"</h3><p>Disk latency is my first thought, then memory pressure and the network. On a virtual machine I'd also check the host, because another machine may be using the same storage.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which disk reading time is a warning sign?</p><button class="opt" data-right>90 ms</button><button class="opt">1 ms</button><button class="opt">5 ms</button><div class="why">More than about 20 ms is slow.</div></div>
+<div class="q"><p>2. What do you compare your numbers with?</p><button class="opt">The weather</button><button class="opt">Another company</button><button class="opt" data-right>A baseline</button><div class="why">It shows what is normal for that server.</div></div>
+<div class="q"><p>3. Memory use grows every day until a restart. What is likely?</p><button class="opt">A full printer</button><button class="opt" data-right>A memory leak</button><button class="opt">A DNS fault</button><div class="why">Tell the supplier of the app.</div></div>
+<div class="q"><p>4. All VMs on one host are slow. Where do you look?</p><button class="opt" data-right>At the host</button><button class="opt">At one user's PC</button><button class="opt">In the Recycle Bin</button><div class="why">They share its disks, CPU and memory.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Record the four numbers on DC01 while it is idle, then while you copy a large file.</li><li>Create a data collector set and let it run for an hour.</li><li>Choose five alerts for a small company and give a reason for each.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/overview">Microsoft – Windows Admin Center overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-36-powershell-for-admins.html">← Day 36: PowerShell for daily server work</a><a href="day-38-backup-and-ad-recovery.html">Day 38: Backup and Active Directory recovery →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

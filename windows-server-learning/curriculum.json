@@ -1,0 +1,319 @@
+{
+  "title": "Windows Server 2025 Learning",
+  "weeks": [
+    {
+      "week": 1,
+      "theme": "Getting started"
+    },
+    {
+      "week": 2,
+      "theme": "Networking services"
+    },
+    {
+      "week": 3,
+      "theme": "Active Directory"
+    },
+    {
+      "week": 4,
+      "theme": "Group Policy and client PCs"
+    },
+    {
+      "week": 5,
+      "theme": "Files, storage and printing"
+    },
+    {
+      "week": 6,
+      "theme": "Virtual machines, web and high availability"
+    },
+    {
+      "week": 7,
+      "theme": "Security and updates"
+    },
+    {
+      "week": 8,
+      "theme": "Run it like a professional"
+    }
+  ],
+  "lessons": [
+    {
+      "day": 1,
+      "week": 1,
+      "slug": "day-01-what-is-windows-server-2025",
+      "title": "What Windows Server 2025 is",
+      "published": true
+    },
+    {
+      "day": 2,
+      "week": 1,
+      "slug": "day-02-editions-licensing-lifecycle",
+      "title": "Editions, licensing and support dates",
+      "published": true
+    },
+    {
+      "day": 3,
+      "week": 1,
+      "slug": "day-03-build-your-lab",
+      "title": "Build your free home lab",
+      "published": true
+    },
+    {
+      "day": 4,
+      "week": 1,
+      "slug": "day-04-install-and-first-setup",
+      "title": "Install and first set-up",
+      "published": true
+    },
+    {
+      "day": 5,
+      "week": 1,
+      "slug": "day-05-management-tools",
+      "title": "Tools to manage a server",
+      "published": true
+    },
+    {
+      "day": 6,
+      "week": 2,
+      "slug": "day-06-server-ip-settings",
+      "title": "IP settings and network tests",
+      "published": true
+    },
+    {
+      "day": 7,
+      "week": 2,
+      "slug": "day-07-install-dns-server",
+      "title": "Set up a DNS server",
+      "published": true
+    },
+    {
+      "day": 8,
+      "week": 2,
+      "slug": "day-08-dns-records-and-faults",
+      "title": "DNS records, forwarders and clean-up",
+      "published": true
+    },
+    {
+      "day": 9,
+      "week": 2,
+      "slug": "day-09-install-dhcp-server",
+      "title": "Set up a DHCP server",
+      "published": true
+    },
+    {
+      "day": 10,
+      "week": 2,
+      "slug": "day-10-dhcp-failover-and-faults",
+      "title": "DHCP failover, relay and faults",
+      "published": true
+    },
+    {
+      "day": 11,
+      "week": 3,
+      "slug": "day-11-active-directory-basics",
+      "title": "How Active Directory is built",
+      "published": true
+    },
+    {
+      "day": 12,
+      "week": 3,
+      "slug": "day-12-create-a-domain",
+      "title": "Create your first domain",
+      "published": true
+    },
+    {
+      "day": 13,
+      "week": 3,
+      "slug": "day-13-users-groups-ous",
+      "title": "Users, groups and OUs",
+      "published": true
+    },
+    {
+      "day": 14,
+      "week": 3,
+      "slug": "day-14-group-strategy-and-delegation",
+      "title": "Group strategy and delegation",
+      "published": true
+    },
+    {
+      "day": 15,
+      "week": 3,
+      "slug": "day-15-fsmo-sites-replication",
+      "title": "FSMO roles, sites and replication",
+      "published": true
+    },
+    {
+      "day": 16,
+      "week": 4,
+      "slug": "day-16-group-policy-basics",
+      "title": "How Group Policy works",
+      "published": true
+    },
+    {
+      "day": 17,
+      "week": 4,
+      "slug": "day-17-useful-group-policies",
+      "title": "Useful policies for a company",
+      "published": true
+    },
+    {
+      "day": 18,
+      "week": 4,
+      "slug": "day-18-group-policy-not-applying",
+      "title": "Fix a policy that does not apply",
+      "published": true
+    },
+    {
+      "day": 19,
+      "week": 4,
+      "slug": "day-19-passwords-lockout-laps",
+      "title": "Passwords, lockouts and Windows LAPS",
+      "published": true
+    },
+    {
+      "day": 20,
+      "week": 4,
+      "slug": "day-20-join-a-pc-to-the-domain",
+      "title": "Join a PC and fix trust errors",
+      "published": true
+    },
+    {
+      "day": 21,
+      "week": 5,
+      "slug": "day-21-disks-volumes-refs",
+      "title": "Disks, volumes, NTFS and ReFS",
+      "published": true
+    },
+    {
+      "day": 22,
+      "week": 5,
+      "slug": "day-22-ntfs-and-share-permissions",
+      "title": "Share and NTFS permissions",
+      "published": true
+    },
+    {
+      "day": 23,
+      "week": 5,
+      "slug": "day-23-file-server-tools",
+      "title": "Quotas, screening and shadow copies",
+      "published": true
+    },
+    {
+      "day": 24,
+      "week": 5,
+      "slug": "day-24-dfs-namespaces-replication",
+      "title": "DFS: one path for all shares",
+      "published": true
+    },
+    {
+      "day": 25,
+      "week": 5,
+      "slug": "day-25-print-server",
+      "title": "Print server and printer faults",
+      "published": true
+    },
+    {
+      "day": 26,
+      "week": 6,
+      "slug": "day-26-hyper-v-basics",
+      "title": "Hyper-V and virtual machines",
+      "published": true
+    },
+    {
+      "day": 27,
+      "week": 6,
+      "slug": "day-27-hyper-v-networks-checkpoints",
+      "title": "Hyper-V networks and checkpoints",
+      "published": true
+    },
+    {
+      "day": 28,
+      "week": 6,
+      "slug": "day-28-iis-web-server",
+      "title": "Web server with IIS",
+      "published": true
+    },
+    {
+      "day": 29,
+      "week": 6,
+      "slug": "day-29-certificates-ad-cs",
+      "title": "Certificates and your own CA",
+      "published": true
+    },
+    {
+      "day": 30,
+      "week": 6,
+      "slug": "day-30-high-availability",
+      "title": "High availability and clusters",
+      "published": true
+    },
+    {
+      "day": 31,
+      "week": 7,
+      "slug": "day-31-harden-a-server",
+      "title": "Harden a server step by step",
+      "published": true
+    },
+    {
+      "day": 32,
+      "week": 7,
+      "slug": "day-32-smb-ldap-kerberos-changes",
+      "title": "New defaults: SMB, LDAP and Kerberos",
+      "published": true
+    },
+    {
+      "day": 33,
+      "week": 7,
+      "slug": "day-33-event-logs-and-auditing",
+      "title": "Event logs and auditing",
+      "published": true
+    },
+    {
+      "day": 34,
+      "week": 7,
+      "slug": "day-34-updates-wsus-hotpatch",
+      "title": "Updates, WSUS and hotpatching",
+      "published": true
+    },
+    {
+      "day": 35,
+      "week": 7,
+      "slug": "day-35-service-accounts-remote-access",
+      "title": "Service accounts: gMSA and dMSA",
+      "published": true
+    },
+    {
+      "day": 36,
+      "week": 8,
+      "slug": "day-36-powershell-for-admins",
+      "title": "PowerShell for daily server work",
+      "published": true
+    },
+    {
+      "day": 37,
+      "week": 8,
+      "slug": "day-37-monitoring-performance",
+      "title": "Monitoring and a slow server",
+      "published": true
+    },
+    {
+      "day": 38,
+      "week": 8,
+      "slug": "day-38-backup-and-ad-recovery",
+      "title": "Backup and Active Directory recovery",
+      "published": true
+    },
+    {
+      "day": 39,
+      "week": 8,
+      "slug": "day-39-upgrade-migrate-hybrid",
+      "title": "Upgrade, migrate and connect to Azure",
+      "published": true
+    },
+    {
+      "day": 40,
+      "week": 8,
+      "slug": "day-40-final-project-interview",
+      "title": "Final project and interview questions",
+      "published": true
+    }
+  ]
+}

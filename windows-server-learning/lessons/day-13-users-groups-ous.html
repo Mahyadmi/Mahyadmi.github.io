@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Create users, groups and OUs in Active Directory with PowerShell · Mahyad Mirzabagheri</title>
+<meta name="description" content="Create users, groups and OUs in Active Directory with ADUC and PowerShell, import new starters from a CSV file and handle leavers safely.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-13-users-groups-ous.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Create users, groups and OUs in Active Directory with PowerShell · Mahyad Mirzabagheri">
+<meta property="og:description" content="Create users, groups and OUs in Active Directory with ADUC and PowerShell, import new starters from a CSV file and handle leavers safely.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-13-users-groups-ous.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Create users, groups and OUs in Active Directory with PowerShell", "url": "https://mahyad.uk/windows-server-learning/lessons/day-13-users-groups-ous.html", "description": "Create users, groups and OUs in Active Directory with ADUC and PowerShell, import new starters from a CSV file and handle leavers safely.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Create users, groups and OUs in Active Directory with PowerShell", "item": "https://mahyad.uk/windows-server-learning/lessons/day-13-users-groups-ous.html"}]}]</script>
+</head>
+<body data-slug="day-13-users-groups-ous">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 3 · Day 13</p><h1>Create users, groups and OUs in Active Directory with PowerShell</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Active Directory</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Build a tidy structure first: OUs for <strong>staff, computers, groups and admins</strong>. Then create users the same way each time, best from a script. For leavers, <strong>disable first</strong> and delete much later.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Request is approved: By HR or the manager.; Create the account: In the right OU.; Add role groups: Not copied from a colleague.; Set a temporary password: Change at first sign-in.; Test the sign-in: Before the first day.; Write it on the ticket: Who, what and when."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Request is approved</text><text x="62" y="52" font-size="14" fill="#3a4357">By HR or the manager.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Create the account</text><text x="62" y="128" font-size="14" fill="#3a4357">In the right OU.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Add role groups</text><text x="62" y="204" font-size="14" fill="#3a4357">Not copied from a colleague.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Set a temporary password</text><text x="62" y="280" font-size="14" fill="#3a4357">Change at first sign-in.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Test the sign-in</text><text x="62" y="356" font-size="14" fill="#3a4357">Before the first day.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Write it on the ticket</text><text x="62" y="432" font-size="14" fill="#3a4357">Who, what and when.</text></svg></section>
+<section class="card">
+<h2>A simple structure</h2>
+<pre><code>New-ADOrganizationalUnit -Name Larkfield
+$top = "OU=Larkfield,DC=ad,DC=larkfield,DC=example"
+"Staff","Computers","Groups","Admins","Leavers" | ForEach-Object { New-ADOrganizationalUnit -Name $_ -Path $top }</code></pre>
+<p>Why not use the default <strong>Users</strong> and <strong>Computers</strong>? They are containers, not OUs, so you cannot link a Group Policy to them.</p>
+</section>
+
+<section class="card">
+<h2>Create one user</h2>
+<pre><code>$pw = Read-Host "Temporary password" -AsSecureString
+New-ADUser -Name "Sam Lee" -GivenName Sam -Surname Lee -SamAccountName slee -UserPrincipalName slee@ad.larkfield.example -Path "OU=Staff,$top" -AccountPassword $pw -ChangePasswordAtLogon $true -Enabled $true
+New-ADGroup -Name GG-Sales -GroupScope Global -Path "OU=Groups,$top"
+Add-ADGroupMember -Identity GG-Sales -Members slee</code></pre>
+</section>
+
+<section class="card">
+<h2>Many starters from a CSV file</h2>
+<p>The file <code>starters.csv</code> has the headings First, Last and Login.</p>
+<pre><code>Import-Csv .\starters.csv | ForEach-Object {
+  New-ADUser -Name "$($_.First) $($_.Last)" -GivenName $_.First -Surname $_.Last -SamAccountName $_.Login -UserPrincipalName "$($_.Login)@ad.larkfield.example" -Path "OU=Staff,$top" -AccountPassword $pw -ChangePasswordAtLogon $true -Enabled $true -WhatIf
+}</code></pre>
+<p><code>-WhatIf</code> only shows what would happen. Read the result, then remove it and run again.</p>
+</section>
+
+<section class="card">
+<h2>Everyday tasks</h2>
+<table><thead><tr><th>Ticket</th><th>Command</th></tr></thead><tbody><tr><td>Locked out</td><td><code>Unlock-ADAccount slee</code></td></tr><tr><td>Forgotten password</td><td><code>Set-ADAccountPassword slee -Reset</code></td></tr><tr><td>Who is locked?</td><td><code>Search-ADAccount -LockedOut</code></td></tr><tr><td>Not used for 90 days</td><td><code>Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly</code></td></tr><tr><td>Leaver</td><td><code>Disable-ADAccount slee</code></td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>The Recycle Bin</h2>
+<p>Turn it on now. It brings back a deleted user with all their groups. It cannot be turned off again, and that is fine.</p>
+<pre><code>Enable-ADOptionalFeature "Recycle Bin Feature" -Scope ForestOrConfigurationSet -Target ad.larkfield.example -Confirm:$false
+Get-ADObject -Filter 'SamAccountName -eq "slee"' -IncludeDeletedObjects | Restore-ADObject</code></pre>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Copying an old user for a new starter.</strong> You also copy access that they should not have.</li><li><strong>Deleting a leaver on day one.</strong> Files and logs lose their owner. Disable, wait, then delete by policy.</li><li><strong>Sharing one account.</strong> You cannot tell who did what.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>SamAccountName</dt><dd>The short sign-in name, such as slee.</dd><dt>UPN</dt><dd>The sign-in name that looks like an email address.</dd><dt>OU</dt><dd>A folder in AD that can have policies and delegated rights.</dd><dt>AD Recycle Bin</dt><dd>Restores deleted objects with their details.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I use a standard process for starters: approved request, account in the right OU, role groups, temporary password, then a test. For leavers I disable the account at the agreed time, record the groups and delete later by policy."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Someone deleted a user by mistake. What do you do?"</h3><p>If the AD Recycle Bin is on, I restore the object with its groups. If it isn't, I'd need an authoritative restore from backup. Creating a new account isn't the same, because its security ID is different.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What do you do first with a leaver's account?</p><button class="opt" data-right>Disable it</button><button class="opt">Rename it to Test</button><button class="opt">Delete it</button><div class="why">Deleting too early loses the link to files and logs.</div></div>
+<div class="q"><p>2. What does -WhatIf do?</p><button class="opt">Makes the change twice</button><button class="opt">Deletes the log</button><button class="opt" data-right>Shows the change without making it</button><div class="why">It is a safe preview.</div></div>
+<div class="q"><p>3. Why create your own OU for staff?</p><button class="opt">It makes backups smaller</button><button class="opt" data-right>You can link Group Policy to it</button><button class="opt">It is faster</button><div class="why">The default Users container cannot take a policy.</div></div>
+<div class="q"><p>4. Why is a new account not the same as the deleted one?</p><button class="opt" data-right>It has a different security ID</button><button class="opt">It has the same password</button><button class="opt">It is in the same OU</button><div class="why">Permissions are given to the ID, not the name.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Build the OUs, three groups and five users.</li><li>Delete one user and bring them back with the Recycle Bin.</li><li>Import three starters from a CSV file, first with <code>-WhatIf</code>.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft – Active Directory Domain Services overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-12-create-a-domain.html">← Day 12: Create your first domain</a><a href="day-14-group-strategy-and-delegation.html">Day 14: Group strategy and delegation →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

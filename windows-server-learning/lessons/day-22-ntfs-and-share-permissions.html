@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>NTFS vs share permissions, with simple examples · Mahyad Mirzabagheri</title>
+<meta name="description" content="NTFS vs share permissions explained with examples. Create a secure shared folder, understand effective access and fix &quot;access denied&quot;.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-22-ntfs-and-share-permissions.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NTFS vs share permissions, with simple examples · Mahyad Mirzabagheri">
+<meta property="og:description" content="NTFS vs share permissions explained with examples. Create a secure shared folder, understand effective access and fix &quot;access denied&quot;.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-22-ntfs-and-share-permissions.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "NTFS vs share permissions, with simple examples", "url": "https://mahyad.uk/windows-server-learning/lessons/day-22-ntfs-and-share-permissions.html", "description": "NTFS vs share permissions explained with examples. Create a secure shared folder, understand effective access and fix \"access denied\".", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "NTFS vs share permissions, with simple examples", "item": "https://mahyad.uk/windows-server-learning/lessons/day-22-ntfs-and-share-permissions.html"}]}]</script>
+</head>
+<body data-slug="day-22-ntfs-and-share-permissions">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 22</p><h1>NTFS vs share permissions, with simple examples</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Files</span><span class="badge">Security</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Two locks protect a shared folder: the <strong>share</strong> permission and the <strong>NTFS</strong> permission. Over the network, the <strong>stricter one wins</strong>. Keep it simple: give the share Full Control or Change to Authenticated Users, and do the real work with <strong>NTFS permissions on groups</strong>.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="User opens \\DC01\Sales: Over the network.; Share permission: First lock.; NTFS permission: Second lock.; The stricter one wins: Change + Read = Read.; Deny beats Allow: So use Deny rarely.; Check the real result: Effective Access tab."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">User opens \\DC01\Sales</text><text x="62" y="52" font-size="14" fill="#3a4357">Over the network.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Share permission</text><text x="62" y="128" font-size="14" fill="#3a4357">First lock.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">NTFS permission</text><text x="62" y="204" font-size="14" fill="#3a4357">Second lock.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">The stricter one wins</text><text x="62" y="280" font-size="14" fill="#3a4357">Change + Read = Read.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Deny beats Allow</text><text x="62" y="356" font-size="14" fill="#3a4357">So use Deny rarely.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Check the real result</text><text x="62" y="432" font-size="14" fill="#3a4357">Effective Access tab.</text></svg></section>
+<section class="card">
+<h2>How they combine</h2>
+<table><thead><tr><th>Share</th><th>NTFS</th><th>Result over the network</th></tr></thead><tbody><tr><td>Full Control</td><td>Modify</td><td>Modify</td></tr><tr><td>Read</td><td>Modify</td><td>Read</td></tr><tr><td>Change</td><td>Read</td><td>Read</td></tr><tr><td>Full Control</td><td>None</td><td>No access</td></tr></tbody></table>
+<p>Someone who signs in at the server itself meets only the NTFS lock.</p>
+<p>Inside <strong>one</strong> type, permissions <strong>add up</strong>. A user in a group with Read and a group with Modify gets Modify. An explicit <strong>Deny</strong> beats both.</p>
+</section>
+
+<section class="card">
+<h2>Create a secure share</h2>
+<pre><code>New-Item D:\Shares\Sales -ItemType Directory
+New-SmbShare -Name Sales -Path D:\Shares\Sales -FullAccess "LARKFIELD\Domain Admins" -ChangeAccess "Authenticated Users" -FolderEnumerationMode AccessBased
+icacls D:\Shares\Sales /inheritance:d
+icacls D:\Shares\Sales /remove "BUILTIN\Users"
+icacls D:\Shares\Sales /grant "LARKFIELD\DL-Sales-Modify:(OI)(CI)M"</code></pre>
+<p><code>(OI)(CI)</code> means that files and folders inside get the same permission. <strong>Access-based</strong> listing hides folders that a user cannot open.</p>
+</section>
+
+<section class="card">
+<h2>The NTFS rights</h2>
+<table><thead><tr><th>Right</th><th>Allows</th></tr></thead><tbody><tr><td>Read and execute</td><td>Open and run</td></tr><tr><td>Write</td><td>Create and change</td></tr><tr><td>Modify</td><td>All of that, plus delete</td></tr><tr><td>Full Control</td><td>All of that, plus change permissions</td></tr></tbody></table>
+<p>Staff need <strong>Modify</strong>, not Full Control. Otherwise they can lock out other people, including you.</p>
+</section>
+
+<section class="card">
+<h2>Copy or move?</h2>
+<p>A file that you <strong>copy</strong> takes the permissions of its new folder. A file that you <strong>move within the same volume</strong> keeps its old ones. That explains many strange "only this file" tickets.</p>
+</section>
+
+<section class="card">
+<h2>Fix "access denied"</h2>
+<ol class="steps" start="1">
+<li>Which exact path, and what were they trying to do?</li>
+<li>Are they in the right group? <code>whoami /groups</code></li>
+<li>Did they sign out and in after being added?</li>
+<li>Open <strong>Properties, Security, Advanced, Effective Access</strong> and choose the user.</li>
+<li>Look for a Deny or a folder where inheritance is off.</li>
+</ol>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Giving Everyone Full Control on NTFS.</strong> Now nothing is protected.</li><li><strong>Using Deny to fix a problem.</strong> Remove the wrong Allow instead.</li><li><strong>Setting different permissions five levels down.</strong> Nobody can manage that. Create a separate share.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Share permission</dt><dd>Applies only over the network.</dd><dt>NTFS permission</dt><dd>Applies always, on the disk.</dd><dt>Inheritance</dt><dd>Folders inside get the parent's permissions.</dd><dt>Effective access</dt><dd>What a user can really do after all the rules.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"Over the network, the more restrictive of share and NTFS permissions wins. I keep share permissions simple and control access with NTFS on Domain Local groups. For access denied I check group membership, whether they've signed in again, and Effective Access."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Share says Read and NTFS says Full Control. What can the user do?"</h3><p>Over the network, only read, because the stricter one wins. Sitting at the server, they'd have Full Control.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Share: Change. NTFS: Read. What is the result over the network?</p><button class="opt" data-right>Read</button><button class="opt">Full Control</button><button class="opt">Change</button><div class="why">The stricter permission wins.</div></div>
+<div class="q"><p>2. Which right should staff normally have?</p><button class="opt">Full Control</button><button class="opt">Take ownership</button><button class="opt" data-right>Modify</button><div class="why">Full Control lets them change permissions.</div></div>
+<div class="q"><p>3. A file is moved inside the same volume. Which permissions does it have?</p><button class="opt">None</button><button class="opt" data-right>Its old ones</button><button class="opt">The new folder's</button><div class="why">A copy would take the new folder's permissions.</div></div>
+<div class="q"><p>4. What beats an Allow at the same level?</p><button class="opt" data-right>An explicit Deny</button><button class="opt">A second Allow</button><button class="opt">A longer name</button><div class="why">That is why Deny should be rare.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create the Sales share and test it with one user inside the group and one outside.</li><li>Set share Read and NTFS Modify, and see what happens.</li><li>Use Effective Access to explain one user's result.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/file-server-smb-overview">Microsoft – SMB file sharing overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-21-disks-volumes-refs.html">← Day 21: Disks, volumes, NTFS and ReFS</a><a href="day-23-file-server-tools.html">Day 23: Quotas, screening and shadow copies →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Group Policy explained: how GPOs work and in what order · Mahyad Mirzabagheri</title>
+<meta name="description" content="Group Policy explained for beginners: what a GPO is, the LSDOU order, links, inheritance and how to create your first policy safely.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-16-group-policy-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Group Policy explained: how GPOs work and in what order · Mahyad Mirzabagheri">
+<meta property="og:description" content="Group Policy explained for beginners: what a GPO is, the LSDOU order, links, inheritance and how to create your first policy safely.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-16-group-policy-basics.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Group Policy explained: how GPOs work and in what order", "url": "https://mahyad.uk/windows-server-learning/lessons/day-16-group-policy-basics.html", "description": "Group Policy explained for beginners: what a GPO is, the LSDOU order, links, inheritance and how to create your first policy safely.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Group Policy explained: how GPOs work and in what order", "item": "https://mahyad.uk/windows-server-learning/lessons/day-16-group-policy-basics.html"}]}]</script>
+</head>
+<body data-slug="day-16-group-policy-basics">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 16</p><h1>Group Policy explained: how GPOs work and in what order</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Group Policy</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Group Policy sends settings to many PCs and users from one place. You create a <strong>GPO</strong>, <strong>link</strong> it to an OU, and it applies to the objects inside. The order is <strong>Local, Site, Domain, OU</strong>. The last one wins.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Create a GPO: One clear purpose and name.; Edit the settings: Computer side or User side?; Link it to a test OU: With one PC and one user.; Update the client: gpupdate /force; Check the result: gpresult /r; Link it to the real OU: Then record the change."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Create a GPO</text><text x="62" y="52" font-size="14" fill="#3a4357">One clear purpose and name.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Edit the settings</text><text x="62" y="128" font-size="14" fill="#3a4357">Computer side or User side?</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Link it to a test OU</text><text x="62" y="204" font-size="14" fill="#3a4357">With one PC and one user.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Update the client</text><text x="62" y="280" font-size="14" fill="#3a4357">gpupdate /force</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Check the result</text><text x="62" y="356" font-size="14" fill="#3a4357">gpresult /r</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Link it to the real OU</text><text x="62" y="432" font-size="14" fill="#3a4357">Then record the change.</text></svg></section>
+<section class="card">
+<h2>Two halves</h2>
+<table><thead><tr><th></th><th>Computer settings</th><th>User settings</th></tr></thead><tbody><tr><td>Apply to</td><td>PCs in the linked OU</td><td>Users in the linked OU</td></tr><tr><td>When</td><td>At start-up, then about every 90 minutes</td><td>At sign-in, then about every 90 minutes</td></tr><tr><td>Example</td><td>Firewall, updates</td><td>Mapped drives, desktop</td></tr></tbody></table>
+<p>A very common mistake is linking a GPO with <strong>user</strong> settings to an OU that holds only <strong>computers</strong>. Nothing happens.</p>
+</section>
+
+<section class="card">
+<h2>The order: LSDOU</h2>
+<ol class="steps" start="1">
+<li><strong>L</strong>ocal policy on the PC</li>
+<li><strong>S</strong>ite</li>
+<li><strong>D</strong>omain</li>
+<li><strong>OU</strong>, from the top one down to the one nearest the object</li>
+</ol>
+<p>If two policies set the same thing, the later one wins. <strong>Enforced</strong> on a link means that it wins even against later ones. <strong>Block inheritance</strong> on an OU stops policies from above, except enforced ones. Use both rarely.</p>
+</section>
+
+<section class="card">
+<h2>Your first GPO</h2>
+<pre><code>New-GPO -Name "C-Lock screen after 10 minutes" | New-GPLink -Target "OU=Computers,OU=Larkfield,DC=ad,DC=larkfield,DC=example"</code></pre>
+<p>Then open <strong>Group Policy Management</strong>, edit it, and go to <strong>Computer Configuration, Policies, Windows Settings, Security Settings, Local Policies, Security Options</strong>. Set <strong>Interactive logon: Machine inactivity limit</strong> to 600 seconds.</p>
+<p>On PC01:</p>
+<pre><code>gpupdate /force
+gpresult /r /scope computer</code></pre>
+</section>
+
+<section class="card">
+<h2>Good names</h2>
+<p>Start with C for computer or U for user, then say what it does: <code>C-Windows Firewall</code>, <code>U-Map S drive</code>. In two years you will thank yourself.</p>
+</section>
+
+<section class="card">
+<h2>Two GPOs to leave alone</h2>
+<p>Keep the <strong>Default Domain Policy</strong> for password and lockout rules only, and the <strong>Default Domain Controllers Policy</strong> for domain controllers. Put everything else in new GPOs.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Testing on everybody.</strong> Always link to a test OU first.</li><li><strong>One giant GPO.</strong> When something breaks, you cannot turn off one part.</li><li><strong>Editing a live GPO without a backup.</strong> Run <code>Backup-GPO -All -Path C:\GPOBackup</code> first.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>GPO</dt><dd>Group Policy Object: a set of settings.</dd><dt>Link</dt><dd>Connects a GPO to a site, domain or OU.</dd><dt>Inheritance</dt><dd>Policies from a parent OU also apply below it.</dd><dt>Enforced</dt><dd>A link setting that makes a GPO win.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I create one GPO for each purpose, link it to a test OU and check it with gpresult before a wider roll-out. Policies apply in the order local, site, domain and OU, and the last one wins unless a link is enforced."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"In what order do GPOs apply?"</h3><p>Local, site, domain, then OUs from the top down. The one closest to the object wins, unless a higher link is enforced.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which policy normally wins?</p><button class="opt" data-right>The one on the OU nearest the object</button><button class="opt">The oldest one</button><button class="opt">The local policy</button><div class="why">OU policies apply last.</div></div>
+<div class="q"><p>2. A GPO has only user settings and is linked to an OU of PCs. What happens?</p><button class="opt">The PCs restart</button><button class="opt">It applies to everyone</button><button class="opt" data-right>Nothing, normally</button><div class="why">User settings follow the user's OU.</div></div>
+<div class="q"><p>3. Which command refreshes policy?</p><button class="opt">ipconfig /renew</button><button class="opt" data-right>gpupdate /force</button><button class="opt">sfc /scannow</button><div class="why">Some settings still need a sign-out or restart.</div></div>
+<div class="q"><p>4. Where should you test a new GPO?</p><button class="opt" data-right>On a test OU</button><button class="opt">On the managing director's PC</button><button class="opt">On the whole domain</button><div class="why">Small tests limit damage.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create the lock screen policy and prove it with gpresult.</li><li>Back up all your GPOs.</li><li>Link a user setting to a computer OU on purpose and see that it does not apply.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview">Microsoft – Group Policy overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-15-fsmo-sites-replication.html">← Day 15: FSMO roles, sites and replication</a><a href="day-17-useful-group-policies.html">Day 17: Useful policies for a company →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

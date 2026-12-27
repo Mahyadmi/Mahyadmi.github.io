@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>PowerShell for Windows Server: 20 commands to learn first · Mahyad Mirzabagheri</title>
+<meta name="description" content="The 20 PowerShell commands to learn first for Windows Server, with safe habits, a health report script and how to schedule it.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-36-powershell-for-admins.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PowerShell for Windows Server: 20 commands to learn first · Mahyad Mirzabagheri">
+<meta property="og:description" content="The 20 PowerShell commands to learn first for Windows Server, with safe habits, a health report script and how to schedule it.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-36-powershell-for-admins.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "PowerShell for Windows Server: 20 commands to learn first", "url": "https://mahyad.uk/windows-server-learning/lessons/day-36-powershell-for-admins.html", "description": "The 20 PowerShell commands to learn first for Windows Server, with safe habits, a health report script and how to schedule it.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "PowerShell for Windows Server: 20 commands to learn first", "item": "https://mahyad.uk/windows-server-learning/lessons/day-36-powershell-for-admins.html"}]}]</script>
+</head>
+<body data-slug="day-36-powershell-for-admins">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 36</p><h1>PowerShell for Windows Server: 20 commands to learn first</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">PowerShell</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>PowerShell commands are <strong>Verb-Noun</strong>, such as <code>Get-Service</code>. Learn to <strong>find</strong> commands, <strong>filter</strong> results and <strong>preview</strong> changes with <code>-WhatIf</code>. Then put your daily checks in a script, and let Task Scheduler run it.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Find the command: Get-Command *dns*; Read the examples: Get-Help name -Examples; Get before Set: Look first, then change.; Preview the change: Add -WhatIf; Run it on one: One user or one server.; Save it as a script: With comments, in Git."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Find the command</text><text x="62" y="52" font-size="14" fill="#3a4357">Get-Command *dns*</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Read the examples</text><text x="62" y="128" font-size="14" fill="#3a4357">Get-Help name -Examples</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Get before Set</text><text x="62" y="204" font-size="14" fill="#3a4357">Look first, then change.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Preview the change</text><text x="62" y="280" font-size="14" fill="#3a4357">Add -WhatIf</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Run it on one</text><text x="62" y="356" font-size="14" fill="#3a4357">One user or one server.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Save it as a script</text><text x="62" y="432" font-size="14" fill="#3a4357">With comments, in Git.</text></svg></section>
+<section class="card">
+<h2>Twenty commands</h2>
+<table><thead><tr><th>Job</th><th>Command</th></tr></thead><tbody><tr><td>Find a command</td><td><code>Get-Command *smb*</code></td></tr><tr><td>Help</td><td><code>Get-Help Get-Service -Examples</code></td></tr><tr><td>Two services at once</td><td><code>Get-Service Spooler, DNS</code></td></tr><tr><td>Services</td><td><code>Get-Service</code>, <code>Restart-Service</code></td></tr><tr><td>Processes</td><td><code>Get-Process</code>, <code>Stop-Process</code></td></tr><tr><td>Disk space</td><td><code>Get-Volume</code></td></tr><tr><td>Network</td><td><code>Get-NetIPConfiguration</code>, <code>Test-NetConnection</code></td></tr><tr><td>Names</td><td><code>Resolve-DnsName</code></td></tr><tr><td>Logs</td><td><code>Get-WinEvent</code></td></tr><tr><td>Roles</td><td><code>Get-WindowsFeature</code>, <code>Install-WindowsFeature</code></td></tr><tr><td>Users</td><td><code>Get-ADUser</code>, <code>Unlock-ADAccount</code></td></tr><tr><td>Groups</td><td><code>Get-ADGroupMember</code>, <code>Add-ADGroupMember</code></td></tr><tr><td>Shares</td><td><code>Get-SmbShare</code>, <code>Get-SmbOpenFile</code></td></tr><tr><td>Remote</td><td><code>Invoke-Command</code>, <code>Enter-PSSession</code></td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>The pipeline</h2>
+<p>The <code>|</code> sign sends the result of one command to the next. Read it as "then".</p>
+<pre><code>Get-Service | Where-Object Status -eq Stopped | Select-Object Name, StartType
+Get-ADUser -Filter 'Enabled -eq $false' | Export-Csv C:\Temp\disabled.csv -NoTypeInformation</code></pre>
+<p>Use <code>Get-Member</code> to learn what an object contains: <code>Get-Service Spooler | Get-Member</code>.</p>
+</section>
+
+<section class="card">
+<h2>A small health report</h2>
+<pre><code>$servers = 'DC01'
+$report = foreach ($s in $servers) {
+  Invoke-Command -ComputerName $s -ScriptBlock {
+    $c = Get-Volume -DriveLetter C
+    $os = Get-CimInstance Win32_OperatingSystem
+    $down = Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }
+    [pscustomobject]@{
+      Server = $env:COMPUTERNAME
+      FreePercent = [math]::Round($c.SizeRemaining / $c.Size * 100)
+      DaysUp = ((Get-Date) - $os.LastBootUpTime).Days
+      Stopped = $down.Name -join ', '
+    }
+  }
+}
+$report | Select-Object Server, FreePercent, DaysUp, Stopped | Export-Csv C:\Reports\health.csv -NoTypeInformation</code></pre>
+<p>Some automatic services stop by themselves when they have nothing to do. Learn which ones are normal on your servers.</p>
+</section>
+
+<section class="card">
+<h2>Schedule it</h2>
+<pre><code>$a = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -File C:\Scripts\Health.ps1'
+$t = New-ScheduledTaskTrigger -Daily -At 07:00
+Register-ScheduledTask -TaskName 'Daily health report' -Action $a -Trigger $t -User SYSTEM -RunLevel Highest</code></pre>
+</section>
+
+<section class="card">
+<h2>Script safety</h2>
+<ul>
+<li>The execution policy <strong>RemoteSigned</strong> is a good choice for servers. It prevents accidents, but it is not a security wall.</li>
+<li>Never put a password in a script. Use a gMSA, or a proper secret store.</li>
+<li>Test on one object, then on five, then on all.</li>
+<li>Read scripts from the internet line by line before you run them.</li>
+</ul>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Running a command that you do not understand</strong> on a live server.</li><li><strong>Forgetting the filter.</strong> <code>Get-ADUser -Filter *</code> followed by a change affects everybody.</li><li><strong>Using <code>Stop-Process</code> or <code>Remove-Item</code> without -WhatIf first.</strong></li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Cmdlet</dt><dd>A PowerShell command, with a verb and a noun.</dd><dt>Pipeline</dt><dd>Sends objects from one command to the next.</dd><dt>Object</dt><dd>A result with properties, not only text.</dd><dt>-WhatIf</dt><dd>Shows what would happen, without doing it.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I use PowerShell for anything I do more than twice. I get before I set, I preview with WhatIf, and I test on one object first. For example, I'd write a daily report that shows free space, uptime and stopped services for every server."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"How do you learn a command that you've never used?"</h3><p>I find it with Get-Command, read the examples in Get-Help and use Get-Member to see its properties. Then I try it in a lab with WhatIf before I touch a live system.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which command shows examples?</p><button class="opt">Get-Date</button><button class="opt" data-right>Get-Help name -Examples</button><button class="opt">Clear-Host</button><div class="why">Run Update-Help first to get the newest text.</div></div>
+<div class="q"><p>2. What does the pipe sign do?</p><button class="opt" data-right>Sends results to the next command</button><button class="opt">Stops the script</button><button class="opt">Deletes files</button><div class="why">It is called the pipeline.</div></div>
+<div class="q"><p>3. What should you run before a big change?</p><button class="opt">Restart-Computer</button><button class="opt">Nothing</button><button class="opt" data-right>The same command with -WhatIf</button><div class="why">It shows the effect without making it.</div></div>
+<div class="q"><p>4. Where should a script keep passwords?</p><button class="opt">At the top</button><button class="opt" data-right>Nowhere in the script</button><button class="opt">In a comment</button><div class="why">Use a managed account or a secret store.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Try ten commands from the table on DC01.</li><li>Save the health report as C:\Scripts\Health.ps1 and schedule it. Create C:\Reports first.</li><li>Change the report to warn when free space is below 15%.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-35-service-accounts-remote-access.html">← Day 35: Service accounts: gMSA and dMSA</a><a href="day-37-monitoring-performance.html">Day 37: Monitoring and a slow server →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

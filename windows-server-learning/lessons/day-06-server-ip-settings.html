@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Windows Server IP settings: set up and test the network · Mahyad Mirzabagheri</title>
+<meta name="description" content="Set and test IP settings on Windows Server 2025. Learn what each value does, which PowerShell commands to use and how to find a network fault.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-06-server-ip-settings.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows Server IP settings: set up and test the network · Mahyad Mirzabagheri">
+<meta property="og:description" content="Set and test IP settings on Windows Server 2025. Learn what each value does, which PowerShell commands to use and how to find a network fault.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-06-server-ip-settings.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Windows Server IP settings: set up and test the network", "url": "https://mahyad.uk/windows-server-learning/lessons/day-06-server-ip-settings.html", "description": "Set and test IP settings on Windows Server 2025. Learn what each value does, which PowerShell commands to use and how to find a network fault.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Windows Server IP settings: set up and test the network", "item": "https://mahyad.uk/windows-server-learning/lessons/day-06-server-ip-settings.html"}]}]</script>
+</head>
+<body data-slug="day-06-server-ip-settings">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 6</p><h1>Windows Server IP settings: set up and test the network</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Networking</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Four values make a server reachable: <strong>IP address, subnet mask, gateway and DNS</strong>. When something fails, test in order: own settings, gateway, another address, a name, then the port. The first test that fails shows where the problem is.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Read your settings: ipconfig /all; Test the gateway: ping 10.20.0.1; Test an outside address: ping 1.1.1.1; Test a name: Resolve-DnsName microsoft.com; Test the service port: Test-NetConnection -Port 443; Check the firewall: Right profile, right rule?"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Read your settings</text><text x="62" y="52" font-size="14" fill="#3a4357">ipconfig /all</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Test the gateway</text><text x="62" y="128" font-size="14" fill="#3a4357">ping 10.20.0.1</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Test an outside address</text><text x="62" y="204" font-size="14" fill="#3a4357">ping 1.1.1.1</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Test a name</text><text x="62" y="280" font-size="14" fill="#3a4357">Resolve-DnsName microsoft.com</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Test the service port</text><text x="62" y="356" font-size="14" fill="#3a4357">Test-NetConnection -Port 443</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Check the firewall</text><text x="62" y="432" font-size="14" fill="#3a4357">Right profile, right rule?</text></svg></section>
+<section class="card">
+<h2>What each value does</h2>
+<table><thead><tr><th>Value</th><th>Lab example</th><th>If it is wrong</th></tr></thead><tbody><tr><td>IP address</td><td>10.20.0.10</td><td>Conflicts, or nobody finds the server</td></tr><tr><td>Mask</td><td>255.255.255.0 (/24)</td><td>Some addresses cannot be reached</td></tr><tr><td>Gateway</td><td>10.20.0.1</td><td>Local works, other networks fail</td></tr><tr><td>DNS server</td><td>10.20.0.10</td><td>Addresses work, names fail</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Change settings safely</h2>
+<p>See what is there, then replace it:</p>
+<pre><code>Get-NetIPConfiguration
+Remove-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.20.0.11
+New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.20.0.12 -PrefixLength 24</code></pre>
+<p class="small"><strong>Note:</strong> Never change the address of a remote server without another way in. You will cut your own connection. Use the virtual machine console or the server's management port.</p>
+</section>
+
+<section class="card">
+<h2>Windows Firewall profiles</h2>
+<p>Windows has three profiles: <strong>Domain</strong>, <strong>Private</strong> and <strong>Public</strong>. Public is the strictest. A domain server that wrongly shows Public will refuse connections it should accept.</p>
+<pre><code>Get-NetConnectionProfile
+Get-NetFirewallRule -DisplayName "*Echo Request*" | Select-Object DisplayName, Enabled, Profile
+Enable-NetFirewallRule -Name FPS-ICMP4-ERQ-In</code></pre>
+<p>The last command allows ping, which helps in a lab.</p>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"The server can open websites by address but not by name."</strong> The gateway test passes, <code>ping 1.1.1.1</code> passes and <code>Resolve-DnsName</code> fails. So only DNS is wrong. Check which DNS server is set, then test that server directly.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Turning the firewall off to test.</strong> Turn on one rule instead. People forget to turn the firewall back on.</li><li><strong>Setting two gateways.</strong> A server with two network cards should normally have one default gateway.</li><li><strong>Trusting ping alone.</strong> A server can block ping and still work well. Test the real port.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Subnet</dt><dd>A group of addresses on the same local network.</dd><dt>Default gateway</dt><dd>The router that leads to other networks.</dd><dt>Port</dt><dd>A number that identifies a service, such as 443 for HTTPS.</dd><dt>Firewall profile</dt><dd>A set of rules chosen by the type of network.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I test in order: the server's own settings, the gateway, an outside address, a name, then the port. The first failure tells me which layer to fix. For a port I use Test-NetConnection, because ping can be blocked."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Ping works, but the application doesn't. What next?"</h3><p>The network path is fine. I'd test the application's port, then check that the service is running and that the firewall allows that port on the right profile.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Addresses work but names fail. What is likely wrong?</p><button class="opt">The gateway</button><button class="opt" data-right>DNS</button><button class="opt">The cable</button><div class="why">Names are translated by DNS.</div></div>
+<div class="q"><p>2. Which command tests TCP port 443?</p><button class="opt" data-right>Test-NetConnection server -Port 443</button><button class="opt">ping server:443</button><button class="opt">ipconfig 443</button><div class="why">It shows TcpTestSucceeded: True or False.</div></div>
+<div class="q"><p>3. Local servers work, but other networks fail. What do you check first?</p><button class="opt">The user's password</button><button class="opt">The keyboard</button><button class="opt" data-right>The default gateway</button><div class="why">The gateway leads to other networks.</div></div>
+<div class="q"><p>4. Which firewall profile is strictest?</p><button class="opt">Private</button><button class="opt" data-right>Public</button><button class="opt">Domain</button><div class="why">It is meant for untrusted networks.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Run all five tests on DC01 and write down each result.</li><li>Set a wrong DNS server on purpose, see which test fails, then put it right.</li><li>Check which firewall profile DC01 is using.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-05-management-tools.html">← Day 5: Tools to manage a server</a><a href="day-07-install-dns-server.html">Day 7: Set up a DNS server →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

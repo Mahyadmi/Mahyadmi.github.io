@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>AGDLP and delegation: give access the right way in AD · Mahyad Mirzabagheri</title>
+<meta name="description" content="Learn AGDLP, the group method for clean permissions in Active Directory, and delegate password resets to a help desk without Domain Admin.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-14-group-strategy-and-delegation.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AGDLP and delegation: give access the right way in AD · Mahyad Mirzabagheri">
+<meta property="og:description" content="Learn AGDLP, the group method for clean permissions in Active Directory, and delegate password resets to a help desk without Domain Admin.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-14-group-strategy-and-delegation.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "AGDLP and delegation: give access the right way in AD", "url": "https://mahyad.uk/windows-server-learning/lessons/day-14-group-strategy-and-delegation.html", "description": "Learn AGDLP, the group method for clean permissions in Active Directory, and delegate password resets to a help desk without Domain Admin.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "AGDLP and delegation: give access the right way in AD", "item": "https://mahyad.uk/windows-server-learning/lessons/day-14-group-strategy-and-delegation.html"}]}]</script>
+</head>
+<body data-slug="day-14-group-strategy-and-delegation">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 3 · Day 14</p><h1>AGDLP and delegation: give access the right way in AD</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Active Directory</span><span class="badge">Security</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Give access in two steps. People join a <strong>role group</strong> (what they are). The role group joins a <strong>resource group</strong> (what it can open). Then a job change means changing one group. Use <strong>delegation</strong> so the help desk can reset passwords without being Domain Admins.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Account: slee, Sam Lee in Sales.; Global group: the role: GG-Sales; Domain Local: the access: DL-Sales-Modify; Permission on the folder: Given to the DL group only.; Sam changes job: Remove GG-Sales, add GG-HR.; Result: All access changes at once."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Account</text><text x="62" y="52" font-size="14" fill="#3a4357">slee, Sam Lee in Sales.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Global group: the role</text><text x="62" y="128" font-size="14" fill="#3a4357">GG-Sales</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Domain Local: the access</text><text x="62" y="204" font-size="14" fill="#3a4357">DL-Sales-Modify</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Permission on the folder</text><text x="62" y="280" font-size="14" fill="#3a4357">Given to the DL group only.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Sam changes job</text><text x="62" y="356" font-size="14" fill="#3a4357">Remove GG-Sales, add GG-HR.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Result</text><text x="62" y="432" font-size="14" fill="#3a4357">All access changes at once.</text></svg></section>
+<section class="card">
+<h2>Group scopes</h2>
+<table><thead><tr><th>Scope</th><th>Members can be</th><th>Use it for</th></tr></thead><tbody><tr><td>Global</td><td>Users from the same domain</td><td>Roles, such as GG-Sales</td></tr><tr><td>Domain Local</td><td>Users and groups from anywhere</td><td>Access to one resource</td></tr><tr><td>Universal</td><td>Users and groups from the forest</td><td>Several domains, email groups</td></tr></tbody></table>
+<p>The method is called <strong>AGDLP</strong>: Accounts go in Global groups, which go in Domain Local groups, which get Permissions.</p>
+<pre><code>New-ADGroup -Name DL-Sales-Modify -GroupScope DomainLocal -Path "OU=Groups,$top"
+Add-ADGroupMember -Identity DL-Sales-Modify -Members GG-Sales
+Get-ADPrincipalGroupMembership slee | Select-Object Name</code></pre>
+<p class="small"><strong>Note:</strong> After you change a group, the user must <strong>sign out and in again</strong>. Groups are read at sign-in.</p>
+</section>
+
+<section class="card">
+<h2>Delegate password resets</h2>
+<ol class="steps" start="1">
+<li>Create the group <code>GG-Helpdesk</code>.</li>
+<li>In Active Directory Users and Computers, right-click the <strong>Staff</strong> OU and choose <strong>Delegate Control</strong>.</li>
+<li>Add <code>GG-Helpdesk</code>.</li>
+<li>Choose <strong>Reset user passwords and force password change at next logon</strong>.</li>
+<li>Test with a help desk account. It should reset a member of staff but <strong>not</strong> an administrator.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>Admin accounts</h2>
+<table><thead><tr><th>Account</th><th>Used for</th></tr></thead><tbody><tr><td>slee</td><td>Email, web and documents</td></tr><tr><td>slee-adm</td><td>Admin work on servers</td></tr><tr><td>Domain Admins</td><td>Almost never. Only for domain controllers</td></tr></tbody></table>
+<p>This is called <strong>tiering</strong>. If a normal PC gets a virus, the attacker does not find a Domain Admin password there.</p>
+</section>
+
+<section class="card">
+<h2>Protected groups</h2>
+<p>Members of groups such as Domain Admins are protected. Windows resets their permissions every hour, so delegation on the OU does not work for them. That is by design.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Giving a folder permission to a person.</strong> Nobody remembers it later. Always use a group.</li><li><strong>Making the help desk Domain Admins.</strong> They only need one or two rights.</li><li><strong>Forgetting to sign out.</strong> "You added me, but it still doesn't work" is often just an old sign-in.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>AGDLP</dt><dd>Accounts, Global, Domain Local, Permissions.</dd><dt>Delegation</dt><dd>Giving a limited right on part of AD.</dd><dt>Least privilege</dt><dd>The smallest access that does the job.</dd><dt>Tiering</dt><dd>Keeping powerful accounts away from everyday computers.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I put users in role groups and give permissions to resource groups. When someone moves department, I change the role group and all their access follows. For the help desk I'd delegate password resets on the staff OU, not give Domain Admin."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"You added a user to a group, but they still can't open the folder. Why?"</h3><p>Their sign-in token still has the old groups. I'd ask them to sign out and in again, then check with whoami /groups.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which group should get the folder permission?</p><button class="opt">The user directly</button><button class="opt">Domain Admins</button><button class="opt" data-right>A Domain Local group</button><div class="why">That is the DL and P in AGDLP.</div></div>
+<div class="q"><p>2. What must a user do after joining a new group?</p><button class="opt">Change their name</button><button class="opt" data-right>Sign out and in again</button><button class="opt">Buy a new PC</button><div class="why">Groups are read at sign-in.</div></div>
+<div class="q"><p>3. How should the help desk reset passwords?</p><button class="opt" data-right>With delegated rights on the staff OU</button><button class="opt">With the user's own login</button><button class="opt">As Domain Admins</button><div class="why">Delegation gives only that right.</div></div>
+<div class="q"><p>4. Why use a separate admin account?</p><button class="opt">To sign in faster</button><button class="opt">To get more email</button><button class="opt" data-right>To protect it from attacks on everyday work</button><div class="why">Phishing and viruses usually hit the everyday account.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Build GG-Sales, DL-Sales-Modify and one member. Check with <code>Get-ADGroupMember -Recursive</code>.</li><li>Delegate password resets and test it with a help desk user.</li><li>Run <code>whoami /groups</code> on PC01 before and after a group change.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft – Active Directory Domain Services overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-13-users-groups-ous.html">← Day 13: Users, groups and OUs</a><a href="day-15-fsmo-sites-replication.html">Day 15: FSMO roles, sites and replication →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

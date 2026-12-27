@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>DHCP failover, relay and troubleshooting on Windows Server · Mahyad Mirzabagheri</title>
+<meta name="description" content="Keep DHCP running with failover, serve several networks with a relay, and fix common DHCP faults such as full scopes and rogue servers.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-10-dhcp-failover-and-faults.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DHCP failover, relay and troubleshooting on Windows Server · Mahyad Mirzabagheri">
+<meta property="og:description" content="Keep DHCP running with failover, serve several networks with a relay, and fix common DHCP faults such as full scopes and rogue servers.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-10-dhcp-failover-and-faults.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "DHCP failover, relay and troubleshooting on Windows Server", "url": "https://mahyad.uk/windows-server-learning/lessons/day-10-dhcp-failover-and-faults.html", "description": "Keep DHCP running with failover, serve several networks with a relay, and fix common DHCP faults such as full scopes and rogue servers.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "DHCP failover, relay and troubleshooting on Windows Server", "item": "https://mahyad.uk/windows-server-learning/lessons/day-10-dhcp-failover-and-faults.html"}]}]</script>
+</head>
+<body data-slug="day-10-dhcp-failover-and-faults">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 10</p><h1>DHCP failover, relay and troubleshooting on Windows Server</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Networking</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>If DHCP stops, nobody notices at first, because PCs keep their lease. Then new and restarted PCs fail. Use <strong>failover</strong> between two servers, a <strong>relay</strong> for other networks, and check the <strong>scope statistics</strong> before the pool is full.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="PC has 169.254.x.x?: DHCP did not answer.; Is the service running?: Get-Service DHCPServer; Is the pool full?: Check scope statistics.; Same network or another?: Other: check the relay.; Wrong gateway or DNS?: A rogue server may be there.; Fix, renew, record: Test two different PCs."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">PC has 169.254.x.x?</text><text x="62" y="52" font-size="14" fill="#3a4357">DHCP did not answer.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Is the service running?</text><text x="62" y="128" font-size="14" fill="#3a4357">Get-Service DHCPServer</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Is the pool full?</text><text x="62" y="204" font-size="14" fill="#3a4357">Check scope statistics.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Same network or another?</text><text x="62" y="280" font-size="14" fill="#3a4357">Other: check the relay.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Wrong gateway or DNS?</text><text x="62" y="356" font-size="14" fill="#3a4357">A rogue server may be there.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Fix, renew, record</text><text x="62" y="432" font-size="14" fill="#3a4357">Test two different PCs.</text></svg></section>
+<section class="card">
+<h2>Failover between two servers</h2>
+<table><thead><tr><th>Mode</th><th>How it works</th><th>Use it for</th></tr></thead><tbody><tr><td>Load balance</td><td>Both servers answer, usually half each</td><td>Two servers in one place</td></tr><tr><td>Hot standby</td><td>One answers, the other waits</td><td>A branch and a head office</td></tr></tbody></table>
+<pre><code>Add-DhcpServerv4Failover -Name Lab-FO -ScopeId 10.20.0.0 -ComputerName DC01 -PartnerServer DC02 -LoadBalancePercent 50 -SharedSecret "use-a-long-secret"</code></pre>
+<p>Leases are copied by themselves. <strong>Settings are not.</strong> After you change an option or reservation, copy it:</p>
+<pre><code>Invoke-DhcpServerv4FailoverReplication -ScopeId 10.20.0.0</code></pre>
+</section>
+
+<section class="card">
+<h2>Relay</h2>
+<p>A PC asks for DHCP with a broadcast, and routers do not pass broadcasts on. The router or layer 3 switch needs a relay (Cisco calls it <code>ip helper-address</code>) that sends the request to your server. The server then picks the scope that matches the PC's network.</p>
+</section>
+
+<section class="card">
+<h2>Read the numbers</h2>
+<pre><code>Get-DhcpServerv4ScopeStatistics
+Get-DhcpServerv4Lease -ScopeId 10.20.0.0 | Sort-Object LeaseExpiryTime</code></pre>
+<p>Over 80% in use is a sign to act. You can shorten the lease, remove old reservations, or widen the network.</p>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"Some people have no internet today."</strong> Their addresses are 192.168.1.x, but the office uses 10.20.0.x. Somebody has plugged in a home router, and it is giving out addresses. Run <code>ipconfig /all</code> on one PC, read the <strong>DHCP Server</strong> line, find that device's MAC address on the switch and unplug it.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Restarting the server first.</strong> Look at the service, the scope and the event log. A restart removes the evidence.</li><li><strong>Changing one failover partner only.</strong> The two servers then give different settings.</li><li><strong>Leaving the scope inactive.</strong> A new scope must be activated before it gives addresses.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Failover</dt><dd>Two DHCP servers that share one scope.</dd><dt>Relay</dt><dd>A device that passes DHCP requests to another network.</dd><dt>Rogue DHCP server</dt><dd>An unapproved device that gives out addresses.</dd><dt>DHCP snooping</dt><dd>A switch feature that blocks rogue DHCP servers.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd look at the client's address first. 169.254 means no answer, so I'd check the service, the pool and the relay. An address from the wrong range suggests a rogue server, and the DHCP Server line in ipconfig shows which device gave it."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"DHCP has been down for an hour, but most people still work. Why?"</h3><p>Their leases are still valid, so they keep their addresses. New devices and those that restart may fail. I'd fix it quickly, because more people lose their lease as time passes.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What does DHCP failover copy automatically?</p><button class="opt" data-right>Leases</button><button class="opt">Option changes</button><button class="opt">User passwords</button><div class="why">Copy setting changes yourself with the replication command.</div></div>
+<div class="q"><p>2. Why is a relay needed?</p><button class="opt">DHCP is too slow</button><button class="opt">DNS is missing</button><button class="opt" data-right>Routers do not pass broadcasts on</button><div class="why">The relay sends the request to a server on another network.</div></div>
+<div class="q"><p>3. PCs get addresses from an unknown range. What is likely?</p><button class="opt">A full disk</button><button class="opt" data-right>A rogue DHCP server</button><button class="opt">An old password</button><div class="why">Another device is answering requests.</div></div>
+<div class="q"><p>4. Which command shows how full a scope is?</p><button class="opt" data-right>Get-DhcpServerv4ScopeStatistics</button><button class="opt">Get-Date</button><button class="opt">Get-Process</button><div class="why">It shows free and used addresses and the percentage.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Check your scope statistics. Work out what percentage 3 of 100 addresses is.</li><li>Stop the DHCP service, run <code>ipconfig /release</code> and <code>/renew</code> on PC01, and note the address. Start the service and renew again.</li><li>Write a ticket note for the rogue router fault.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top">Microsoft – DHCP overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-09-install-dhcp-server.html">← Day 9: Set up a DHCP server</a><a href="day-11-active-directory-basics.html">Day 11: How Active Directory is built →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

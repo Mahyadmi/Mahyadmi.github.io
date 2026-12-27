@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>High availability: failover clusters and NLB explained · Mahyad Mirzabagheri</title>
+<meta name="description" content="High availability on Windows Server explained simply: failover clusters, quorum, witness, load balancing and how much downtime is acceptable.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-30-high-availability.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="High availability: failover clusters and NLB explained · Mahyad Mirzabagheri">
+<meta property="og:description" content="High availability on Windows Server explained simply: failover clusters, quorum, witness, load balancing and how much downtime is acceptable.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-30-high-availability.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "High availability: failover clusters and NLB explained", "url": "https://mahyad.uk/windows-server-learning/lessons/day-30-high-availability.html", "description": "High availability on Windows Server explained simply: failover clusters, quorum, witness, load balancing and how much downtime is acceptable.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "High availability: failover clusters and NLB explained", "item": "https://mahyad.uk/windows-server-learning/lessons/day-30-high-availability.html"}]}]</script>
+</head>
+<body data-slug="day-30-high-availability">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 30</p><h1>High availability: failover clusters and NLB explained</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">High availability</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>High availability means the service continues when <strong>one part fails</strong>. A <strong>failover cluster</strong> moves a service to another server. A <strong>load balancer</strong> spreads web traffic. <strong>Quorum</strong> decides which half may continue if servers lose contact. Remove single points of failure one at a time, and test each one.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="What must not stop?: Ask the business, not IT.; List single failures: Power, switch, disk, host.; Choose the right tool: Cluster, balancer, second DC.; Set up a witness: An extra vote for quorum.; Test a failure: Turn off a node on purpose.; Keep backups as well: HA does not undo mistakes."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">What must not stop?</text><text x="62" y="52" font-size="14" fill="#3a4357">Ask the business, not IT.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">List single failures</text><text x="62" y="128" font-size="14" fill="#3a4357">Power, switch, disk, host.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Choose the right tool</text><text x="62" y="204" font-size="14" fill="#3a4357">Cluster, balancer, second DC.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Set up a witness</text><text x="62" y="280" font-size="14" fill="#3a4357">An extra vote for quorum.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Test a failure</text><text x="62" y="356" font-size="14" fill="#3a4357">Turn off a node on purpose.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Keep backups as well</text><text x="62" y="432" font-size="14" fill="#3a4357">HA does not undo mistakes.</text></svg></section>
+<section class="card">
+<h2>Which tool for which service?</h2>
+<table><thead><tr><th>Service</th><th>Good way to keep it running</th></tr></thead><tbody><tr><td>Active Directory and DNS</td><td>Two or more domain controllers</td></tr><tr><td>DHCP</td><td>DHCP failover</td></tr><tr><td>Websites</td><td>Several web servers behind a load balancer</td></tr><tr><td>Virtual machines</td><td>Hyper-V failover cluster</td></tr><tr><td>File shares</td><td>Clustered file server</td></tr><tr><td>SQL Server</td><td>Always On availability groups</td></tr></tbody></table>
+<p>Do not cluster domain controllers. Active Directory already copies itself.</p>
+</section>
+
+<section class="card">
+<h2>How a cluster works</h2>
+<ol class="steps" start="1">
+<li>Two or more servers (<strong>nodes</strong>) can reach the same storage.</li>
+<li>They send each other a <strong>heartbeat</strong> signal.</li>
+<li>When one is silent for too long, the others start its services.</li>
+<li>Users wait for a short time, then continue.</li>
+</ol>
+<pre><code>Install-WindowsFeature -Name Failover-Clustering -IncludeManagementTools
+Test-Cluster -Node HV01, HV02
+New-Cluster -Name CL01 -Node HV01, HV02 -StaticAddress 10.20.0.50
+Set-ClusterQuorum -FileShareWitness \\FS01\Witness</code></pre>
+<p>Always run <code>Test-Cluster</code> first and read the report.</p>
+</section>
+
+<section class="card">
+<h2>Quorum in simple words</h2>
+<p>Imagine two servers that lose contact. Each thinks that the other has died. If both write to the same disk, the data is damaged. That is called <strong>split brain</strong>. So a cluster needs <strong>more than half of the votes</strong> to continue. With two nodes, a <strong>witness</strong> gives the third vote. It can be a disk, a file share or Azure storage.</p>
+<table><thead><tr><th>Nodes</th><th>Witness</th><th>Votes</th><th>Can lose</th></tr></thead><tbody><tr><td>2</td><td>Yes</td><td>3</td><td>1</td></tr><tr><td>3</td><td>No</td><td>3</td><td>1</td></tr><tr><td>4</td><td>Yes</td><td>5</td><td>2</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>How much downtime?</h2>
+<table><thead><tr><th>Target</th><th>Downtime in a year</th></tr></thead><tbody><tr><td>99%</td><td>About 3.7 days</td></tr><tr><td>99.9%</td><td>About 8.8 hours</td></tr><tr><td>99.99%</td><td>About 53 minutes</td></tr></tbody></table>
+<p>Each extra nine costs much more. Ask what an hour of downtime costs the company, then decide.</p>
+</section>
+
+<section class="card">
+<h2>Planned work without downtime</h2>
+<pre><code>Suspend-ClusterNode -Name HV01 -Drain
+Resume-ClusterNode -Name HV01 -Failback Immediate</code></pre>
+<p><strong>Drain</strong> moves the virtual machines away, so you can update the host during the day. <strong>Cluster-Aware Updating</strong> does this for every node by itself.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Two nodes, one power socket.</strong> The cluster fails with the cable.</li><li><strong>Never testing.</strong> You find the problem on the worst day.</li><li><strong>Using HA in place of a backup.</strong> A deleted file is deleted on every node.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Node</dt><dd>One server in a cluster.</dd><dt>Quorum</dt><dd>The number of votes needed to continue.</dd><dt>Witness</dt><dd>An extra vote that is not a server.</dd><dt>Single point of failure</dt><dd>One part that stops everything when it breaks.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd start with what the business can't be without, then remove single points of failure. For virtual machines that's a Hyper-V cluster with a witness. For AD it's simply a second domain controller. High availability doesn't replace backups, and I'd test failover before we rely on it."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why does a two-node cluster need a witness?"</h3><p>If the two nodes lose contact, neither has more than half of the votes. The witness gives the third vote, so one side can continue safely and the data isn't damaged.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What does quorum prevent?</p><button class="opt">Slow printing</button><button class="opt" data-right>Two halves writing to the same data</button><button class="opt">Weak passwords</button><div class="why">This is called split brain.</div></div>
+<div class="q"><p>2. How do you protect Active Directory?</p><button class="opt" data-right>With a second domain controller</button><button class="opt">With a bigger disk</button><button class="opt">By clustering the DC</button><div class="why">AD copies itself between domain controllers.</div></div>
+<div class="q"><p>3. How much downtime a year is 99.9%?</p><button class="opt">About 9 minutes</button><button class="opt">About 9 days</button><button class="opt" data-right>About 9 hours</button><div class="why">0.1% of 8,760 hours is 8.76 hours.</div></div>
+<div class="q"><p>4. What should you do before creating a cluster?</p><button class="opt">Delete the backups</button><button class="opt" data-right>Run Test-Cluster</button><button class="opt">Turn off DNS</button><div class="why">It checks hardware, network and storage.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>List five single points of failure in your home or lab network.</li><li>Work out the yearly downtime for 99.5%. (Answer: about 44 hours.)</li><li>Write a one-page plan: how would a 50-person company keep email, files and sign-in running?</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/failover-clustering/failover-clustering-overview">Microsoft – Failover clustering overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-29-certificates-ad-cs.html">← Day 29: Certificates and your own CA</a><a href="day-31-harden-a-server.html">Day 31: Harden a server step by step →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>How to create a domain controller on Windows Server 2025 · Mahyad Mirzabagheri</title>
+<meta name="description" content="Create an Active Directory domain on Windows Server 2025 step by step, with checks before and after, and how to add a second domain controller.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-12-create-a-domain.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to create a domain controller on Windows Server 2025 · Mahyad Mirzabagheri">
+<meta property="og:description" content="Create an Active Directory domain on Windows Server 2025 step by step, with checks before and after, and how to add a second domain controller.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-12-create-a-domain.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "How to create a domain controller on Windows Server 2025", "url": "https://mahyad.uk/windows-server-learning/lessons/day-12-create-a-domain.html", "description": "Create an Active Directory domain on Windows Server 2025 step by step, with checks before and after, and how to add a second domain controller.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "How to create a domain controller on Windows Server 2025", "item": "https://mahyad.uk/windows-server-learning/lessons/day-12-create-a-domain.html"}]}]</script>
+</head>
+<body data-slug="day-12-create-a-domain">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 3 · Day 12</p><h1>How to create a domain controller on Windows Server 2025</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Active Directory</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Check the name, address and time. Install the <strong>AD DS</strong> role, then <strong>promote</strong> the server into a new forest. Keep the recovery (DSRM) password safe. After the restart, run four checks before you do anything else.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Check name, IP and time: Fix them before you start.; Install the AD DS role: The files, not the domain.; Promote to a new forest: ad.larkfield.example; Save the DSRM password: In a password manager.; Restart and sign in: LARKFIELD\Administrator; Run the checks: dcdiag, DNS, SYSVOL, time."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Check name, IP and time</text><text x="62" y="52" font-size="14" fill="#3a4357">Fix them before you start.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Install the AD DS role</text><text x="62" y="128" font-size="14" fill="#3a4357">The files, not the domain.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Promote to a new forest</text><text x="62" y="204" font-size="14" fill="#3a4357">ad.larkfield.example</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Save the DSRM password</text><text x="62" y="280" font-size="14" fill="#3a4357">In a password manager.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Restart and sign in</text><text x="62" y="356" font-size="14" fill="#3a4357">LARKFIELD\Administrator</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Run the checks</text><text x="62" y="432" font-size="14" fill="#3a4357">dcdiag, DNS, SYSVOL, time.</text></svg></section>
+<section class="card">
+<h2>Create the domain</h2>
+<pre><code>Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
+Install-ADDSForest -DomainName ad.larkfield.example -DomainNetbiosName LARKFIELD -InstallDns</code></pre>
+<p>It asks for the <strong>DSRM password</strong>, warns about DNS delegation (normal in a lab) and restarts. The command uses the newest functional level unless you choose another one.</p>
+<p class="small"><strong>Note:</strong> In a real company, choose the name with care. Renaming a domain later is very hard. Use a name you own, not <code>.local</code>.</p>
+</section>
+
+<section class="card">
+<h2>Check it</h2>
+<pre><code>dcdiag /q
+Get-ADDomain | Select-Object DNSRoot, NetBIOSName, DomainMode
+Get-SmbShare | Where-Object Name -in SYSVOL, NETLOGON
+Resolve-DnsName _ldap._tcp.dc._msdcs.ad.larkfield.example -Type SRV</code></pre>
+<p><code>dcdiag /q</code> shows only errors. Some warnings appear just after the first restart, so wait ten minutes and run it again.</p>
+</section>
+
+<section class="card">
+<h2>Point DNS at itself</h2>
+<pre><code>Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.20.0.10, 127.0.0.1
+Add-DnsServerForwarder -IPAddress 1.1.1.1, 9.9.9.9</code></pre>
+</section>
+
+<section class="card">
+<h2>Add a second domain controller</h2>
+<p>On DC02, set DNS to 10.20.0.10 and then run:</p>
+<pre><code>Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
+Install-ADDSDomainController -DomainName ad.larkfield.example -InstallDns -Credential (Get-Credential)</code></pre>
+<p>With two, each one should use the <strong>other</strong> as its first DNS server and itself as the second.</p>
+</section>
+
+<section class="card">
+<h2>Joining an older domain</h2>
+<p>To add a Windows Server 2025 domain controller, the existing domain must be at the <strong>Windows Server 2016</strong> functional level or higher. Test old apps and devices first, because LDAP and Kerberos are stricter now.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Losing the DSRM password.</strong> You need it to repair or restore the directory.</li><li><strong>Promoting with a changing IP address.</strong> Set a fixed one first.</li><li><strong>Skipping the checks.</strong> Small DNS problems now become big sign-in problems later.</li><li><strong>Putting other jobs on it.</strong> At work, keep a domain controller for AD, DNS and perhaps DHCP only.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Promote</dt><dd>Turn a server into a domain controller.</dd><dt>DSRM</dt><dd>Directory Services Restore Mode, used to repair Active Directory.</dd><dt>Functional level</dt><dd>The oldest domain controller version allowed, and the features available.</dd><dt>dcdiag</dt><dd>The health test for a domain controller.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"Before promoting a server, I check its name, static address, time and DNS. After the restart I run dcdiag, check that SYSVOL is shared and that the SRV records exist. In production I'd always add a second domain controller."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"What do you need before you add a 2025 domain controller to an old domain?"</h3><p>The domain must be at the 2016 functional level or higher, replication must be healthy, and I'd need a good backup. I'd also check old devices that use unsigned LDAP or RC4.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What does the DSRM password let you do?</p><button class="opt">Join Wi-Fi</button><button class="opt" data-right>Repair or restore Active Directory</button><button class="opt">Read all emails</button><div class="why">It works when the directory is offline.</div></div>
+<div class="q"><p>2. Which command checks a domain controller's health?</p><button class="opt" data-right>dcdiag</button><button class="opt">calc</button><button class="opt">notepad</button><div class="why">Use /q to see only errors.</div></div>
+<div class="q"><p>3. Which functional level must the domain have first?</p><button class="opt">Windows 2000</button><button class="opt">None</button><button class="opt" data-right>Windows Server 2016 or higher</button><div class="why">Windows Server 2025 cannot join an older level.</div></div>
+<div class="q"><p>4. Which share must exist on a healthy DC?</p><button class="opt">Photos</button><button class="opt" data-right>SYSVOL</button><button class="opt">Printers</button><div class="why">It holds Group Policy files.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create the domain in your lab and run all four checks.</li><li>Save the DSRM password in a password manager.</li><li>Shut down and take a checkpoint called "Domain created".</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-">Microsoft – Install Active Directory Domain Services</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft – Active Directory Domain Services overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-11-active-directory-basics.html">← Day 11: How Active Directory is built</a><a href="day-13-users-groups-ous.html">Day 13: Users, groups and OUs →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

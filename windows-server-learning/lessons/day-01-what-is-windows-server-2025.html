@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>What is Windows Server 2025? A beginner&#x27;s guide · Mahyad Mirzabagheri</title>
+<meta name="description" content="What Windows Server 2025 is, what it does in a company, how it differs from Windows 11, and the new features that matter most to IT support.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-01-what-is-windows-server-2025.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What is Windows Server 2025? A beginner&#x27;s guide · Mahyad Mirzabagheri">
+<meta property="og:description" content="What Windows Server 2025 is, what it does in a company, how it differs from Windows 11, and the new features that matter most to IT support.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-01-what-is-windows-server-2025.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "What is Windows Server 2025? A beginner's guide", "url": "https://mahyad.uk/windows-server-learning/lessons/day-01-what-is-windows-server-2025.html", "description": "What Windows Server 2025 is, what it does in a company, how it differs from Windows 11, and the new features that matter most to IT support.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "What is Windows Server 2025? A beginner's guide", "item": "https://mahyad.uk/windows-server-learning/lessons/day-01-what-is-windows-server-2025.html"}]}]</script>
+</head>
+<body data-slug="day-01-what-is-windows-server-2025">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 1</p><h1>What is Windows Server 2025? A beginner's guide</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Foundations</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Windows Server is Windows built to <strong>give services to other computers</strong>: sign-in, names, addresses, files, websites and virtual machines. Each job is called a <strong>role</strong>. Windows Server 2025 looks like Windows 11, but its real changes are stronger security defaults, better Active Directory and updates with fewer restarts.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="A user turns on a PC: It needs an address and a name.; DHCP gives an address: Role 1 on the server.; DNS finds the server: Role 2: names to addresses.; Active Directory signs in: Role 3: who you are.; File server opens files: Role 4: what you can open.; Backup protects it all: Because every role matters."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">A user turns on a PC</text><text x="62" y="52" font-size="14" fill="#3a4357">It needs an address and a name.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">DHCP gives an address</text><text x="62" y="128" font-size="14" fill="#3a4357">Role 1 on the server.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">DNS finds the server</text><text x="62" y="204" font-size="14" fill="#3a4357">Role 2: names to addresses.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Active Directory signs in</text><text x="62" y="280" font-size="14" fill="#3a4357">Role 3: who you are.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">File server opens files</text><text x="62" y="356" font-size="14" fill="#3a4357">Role 4: what you can open.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Backup protects it all</text><text x="62" y="432" font-size="14" fill="#3a4357">Because every role matters.</text></svg></section>
+<section class="card">
+<h2>Server or Windows 11?</h2>
+<table><thead><tr><th></th><th>Windows 11</th><th>Windows Server 2025</th></tr></thead><tbody><tr><td>Made for</td><td>One person at a desk</td><td>Many people and devices</td></tr><tr><td>Main job</td><td>Run apps</td><td>Provide roles</td></tr><tr><td>Can be a domain controller</td><td>No</td><td>Yes</td></tr><tr><td>Desktop</td><td>Always</td><td>Optional (Server Core has none)</td></tr><tr><td>Licence</td><td>Per device</td><td>Per processor core, plus client licences</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>What is new and worth knowing</h2>
+<ul>
+<li><strong>Hotpatching:</strong> many security updates install without a restart on servers connected to Azure Arc.</li>
+<li><strong>Stronger SMB:</strong> file connections from the server are signed by default, which blocks tampering.</li>
+<li><strong>Stronger Active Directory:</strong> new domains require LDAP signing, and domain controllers no longer issue main Kerberos tickets with old RC4 encryption.</li>
+<li><strong>SSH built in:</strong> the OpenSSH server is already installed. You only turn it on.</li>
+<li><strong>Easier upgrades:</strong> you can upgrade straight from Windows Server 2012 R2 or later.</li>
+<li><strong>Bigger Hyper-V:</strong> a Generation 2 machine can have up to 2,048 virtual processors.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Words you will hear every day</h2>
+<p>A <strong>role</strong> is a main job, such as DNS Server. A <strong>feature</strong> is an extra tool, such as Windows Server Backup. You add both in Server Manager or PowerShell:</p>
+<pre><code>Get-WindowsFeature
+Get-WindowsFeature -Name DNS</code></pre>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Using a server as a normal PC.</strong> Browsing and email on a server give attackers an easy way in.</li><li><strong>Putting every role on one server in a real company.</strong> It is fine in a lab. At work, one fault would stop everything.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Role</dt><dd>A main service that the server provides.</dd><dt>Feature</dt><dd>An extra component that supports the server or a role.</dd><dt>Domain controller</dt><dd>A server that holds Active Directory and checks sign-ins.</dd><dt>Client</dt><dd>A computer that uses a service.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"Windows Server provides services such as sign-in, DNS, DHCP and file sharing to other computers. The 2025 version tightens security by default, for example with SMB signing, and it can install many security updates without a restart when it's connected to Azure Arc."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why not just use a Windows 11 PC as a server?"</h3><p>Windows 11 can share a few files, but it can't be a domain controller, it limits incoming connections, and it isn't licensed or designed for the job.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What is a server role?</p><button class="opt" data-right>A main service, such as DNS</button><button class="opt">A user's job title</button><button class="opt">A type of cable</button><div class="why">Roles are the jobs that a server does for others.</div></div>
+<div class="q"><p>2. Which of these can be a domain controller?</p><button class="opt">Windows 11 Pro</button><button class="opt">Windows 11 Home</button><button class="opt" data-right>Windows Server 2025</button><div class="why">Only Windows Server can hold that role.</div></div>
+<div class="q"><p>3. What does hotpatching reduce?</p><button class="opt">The need for backups</button><button class="opt" data-right>Restarts after security updates</button><button class="opt">The number of users</button><div class="why">It updates running code in memory.</div></div>
+<div class="q"><p>4. What must you do to use SSH on Windows Server 2025?</p><button class="opt" data-right>Turn it on, because it is already installed</button><button class="opt">Buy it</button><button class="opt">Install Linux first</button><div class="why">The OpenSSH server is included but not running by default.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Write down five services that your current workplace needs, and match each one to a server role.</li><li>Explain the difference between a role and a feature aloud.</li><li>Read the "What's new" page and choose the three changes that matter most to a small company.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/editions-comparison">Microsoft – Compare Windows Server editions</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="../">← All lessons</a><a href="day-02-editions-licensing-lifecycle.html">Day 2: Editions, licensing and support dates →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

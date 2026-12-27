@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Windows event logs: the IDs every support engineer should know · Mahyad Mirzabagheri</title>
+<meta name="description" content="Learn the most useful Windows event IDs for sign-ins, lockouts, restarts and services, and search the logs quickly with PowerShell.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-33-event-logs-and-auditing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows event logs: the IDs every support engineer should know · Mahyad Mirzabagheri">
+<meta property="og:description" content="Learn the most useful Windows event IDs for sign-ins, lockouts, restarts and services, and search the logs quickly with PowerShell.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-33-event-logs-and-auditing.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Windows event logs: the IDs every support engineer should know", "url": "https://mahyad.uk/windows-server-learning/lessons/day-33-event-logs-and-auditing.html", "description": "Learn the most useful Windows event IDs for sign-ins, lockouts, restarts and services, and search the logs quickly with PowerShell.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Windows event logs: the IDs every support engineer should know", "item": "https://mahyad.uk/windows-server-learning/lessons/day-33-event-logs-and-auditing.html"}]}]</script>
+</head>
+<body data-slug="day-33-event-logs-and-auditing">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 33</p><h1>Windows event logs: the IDs every support engineer should know</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Security</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>The event log is the server's diary. Know where to look (<strong>System, Application, Security</strong>), learn about ten <strong>event IDs</strong>, and search by <strong>time</strong> first. For security, send copies of the logs to another server, because attackers delete them.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Ask for the exact time: &quot;About 10:15 today.&quot;; Open the right log: System, Application, Security.; Filter by time: 10 minutes either side.; Look for the first error: Not the loudest one.; Search the ID and source: On Microsoft Learn.; Compare with a good server: Is this event normal?"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Ask for the exact time</text><text x="62" y="52" font-size="14" fill="#3a4357">"About 10:15 today."</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Open the right log</text><text x="62" y="128" font-size="14" fill="#3a4357">System, Application, Security.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Filter by time</text><text x="62" y="204" font-size="14" fill="#3a4357">10 minutes either side.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Look for the first error</text><text x="62" y="280" font-size="14" fill="#3a4357">Not the loudest one.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Search the ID and source</text><text x="62" y="356" font-size="14" fill="#3a4357">On Microsoft Learn.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Compare with a good server</text><text x="62" y="432" font-size="14" fill="#3a4357">Is this event normal?</text></svg></section>
+<section class="card">
+<h2>Event IDs to know</h2>
+<table><thead><tr><th>ID</th><th>Log</th><th>Meaning</th></tr></thead><tbody><tr><td>4624</td><td>Security</td><td>Successful sign-in</td></tr><tr><td>4625</td><td>Security</td><td>Failed sign-in</td></tr><tr><td>4740</td><td>Security</td><td>Account locked</td></tr><tr><td>4720, 4726</td><td>Security</td><td>User created, user deleted</td></tr><tr><td>4728, 4732</td><td>Security</td><td>Someone was added to a security group</td></tr><tr><td>1102</td><td>Security</td><td>The security log was cleared</td></tr><tr><td>7045</td><td>System</td><td>A new service was installed</td></tr><tr><td>7031, 7034</td><td>System</td><td>A service stopped unexpectedly</td></tr><tr><td>1074</td><td>System</td><td>Planned restart, and who did it</td></tr><tr><td>6008, 41</td><td>System</td><td>The last shutdown was unexpected</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Search with PowerShell</h2>
+<pre><code>Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddHours(-24)} | Select-Object TimeCreated, Id, ProviderName, Message</code></pre>
+<p>Why did the server restart?</p>
+<pre><code>Get-WinEvent -FilterHashtable @{LogName='System'; Id=1074,6008,41} -MaxEvents 10 | Format-Table TimeCreated, Id, Message -Wrap</code></pre>
+<p>Who failed to sign in?</p>
+<pre><code>Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)} | Group-Object { $_.Properties[5].Value } | Sort-Object Count -Descending</code></pre>
+<p class="small"><strong>Note:</strong> Always use <code>-FilterHashtable</code>. Reading the whole log and filtering afterwards can take many minutes.</p>
+</section>
+
+<section class="card">
+<h2>Sign-in types</h2>
+<table><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>2</td><td>At the keyboard</td></tr><tr><td>3</td><td>Over the network, such as a file share</td></tr><tr><td>5</td><td>A service</td></tr><tr><td>7</td><td>Unlocking the PC</td></tr><tr><td>10</td><td>Remote Desktop</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Turn on useful auditing</h2>
+<p>Use a GPO: <strong>Computer, Windows Settings, Security Settings, Advanced Audit Policy Configuration</strong>. Good choices are Logon, Account Lockout, User Account Management and Security Group Management, for success and failure. Check with:</p>
+<pre><code>auditpol /get /category:*</code></pre>
+<p>Make the Security log bigger too. A busy domain controller can fill the default size in a few hours.</p>
+</section>
+
+<section class="card">
+<h2>Example investigation</h2>
+<p><strong>"The server restarted last night."</strong> Event 1074 at 02:14 says that Windows Update started it. No fault there: it was planned. If you saw <strong>41</strong> or <strong>6008</strong> without 1074, you would look for a power cut, a crash or a hardware problem.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Panicking about every red line.</strong> Many errors are harmless. Look for ones at the time of the fault.</li><li><strong>Clearing the log to "tidy up".</strong> You destroy evidence, and event 1102 shows it.</li><li><strong>Ignoring time zones.</strong> Event Viewer shows local time, while other systems may use UTC.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Event ID</dt><dd>The number for a type of event.</dd><dt>Source or provider</dt><dd>The part of Windows that wrote it.</dd><dt>Audit policy</dt><dd>Decides which security events are recorded.</dd><dt>SIEM</dt><dd>A system that collects logs from many places.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I ask for the exact time, then filter the log around it and look for the first error. I know the main IDs, such as 4625 for failed sign-ins, 4740 for lockouts, 1074 for planned restarts and 41 for unexpected ones."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"How do you find out why a server restarted?"</h3><p>I look in the System log for 1074, which shows who or what started a planned restart. If there's only 41 or 6008, it was unexpected, so I check power, crash dumps and hardware logs.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which event is a failed sign-in?</p><button class="opt">1074</button><button class="opt" data-right>4625</button><button class="opt">4624</button><div class="why">4624 is a successful one.</div></div>
+<div class="q"><p>2. Which event shows who restarted a server?</p><button class="opt" data-right>1074</button><button class="opt">4740</button><button class="opt">53</button><div class="why">It names the user or process.</div></div>
+<div class="q"><p>3. What is sign-in type 10?</p><button class="opt">A service</button><button class="opt">At the keyboard</button><button class="opt" data-right>Remote Desktop</button><div class="why">Type 2 is at the keyboard.</div></div>
+<div class="q"><p>4. Why send logs to another server?</p><button class="opt">To save paper</button><button class="opt" data-right>Attackers may delete local logs</button><button class="opt">To make DNS faster</button><div class="why">A copy keeps the evidence.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Restart DC01 and find event 1074.</li><li>Type a wrong password three times on PC01 and find the events.</li><li>Learn five IDs by heart and test yourself tomorrow.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-32-smb-ldap-kerberos-changes.html">← Day 32: New defaults: SMB, LDAP and Kerberos</a><a href="day-34-updates-wsus-hotpatch.html">Day 34: Updates, WSUS and hotpatching →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

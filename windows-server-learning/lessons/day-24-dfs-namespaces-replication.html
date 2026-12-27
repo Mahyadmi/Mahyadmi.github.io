@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>DFS Namespaces and DFS Replication explained · Mahyad Mirzabagheri</title>
+<meta name="description" content="DFS Namespaces give users one path for all shares, and DFS Replication copies folders between servers. Learn when to use each, and the limits.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-24-dfs-namespaces-replication.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DFS Namespaces and DFS Replication explained · Mahyad Mirzabagheri">
+<meta property="og:description" content="DFS Namespaces give users one path for all shares, and DFS Replication copies folders between servers. Learn when to use each, and the limits.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-24-dfs-namespaces-replication.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "DFS Namespaces and DFS Replication explained", "url": "https://mahyad.uk/windows-server-learning/lessons/day-24-dfs-namespaces-replication.html", "description": "DFS Namespaces give users one path for all shares, and DFS Replication copies folders between servers. Learn when to use each, and the limits.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "DFS Namespaces and DFS Replication explained", "item": "https://mahyad.uk/windows-server-learning/lessons/day-24-dfs-namespaces-replication.html"}]}]</script>
+</head>
+<body data-slug="day-24-dfs-namespaces-replication">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 24</p><h1>DFS Namespaces and DFS Replication explained</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Files</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p><strong>DFS Namespaces</strong> give users one address, such as <code>\\ad.larkfield.example\Shares</code>, whichever server holds the files. You can then change servers without changing anyone's drives. <strong>DFS Replication</strong> copies folders between servers. They are separate tools that work well together.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="User opens one path: \\ad.larkfield.example\Shares; DFS picks a target: The nearest server first.; Files open from FS01: User sees no difference.; FS01 is replaced: You add FS02 as a target.; Turn off the old target: Users keep the same path.; No drive letters changed: That is the benefit."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">User opens one path</text><text x="62" y="52" font-size="14" fill="#3a4357">\\ad.larkfield.example\Shares</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">DFS picks a target</text><text x="62" y="128" font-size="14" fill="#3a4357">The nearest server first.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Files open from FS01</text><text x="62" y="204" font-size="14" fill="#3a4357">User sees no difference.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">FS01 is replaced</text><text x="62" y="280" font-size="14" fill="#3a4357">You add FS02 as a target.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Turn off the old target</text><text x="62" y="356" font-size="14" fill="#3a4357">Users keep the same path.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">No drive letters changed</text><text x="62" y="432" font-size="14" fill="#3a4357">That is the benefit.</text></svg></section>
+<section class="card">
+<h2>Create a namespace</h2>
+<pre><code>Install-WindowsFeature -Name FS-DFS-Namespace, FS-DFS-Replication -IncludeManagementTools
+New-Item C:\DFSRoots\Shares -ItemType Directory
+New-SmbShare -Name Shares -Path C:\DFSRoots\Shares -ReadAccess "Authenticated Users"
+New-DfsnRoot -TargetPath \\DC01\Shares -Path \\ad.larkfield.example\Shares -Type DomainV2
+New-DfsnFolder -Path \\ad.larkfield.example\Shares\Sales -TargetPath \\DC01\Sales</code></pre>
+<p>Test it from PC01: open <code>\\ad.larkfield.example\Shares\Sales</code>.</p>
+</section>
+
+<section class="card">
+<h2>Domain-based or stand-alone?</h2>
+<table><thead><tr><th></th><th>Domain-based</th><th>Stand-alone</th></tr></thead><tbody><tr><td>Path starts with</td><td>The domain name</td><td>One server's name</td></tr><tr><td>Survives a server failure</td><td>Yes, with two namespace servers</td><td>No</td></tr><tr><td>Needs AD</td><td>Yes</td><td>No</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>DFS Replication</h2>
+<p>It copies only the changed parts of files, on a schedule and with a speed limit if you want. It is good for:</p>
+<ul>
+<li>Copying branch office files to head office for backup</li>
+<li>Read-mostly content, such as forms and installers</li>
+<li>Moving a file server to new hardware</li>
+</ul>
+<p>It is <strong>not</strong> good for files that two offices edit at the same time. There is no shared lock. If two people save the same file, the last one wins, and the other copy goes to a hidden <strong>ConflictAndDeleted</strong> folder.</p>
+</section>
+
+<section class="card">
+<h2>Health</h2>
+<pre><code>Get-DfsrBacklog -GroupName Sales -FolderName Sales -SourceComputerName FS01 -DestinationComputerName FS02
+dfsrdiag ReplicationState</code></pre>
+<p>A <strong>backlog</strong> that grows every day means that the line is too slow or the staging folder is too small.</p>
+</section>
+
+<section class="card">
+<h2>Move a file server with DFS</h2>
+<ol class="steps" start="1">
+<li>Add the new server as a second target, but keep it turned off for users.</li>
+<li>Copy the data: <code>robocopy \\FS01\Sales \\FS02\Sales /MIR /COPYALL /R:1 /W:1 /LOG:C:\Temp\sales.log</code></li>
+<li>In a quiet hour, stop changes, run robocopy once more, then turn on the new target and turn off the old one.</li>
+<li>Keep the old server for some weeks, read-only.</li>
+</ol>
+<p class="small"><strong>Note:</strong> <code>/MIR</code> makes the destination identical, so it also <strong>deletes</strong> files there. Check the direction twice.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Using DFS Replication as a backup.</strong> It copies mistakes and deletions too.</li><li><strong>Two active targets for shared documents.</strong> People see different versions.</li><li><strong>Mapping drives to a server's name.</strong> Use the namespace, so that the next move is easy.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Namespace</dt><dd>One virtual folder that shows shares from many servers.</dd><dt>Target</dt><dd>The real share behind a DFS folder.</dd><dt>Backlog</dt><dd>Files that are waiting to be copied.</dd><dt>Robocopy</dt><dd>A strong command-line tool for copying files with their permissions.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd give users a DFS namespace path rather than a server name, so we can replace the server without touching drive mappings. I'd use DFS Replication for branch copies, but not for documents that two sites edit together, because it has no file locking."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"How would you move shares to a new server with little downtime?"</h3><p>I'd use a DFS namespace, copy the data in advance with robocopy, do a short final sync in a quiet period, then switch the target. Users keep the same path.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What is the main benefit of a namespace?</p><button class="opt">It makes files smaller</button><button class="opt" data-right>The path stays the same when servers change</button><button class="opt">It replaces backups</button><div class="why">Users never need the server's name.</div></div>
+<div class="q"><p>2. Two users save the same replicated file. What happens?</p><button class="opt" data-right>The last save wins</button><button class="opt">The server stops</button><button class="opt">Both are merged</button><div class="why">The other copy goes to a conflict folder.</div></div>
+<div class="q"><p>3. What does robocopy /MIR also do?</p><button class="opt">Sends an email</button><button class="opt">Creates users</button><button class="opt" data-right>Deletes extra files at the destination</button><div class="why">Check the direction before you run it.</div></div>
+<div class="q"><p>4. Which tool copies folders between servers?</p><button class="opt">DNS</button><button class="opt" data-right>DFS Replication</button><button class="opt">DFS Namespaces</button><div class="why">The namespace only gives the path.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create the namespace and change your S drive policy to use it.</li><li>Copy a folder with robocopy and read the log.</li><li>Explain the difference between Namespaces and Replication in two sentences.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/dfs-overview">Microsoft – DFS Namespaces overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-23-file-server-tools.html">← Day 23: Quotas, screening and shadow copies</a><a href="day-25-print-server.html">Day 25: Print server and printer faults →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>DNS records, forwarders and scavenging on Windows Server · Mahyad Mirzabagheri</title>
+<meta name="description" content="Learn DNS record types, forwarders and scavenging on Windows Server, and follow a simple method to fix stale or missing DNS records.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-08-dns-records-and-faults.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DNS records, forwarders and scavenging on Windows Server · Mahyad Mirzabagheri">
+<meta property="og:description" content="Learn DNS record types, forwarders and scavenging on Windows Server, and follow a simple method to fix stale or missing DNS records.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-08-dns-records-and-faults.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "DNS records, forwarders and scavenging on Windows Server", "url": "https://mahyad.uk/windows-server-learning/lessons/day-08-dns-records-and-faults.html", "description": "Learn DNS record types, forwarders and scavenging on Windows Server, and follow a simple method to fix stale or missing DNS records.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "DNS records, forwarders and scavenging on Windows Server", "item": "https://mahyad.uk/windows-server-learning/lessons/day-08-dns-records-and-faults.html"}]}]</script>
+</head>
+<body data-slug="day-08-dns-records-and-faults">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 8</p><h1>DNS records, forwarders and scavenging on Windows Server</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Networking</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Know six record types: <strong>A, AAAA, CNAME, MX, PTR and SRV</strong>. Set <strong>forwarders</strong> so outside names work. Turn on <strong>scavenging</strong> carefully, so old records of replaced laptops do not send people to the wrong device.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="One name or all names?: All: check the server first.; Ask the server directly: nslookup name 10.20.0.10; Right answer there?: Then the client cache is old.; Wrong answer there?: Correct the record.; Outside names fail?: Check the forwarders.; Record what changed: And who asked for it."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">One name or all names?</text><text x="62" y="52" font-size="14" fill="#3a4357">All: check the server first.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Ask the server directly</text><text x="62" y="128" font-size="14" fill="#3a4357">nslookup name 10.20.0.10</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Right answer there?</text><text x="62" y="204" font-size="14" fill="#3a4357">Then the client cache is old.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Wrong answer there?</text><text x="62" y="280" font-size="14" fill="#3a4357">Correct the record.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Outside names fail?</text><text x="62" y="356" font-size="14" fill="#3a4357">Check the forwarders.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Record what changed</text><text x="62" y="432" font-size="14" fill="#3a4357">And who asked for it.</text></svg></section>
+<section class="card">
+<h2>Record types</h2>
+<table><thead><tr><th>Type</th><th>Use</th><th>Example</th></tr></thead><tbody><tr><td>A</td><td>Name to IPv4 address</td><td>intranet, 10.20.0.10</td></tr><tr><td>AAAA</td><td>Name to IPv6 address</td><td>intranet, 2001:db8::10</td></tr><tr><td>CNAME</td><td>Another name for a host</td><td>www points to web01</td></tr><tr><td>MX</td><td>Where email goes</td><td>mail server name and priority</td></tr><tr><td>PTR</td><td>Address to name</td><td>10.20.0.10, DC01</td></tr><tr><td>SRV</td><td>Where a service runs</td><td>Domain controllers</td></tr></tbody></table>
+<pre><code>Add-DnsServerResourceRecordCName -ZoneName practice.example -Name www -HostNameAlias intranet.practice.example
+Get-DnsServerResourceRecord -ZoneName ad.larkfield.example -RRType Srv</code></pre>
+</section>
+
+<section class="card">
+<h2>Forwarders</h2>
+<pre><code>Get-DnsServerForwarder
+Add-DnsServerForwarder -IPAddress 1.1.1.1, 9.9.9.9</code></pre>
+<p>A <strong>conditional forwarder</strong> sends one domain to one server. It is useful after two companies join: questions about <code>partner.example</code> go straight to the partner's DNS server.</p>
+</section>
+
+<section class="card">
+<h2>Ageing and scavenging</h2>
+<p>PCs add their own records. When a laptop is thrown away, its record stays. Later, DHCP gives the same address to a new laptop, and you connect to the wrong one. Scavenging removes records that have not been refreshed.</p>
+<ol class="steps" start="1">
+<li>Turn on ageing for the zone. The usual periods are 7 and 7 days.</li>
+<li>Turn on scavenging on <strong>one</strong> server only.</li>
+<li>Make sure that important servers have <strong>static</strong> records. Those are never scavenged.</li>
+</ol>
+<pre><code>Set-DnsServerZoneAging -Name ad.larkfield.example -Aging $true
+Set-DnsServerScavenging -ScavengingState $true -ScavengingInterval 7.00:00:00</code></pre>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"I connect to LAP-22 and see another person's PC."</strong> <code>nslookup LAP-22</code> gives 10.20.0.131, but that address now belongs to LAP-40. The old record was never removed. Delete the old A and PTR records, run <code>ipconfig /registerdns</code> on LAP-22, and check scavenging.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Turning on scavenging without checking.</strong> Do it in a quiet period, and check that servers have static records.</li><li><strong>Clearing only the client's cache.</strong> The DNS server also has a cache: <code>Clear-DnsServerCache</code>.</li><li><strong>Using a CNAME for the domain name itself.</strong> It is not allowed beside the other records there.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>CNAME</dt><dd>An alias that points to another name.</dd><dt>PTR</dt><dd>A record that turns an address into a name.</dd><dt>SRV</dt><dd>A record that says which server offers a service.</dd><dt>Scavenging</dt><dd>Automatic removal of old records that nobody refreshed.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd ask the DNS server directly with nslookup. If the server gives the right answer, the client has an old cached one. If the server is wrong, I'd correct the record and find out why it went stale, often because scavenging isn't set up."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"What are SRV records used for in Active Directory?"</h3><p>They tell computers which servers offer services such as Kerberos and LDAP. Without them, a PC can't find a domain controller to sign in to.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which record finds a domain controller?</p><button class="opt">PTR</button><button class="opt">MX</button><button class="opt" data-right>SRV</button><div class="why">SRV records list servers for a service.</div></div>
+<div class="q"><p>2. Which record gives a second name to the same host?</p><button class="opt">SRV</button><button class="opt" data-right>CNAME</button><button class="opt">A</button><div class="why">It is an alias.</div></div>
+<div class="q"><p>3. What does scavenging remove?</p><button class="opt" data-right>Old records that were not refreshed</button><button class="opt">User accounts</button><button class="opt">Static records</button><div class="why">Static records are kept.</div></div>
+<div class="q"><p>4. nslookup shows the right address, but the PC uses the old one. What do you do?</p><button class="opt">Change the user's password</button><button class="opt">Rebuild the server</button><button class="opt" data-right>Clear the PC's DNS cache</button><div class="why">Use ipconfig /flushdns.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Add a CNAME to your practice zone and test it.</li><li>Check which forwarders DC01 uses.</li><li>After Week 3, come back and find the SRV records in your domain's zone.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-overview">Microsoft – DNS overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-07-install-dns-server.html">← Day 7: Set up a DNS server</a><a href="day-09-install-dhcp-server.html">Day 9: Set up a DHCP server →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

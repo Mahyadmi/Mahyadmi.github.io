@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Windows Server 2025 Standard vs Datacenter: editions and licensing · Mahyad Mirzabagheri</title>
+<meta name="description" content="Windows Server 2025 Standard vs Datacenter explained simply, with core licences, CALs, a worked example and the support end dates to know.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-02-editions-licensing-lifecycle.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows Server 2025 Standard vs Datacenter: editions and licensing · Mahyad Mirzabagheri">
+<meta property="og:description" content="Windows Server 2025 Standard vs Datacenter explained simply, with core licences, CALs, a worked example and the support end dates to know.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-02-editions-licensing-lifecycle.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Windows Server 2025 Standard vs Datacenter: editions and licensing", "url": "https://mahyad.uk/windows-server-learning/lessons/day-02-editions-licensing-lifecycle.html", "description": "Windows Server 2025 Standard vs Datacenter explained simply, with core licences, CALs, a worked example and the support end dates to know.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Windows Server 2025 Standard vs Datacenter: editions and licensing", "item": "https://mahyad.uk/windows-server-learning/lessons/day-02-editions-licensing-lifecycle.html"}]}]</script>
+</head>
+<body data-slug="day-02-editions-licensing-lifecycle">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 2</p><h1>Windows Server 2025 Standard vs Datacenter: editions and licensing</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Foundations</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p><strong>Standard</strong> suits companies with a few virtual machines. <strong>Datacenter</strong> suits hosts with many. Both are licensed by <strong>processor core</strong>, and people or devices also need <strong>client access licences (CALs)</strong>. Mainstream support for Windows Server 2025 ends in November 2029 and extended support in November 2034.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 378" role="img" aria-label="Count the physical cores: At least 8 per CPU, 16 per server.; Count the virtual machines: 2 per full Standard licence.; Choose the edition: Many VMs? Datacenter.; Count users or devices: Each needs a CAL.; Check support dates: Plan the next upgrade now."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Count the physical cores</text><text x="62" y="52" font-size="14" fill="#3a4357">At least 8 per CPU, 16 per server.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Count the virtual machines</text><text x="62" y="128" font-size="14" fill="#3a4357">2 per full Standard licence.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Choose the edition</text><text x="62" y="204" font-size="14" fill="#3a4357">Many VMs? Datacenter.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Count users or devices</text><text x="62" y="280" font-size="14" fill="#3a4357">Each needs a CAL.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="340" r="15" fill="#1f8a4c"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Check support dates</text><text x="62" y="356" font-size="14" fill="#3a4357">Plan the next upgrade now.</text></svg></section>
+<section class="card">
+<h2>Standard or Datacenter?</h2>
+<table><thead><tr><th></th><th>Standard</th><th>Datacenter</th></tr></thead><tbody><tr><td>Windows Server virtual machines</td><td>2 for each full set of core licences</td><td>Unlimited on the licensed host</td></tr><tr><td>Active Directory, DNS, DHCP, files</td><td>Yes</td><td>Yes</td></tr><tr><td>Storage Spaces Direct</td><td>No</td><td>Yes</td></tr><tr><td>Good for</td><td>Small and medium companies</td><td>Large virtual hosts</td></tr></tbody></table>
+<p>There is also an <strong>Essentials</strong> edition for very small companies, sold with new hardware, and a <strong>Datacenter: Azure Edition</strong> for Azure.</p>
+</section>
+
+<section class="card">
+<h2>A worked example</h2>
+<p>A server has one 24-core processor. The company wants four Windows Server virtual machines and has 40 staff.</p>
+<ol class="steps" start="1">
+<li>Cores to license: 24, because that is more than the minimum of 16.</li>
+<li>One full set of Standard licences allows 2 virtual machines. Four machines need the 24 cores licensed <strong>twice</strong>, so 48 core licences.</li>
+<li>40 staff need 40 user CALs.</li>
+<li>Compare that total with Datacenter for 24 cores before you buy.</li>
+</ol>
+<p class="small"><strong>Note:</strong> This is a study example. Licensing rules are detailed, so ask a Microsoft licensing partner before a real purchase.</p>
+</section>
+
+<section class="card">
+<h2>User CAL or device CAL?</h2>
+<p>Choose <strong>user CALs</strong> when one person uses several devices. Choose <strong>device CALs</strong> when several people share one PC, such as shift workers. Remote Desktop Services needs its own separate CALs.</p>
+</section>
+
+<section class="card">
+<h2>Support dates</h2>
+<table><thead><tr><th>Version</th><th>Mainstream ends</th><th>Extended ends</th></tr></thead><tbody><tr><td>Windows Server 2016</td><td>Ended</td><td>January 2027</td></tr><tr><td>Windows Server 2019</td><td>Ended</td><td>January 2029</td></tr><tr><td>Windows Server 2022</td><td>October 2026</td><td>October 2031</td></tr><tr><td>Windows Server 2025</td><td>November 2029</td><td>November 2034</td></tr></tbody></table>
+<p>In extended support you still get security updates, but no new features.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Forgetting CALs.</strong> The server works without a warning, but the company is not licensed correctly.</li><li><strong>Buying Standard for a host with many machines.</strong> Past a certain number, Datacenter is cheaper.</li><li><strong>Using the evaluation version for real work.</strong> It lasts 180 days and is only for testing.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Core licence</dt><dd>A licence for physical processor cores, sold in packs.</dd><dt>CAL</dt><dd>Client access licence: the right for a user or device to use the server.</dd><dt>LTSC</dt><dd>The long-term version, with five years of mainstream and five of extended support.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"Both editions have the same main roles. Standard covers two virtual machines per full set of licences, while Datacenter covers unlimited machines on that host. Licensing is by core, and users or devices need CALs. I'd always confirm a purchase with the licensing partner."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"When would you choose device CALs?"</h3><p>When many people share the same computers, such as three shifts in a warehouse using ten PCs. Ten device CALs cost less than thirty user CALs.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. How many Windows Server VMs does one full Standard licence allow?</p><button class="opt">1</button><button class="opt">Unlimited</button><button class="opt" data-right>2</button><div class="why">You can license all the cores again to add two more.</div></div>
+<div class="q"><p>2. Which edition allows unlimited VMs on a licensed host?</p><button class="opt">Essentials</button><button class="opt" data-right>Datacenter</button><button class="opt">Standard</button><div class="why">That is its main advantage.</div></div>
+<div class="q"><p>3. Thirty shift workers share ten PCs. Which CALs are likely cheaper?</p><button class="opt" data-right>Device CALs</button><button class="opt">User CALs</button><button class="opt">No CALs are needed</button><div class="why">Ten devices are fewer than thirty users.</div></div>
+<div class="q"><p>4. How long does the evaluation version last?</p><button class="opt">For ever</button><button class="opt">30 days</button><button class="opt" data-right>180 days</button><div class="why">It is for learning and testing.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Work out the core licences for a server with two 10-core processors. (Answer: 20 cores.)</li><li>Make a small table of your lab's servers, with version and support end date.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/editions-comparison">Microsoft – Compare Windows Server editions</a></li><li><a href="https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2025">Microsoft – Windows Server 2025 support dates</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-01-what-is-windows-server-2025.html">← Day 1: What Windows Server 2025 is</a><a href="day-03-build-your-lab.html">Day 3: Build your free home lab →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

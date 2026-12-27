@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Windows Server interview questions and a final lab project · Mahyad Mirzabagheri</title>
+<meta name="description" content="Windows Server interview questions with clear answers, and a final project: build and fix a small company network with Windows Server 2025.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-40-final-project-interview.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows Server interview questions and a final lab project · Mahyad Mirzabagheri">
+<meta property="og:description" content="Windows Server interview questions with clear answers, and a final project: build and fix a small company network with Windows Server 2025.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-40-final-project-interview.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Windows Server interview questions and a final lab project", "url": "https://mahyad.uk/windows-server-learning/lessons/day-40-final-project-interview.html", "description": "Windows Server interview questions with clear answers, and a final project: build and fix a small company network with Windows Server 2025.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Windows Server interview questions and a final lab project", "item": "https://mahyad.uk/windows-server-learning/lessons/day-40-final-project-interview.html"}]}]</script>
+</head>
+<body data-slug="day-40-final-project-interview">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 40</p><h1>Windows Server interview questions and a final lab project</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Project</span><span class="badge">Interviews</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Finish with a real project: build a small company network, break it, fix it and write it down. Then practise the interview questions aloud. Employers remember a person who can <strong>show and explain</strong> what they built.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Build the company: Domain, DHCP, 3 departments.; Secure it: LAPS, policies, updates.; Protect it: Backup and a test restore.; Break it on purpose: One fault at a time.; Fix it with notes: Symptom, cause, fix, proof.; Explain it: A 3-minute talk with a drawing."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Build the company</text><text x="62" y="52" font-size="14" fill="#3a4357">Domain, DHCP, 3 departments.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Secure it</text><text x="62" y="128" font-size="14" fill="#3a4357">LAPS, policies, updates.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Protect it</text><text x="62" y="204" font-size="14" fill="#3a4357">Backup and a test restore.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Break it on purpose</text><text x="62" y="280" font-size="14" fill="#3a4357">One fault at a time.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Fix it with notes</text><text x="62" y="356" font-size="14" fill="#3a4357">Symptom, cause, fix, proof.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Explain it</text><text x="62" y="432" font-size="14" fill="#3a4357">A 3-minute talk with a drawing.</text></svg></section>
+<section class="card">
+<h2>The project: Larkfield Ltd</h2>
+<p>A company has 50 staff in Finance, Sales and HR. Build this:</p>
+<ol class="steps" start="1">
+<li>DC01 with AD, DNS and DHCP, and PC01 joined to the domain.</li>
+<li>OUs, role groups and resource groups for the three departments.</li>
+<li>One share for each department. Finance must not be open to Sales.</li>
+<li>Group Policy: mapped drives, a lock screen after 10 minutes, and Windows LAPS.</li>
+<li>Ten users created from a CSV file.</li>
+<li>A daily system state backup and one tested restore.</li>
+<li>A one-page document with addresses, names and who can access what.</li>
+</ol>
+<p>My own version, with scripts and practice faults, is <a href="https://github.com/Mahyadmi/larkfield-it-lab">on GitHub</a>.</p>
+</section>
+
+<section class="card">
+<h2>Break it, then fix it</h2>
+<table><thead><tr><th>Fault to create</th><th>What users say</th></tr></thead><tbody><tr><td>Set a public DNS server on PC01</td><td>"I can't open the S drive"</td></tr><tr><td>Stop the DHCP service</td><td>"No internet on my laptop"</td></tr><tr><td>Move PC01 to another OU</td><td>"My drives are gone"</td></tr><tr><td>Remove a user from the group</td><td>"Access denied"</td></tr><tr><td>Change PC01's clock by 10 minutes</td><td>"I can't sign in"</td></tr><tr><td>Turn off the GPO link</td><td>"The screen doesn't lock"</td></tr></tbody></table>
+<p>For each fault write: symptom, tests, cause, fix, and how you know that it is fixed.</p>
+</section>
+
+<section class="card">
+<h2>Interview questions</h2>
+<h3>"What does a domain controller do?"</h3><p>It holds a copy of Active Directory, checks sign-ins with Kerberos, applies Group Policy through SYSVOL and usually runs DNS. A company should have at least two.</p>
+<h3>"Users can't sign in this morning. What do you check?"</h3><p>How many people are affected, and in which place. Then whether a domain controller is reachable, DNS on a PC, the time, and the services on the DC with dcdiag. I'd keep people informed while I work.</p>
+<h3>"Explain DNS and DHCP to me."</h3><p>DHCP gives a device its address and settings. DNS turns names into addresses. In a domain, DNS also tells PCs where the domain controllers are.</p>
+<h3>"How do you give a department access to a folder?"</h3><p>Users go in a role group, that group goes in a Domain Local group, and that one gets NTFS Modify on the folder. The share permission stays simple.</p>
+<h3>"What is the difference between authentication and authorisation?"</h3><p>Authentication proves who you are. Authorisation decides what you may do.</p>
+<h3>"A GPO doesn't apply. What do you do?"</h3><p>I run gpresult as the user. It shows whether the GPO is missing, denied or overruled, and I follow that.</p>
+<h3>"How do you patch servers safely?"</h3><p>Backup first, test ring, then the others, critical servers one at a time, and I test the real service after each restart.</p>
+<h3>"What's new in Windows Server 2025?"</h3><p>Safer defaults such as SMB signing and LDAP signing in new domains, hotpatching through Azure Arc, delegated managed service accounts, and direct upgrades from 2012 R2.</p>
+<h3>"Have you worked with Windows Server?"</h3><p>Say what is true. For example: "I built a lab with a domain, DHCP, Group Policy and a tested AD restore. I can show you the documentation."</p>
+</section>
+
+<section class="card">
+<h2>What to learn next</h2>
+<ul>
+<li>Microsoft's <strong>AZ-800</strong> and <strong>AZ-801</strong> exams cover Windows Server together with Azure. Check their current status before you book.</li>
+<li>My <a href="https://mahyad.uk/microsoft-365-learning/">Microsoft 365</a> and <a href="https://mahyad.uk/networking-learning/">Networking</a> courses fit well with this one.</li>
+</ul>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Only reading.</strong> You remember what you have broken and repaired.</li><li><strong>Saying you have production experience when it was a lab.</strong> A well-explained lab is a good answer.</li><li><strong>No documentation.</strong> For an employer, clear notes are proof of how you work.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Runbook</dt><dd>Written steps for a task or a fault.</dd><dt>Root cause</dt><dd>The real reason, not only the symptom.</dd><dt>Rollback</dt><dd>The way back if a change fails.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I built a small company network in a lab: Active Directory, DNS, DHCP, file shares and Group Policy on Windows Server 2025. Then I broke it in different ways and wrote down how I found each fault. I can walk you through one of them."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. A PC has a public DNS server set. What fails?</p><button class="opt" data-right>Finding the domain</button><button class="opt">The screen</button><button class="opt">The keyboard</button><div class="why">Public DNS does not know your internal domain.</div></div>
+<div class="q"><p>2. What proves that a fault is fixed?</p><button class="opt">You restarted it</button><button class="opt">The ticket is closed</button><button class="opt" data-right>The user can do the task again</button><div class="why">Test the real task with the user.</div></div>
+<div class="q"><p>3. The clock on a PC is 10 minutes wrong. What may fail?</p><button class="opt">Disk size</button><button class="opt" data-right>Kerberos sign-in</button><button class="opt">Printing colour</button><div class="why">The default limit is 5 minutes.</div></div>
+<div class="q"><p>4. What is the honest way to describe lab work?</p><button class="opt" data-right>"I built this in a lab, and here is what I learned"</button><button class="opt">"I ran a data centre"</button><button class="opt">"I know everything"</button><div class="why">Interviewers value clear and true answers.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Build the whole project from an empty server in one weekend.</li><li>Create all six faults, on different days, and write a note for each.</li><li>Record a three-minute explanation of your lab and listen to it.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft – Active Directory Domain Services overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-39-upgrade-migrate-hybrid.html">← Day 39: Upgrade, migrate and connect to Azure</a><a href="../review.html">Mixed quiz →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

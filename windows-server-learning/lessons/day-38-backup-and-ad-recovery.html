@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Back up Windows Server and restore Active Directory · Mahyad Mirzabagheri</title>
+<meta name="description" content="Back up Windows Server 2025, understand system state and the 3-2-1 rule, and restore deleted Active Directory objects step by step.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-38-backup-and-ad-recovery.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Back up Windows Server and restore Active Directory · Mahyad Mirzabagheri">
+<meta property="og:description" content="Back up Windows Server 2025, understand system state and the 3-2-1 rule, and restore deleted Active Directory objects step by step.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-38-backup-and-ad-recovery.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Back up Windows Server and restore Active Directory", "url": "https://mahyad.uk/windows-server-learning/lessons/day-38-backup-and-ad-recovery.html", "description": "Back up Windows Server 2025, understand system state and the 3-2-1 rule, and restore deleted Active Directory objects step by step.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Back up Windows Server and restore Active Directory", "item": "https://mahyad.uk/windows-server-learning/lessons/day-38-backup-and-ad-recovery.html"}]}]</script>
+</head>
+<body data-slug="day-38-backup-and-ad-recovery">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 38</p><h1>Back up Windows Server and restore Active Directory</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Backup</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Follow <strong>3-2-1</strong>: three copies, two kinds of storage, one away from the building and safe from changes. For a domain controller, back up the <strong>system state</strong>. A backup is real only after a <strong>test restore</strong>. For one deleted user, try the <strong>AD Recycle Bin</strong> first.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="What was lost?: One user or the whole DC?; One deleted object: AD Recycle Bin, 2 minutes.; Another DC is healthy: Rebuild and copy from it.; The only DC is broken: Restore the system state.; Bad change copied itself: Authoritative restore.; Test and record: How long did it take?"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">What was lost?</text><text x="62" y="52" font-size="14" fill="#3a4357">One user or the whole DC?</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">One deleted object</text><text x="62" y="128" font-size="14" fill="#3a4357">AD Recycle Bin, 2 minutes.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Another DC is healthy</text><text x="62" y="204" font-size="14" fill="#3a4357">Rebuild and copy from it.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">The only DC is broken</text><text x="62" y="280" font-size="14" fill="#3a4357">Restore the system state.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Bad change copied itself</text><text x="62" y="356" font-size="14" fill="#3a4357">Authoritative restore.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Test and record</text><text x="62" y="432" font-size="14" fill="#3a4357">How long did it take?</text></svg></section>
+<section class="card">
+<h2>Set up a backup</h2>
+<pre><code>Install-WindowsFeature -Name Windows-Server-Backup
+wbadmin start systemstatebackup -backupTarget:E: -quiet
+wbadmin get versions</code></pre>
+<p>For a daily backup of everything:</p>
+<pre><code>wbadmin enable backup -addtarget:E: -schedule:21:00 -allCritical -systemState -vssFull -quiet</code></pre>
+<p class="small"><strong>Note:</strong> Windows Server Backup is fine for a lab or a tiny company. Larger ones use tools such as Veeam or Azure Backup, with reports and copies that cannot be changed.</p>
+</section>
+
+<section class="card">
+<h2>What is in the system state?</h2>
+<p>On a domain controller: the AD database, SYSVOL, the registry, start-up files, and the certificate database if there is one. Back it up <strong>every day</strong>. A backup older than <strong>180 days</strong> cannot be used for AD.</p>
+</section>
+
+<section class="card">
+<h2>Bring back deleted objects</h2>
+<pre><code>Get-ADObject -Filter 'isDeleted -eq $true -and Name -like "*Sam*"' -IncludeDeletedObjects -Properties LastKnownParent
+Get-ADObject -Filter 'SamAccountName -eq "slee"' -IncludeDeletedObjects | Restore-ADObject</code></pre>
+<p>If a whole OU was deleted, restore the <strong>OU first</strong>, then the objects inside.</p>
+</section>
+
+<section class="card">
+<h2>Restore a domain controller</h2>
+<table><thead><tr><th>Type</th><th>What happens afterwards</th><th>Use it when</th></tr></thead><tbody><tr><td>Non-authoritative</td><td>Other DCs send it the newer changes</td><td>One DC is damaged</td></tr><tr><td>Authoritative</td><td>Its version is sent to the others</td><td>Something was deleted, and the Recycle Bin cannot help</td></tr></tbody></table>
+<ol class="steps" start="1">
+<li>Start in Directory Services Restore Mode: <code>bcdedit /set safeboot dsrepair</code>, then restart.</li>
+<li>Sign in as <code>.\Administrator</code> with the <strong>DSRM password</strong>.</li>
+<li>Restore: <code>wbadmin start systemstaterecovery -version:MM/DD/YYYY-HH:MM</code></li>
+<li>Only for an authoritative restore, mark the objects with <code>ntdsutil</code>.</li>
+<li>Go back to normal: <code>bcdedit /deletevalue safeboot</code>, then restart.</li>
+<li>Check with <code>dcdiag</code> and <code>repadmin /replsummary</code>.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>Prove that it works</h2>
+<table><thead><tr><th>Test</th><th>How often</th></tr></thead><tbody><tr><td>Restore one file</td><td>Every month</td></tr><tr><td>Restore one deleted user</td><td>Every three months</td></tr><tr><td>Restore a whole server to an isolated network</td><td>Every year</td></tr></tbody></table>
+<p>Write down how long it took. That is your real recovery time.</p>
+</section>
+
+<section class="card">
+<h2>Ransomware</h2>
+<p>Attackers look for the backups first. So keep one copy <strong>offline or unchangeable</strong>, use a separate account for the backup system, and do not join the backup server to the same domain if you can avoid it.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Never testing.</strong> Many companies find out on the worst day that the backup is empty.</li><li><strong>Keeping backups on the same disk or server.</strong></li><li><strong>Restoring an old VM copy of a domain controller</strong> where others exist. Use the system state, or rebuild it.</li><li><strong>Not knowing the DSRM password.</strong> You can reset it now with <code>ntdsutil "set dsrm password"</code>.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>System state</dt><dd>The files that Windows and AD need to work.</dd><dt>3-2-1 rule</dt><dd>Three copies, two types of storage, one elsewhere.</dd><dt>Authoritative restore</dt><dd>Makes the restored version the correct one for all DCs.</dd><dt>DSRM</dt><dd>The special start mode for repairing AD.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I follow 3-2-1 and test restores on a schedule. For a deleted user I use the AD Recycle Bin. If one domain controller fails and others are healthy, I rebuild it and let it replicate. A system state restore is for when AD itself is lost or damaged."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"One of two domain controllers is dead. Do you restore it from backup?"</h3><p>Usually not. I'd remove its records from AD, move any FSMO roles, build a new server and promote it. It copies everything from the healthy one.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What is the quickest way to bring back one deleted user?</p><button class="opt">Reinstall Windows</button><button class="opt">A new domain</button><button class="opt" data-right>AD Recycle Bin</button><div class="why">It keeps groups and details.</div></div>
+<div class="q"><p>2. What does the "1" in 3-2-1 mean?</p><button class="opt">One password</button><button class="opt" data-right>One copy in another place</button><button class="opt">One server</button><div class="why">Fire or theft then cannot take everything.</div></div>
+<div class="q"><p>3. How old may an AD backup be, normally?</p><button class="opt" data-right>Less than 180 days</button><button class="opt">Any age</button><button class="opt">10 years</button><div class="why">Older ones could bring back deleted objects.</div></div>
+<div class="q"><p>4. How do you know that a backup works?</p><button class="opt">It is large</button><button class="opt">The icon is green</button><button class="opt" data-right>You restore from it</button><div class="why">Only a restore proves it.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Add a disk E:, back up the system state and list the versions.</li><li>Delete a user, bring them back and time it.</li><li>Start DC01 in restore mode, sign in with the DSRM password, and return to normal.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin">Microsoft – wbadmin backup commands</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-37-monitoring-performance.html">← Day 37: Monitoring and a slow server</a><a href="day-39-upgrade-migrate-hybrid.html">Day 39: Upgrade, migrate and connect to Azure →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

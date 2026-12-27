@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>File server quotas, file screening and shadow copies · Mahyad Mirzabagheri</title>
+<meta name="description" content="Manage a Windows file server with FSRM quotas and file screening, and let users restore old versions with shadow copies.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-23-file-server-tools.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="File server quotas, file screening and shadow copies · Mahyad Mirzabagheri">
+<meta property="og:description" content="Manage a Windows file server with FSRM quotas and file screening, and let users restore old versions with shadow copies.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-23-file-server-tools.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "File server quotas, file screening and shadow copies", "url": "https://mahyad.uk/windows-server-learning/lessons/day-23-file-server-tools.html", "description": "Manage a Windows file server with FSRM quotas and file screening, and let users restore old versions with shadow copies.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "File server quotas, file screening and shadow copies", "item": "https://mahyad.uk/windows-server-learning/lessons/day-23-file-server-tools.html"}]}]</script>
+</head>
+<body data-slug="day-23-file-server-tools">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 23</p><h1>File server quotas, file screening and shadow copies</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Files</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p><strong>FSRM</strong> limits how much space a folder can use and which file types it accepts. <strong>Shadow copies</strong> keep earlier versions, so users can bring back a file themselves. Both save tickets. Neither replaces a backup.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="File deleted or changed: User calls the help desk.; Right-click the folder: Properties, Previous Versions.; Open the older copy: Check that it is the right one.; Copy it back: Do not restore the whole folder.; Nothing there?: Use the backup.; Ask what happened: Mistake or ransomware?"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">File deleted or changed</text><text x="62" y="52" font-size="14" fill="#3a4357">User calls the help desk.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Right-click the folder</text><text x="62" y="128" font-size="14" fill="#3a4357">Properties, Previous Versions.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Open the older copy</text><text x="62" y="204" font-size="14" fill="#3a4357">Check that it is the right one.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Copy it back</text><text x="62" y="280" font-size="14" fill="#3a4357">Do not restore the whole folder.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Nothing there?</text><text x="62" y="356" font-size="14" fill="#3a4357">Use the backup.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Ask what happened</text><text x="62" y="432" font-size="14" fill="#3a4357">Mistake or ransomware?</text></svg></section>
+<section class="card">
+<h2>Install FSRM</h2>
+<pre><code>Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools</code></pre>
+</section>
+
+<section class="card">
+<h2>Quotas</h2>
+<table><thead><tr><th>Type</th><th>What happens at the limit</th><th>Use it for</th></tr></thead><tbody><tr><td>Hard</td><td>Saving stops</td><td>Personal folders</td></tr><tr><td>Soft</td><td>Only a warning</td><td>Finding out who uses what</td></tr></tbody></table>
+<pre><code>New-FsrmQuota -Path D:\Shares\Sales -Size 50GB -SoftLimit
+Get-FsrmQuota | Select-Object Path, Size, Usage</code></pre>
+<p>Start with soft quotas. After a month you have real numbers, and can agree fair limits.</p>
+</section>
+
+<section class="card">
+<h2>File screening</h2>
+<p>This blocks file types, such as music and video, on a business share.</p>
+<pre><code>New-FsrmFileScreen -Path D:\Shares\Sales -IncludeGroup "Audio and Video Files" -Active</code></pre>
+<p class="small"><strong>Note:</strong> File screening looks only at the file <strong>name</strong>. A user can rename song.mp3 to song.txt. It helps to keep order, but it is not a security tool.</p>
+</section>
+
+<section class="card">
+<h2>Shadow copies</h2>
+<p>In File Explorer, right-click drive D:, choose <strong>Properties, Shadow Copies</strong>, select the volume and enable it. The usual schedule is 07:00 and 12:00 on working days. Or use:</p>
+<pre><code>vssadmin add shadowstorage /for=D: /on=D: /maxsize=10%
+vssadmin create shadow /for=D:
+vssadmin list shadows</code></pre>
+<p>Windows keeps up to <strong>64</strong> shadow copies for each volume, and removes the oldest ones when the space is full.</p>
+</section>
+
+<section class="card">
+<h2>Example ticket</h2>
+<p><strong>"I saved over yesterday's price list."</strong> Open <code>\\DC01\Sales</code>, right-click the folder, choose <strong>Previous Versions</strong> and open the copy from 12:00. Copy the file to the desktop, check it with the user, then put it back under a new name.</p>
+</section>
+
+<section class="card">
+<h2>Which protection for which problem?</h2>
+<table><thead><tr><th>Problem</th><th>Shadow copy</th><th>Backup</th></tr></thead><tbody><tr><td>One file overwritten today</td><td>Quick</td><td>Slower</td></tr><tr><td>File from last year</td><td>Usually gone</td><td>Yes</td></tr><tr><td>Disk failed</td><td>No, it is on the same disk</td><td>Yes</td></tr><tr><td>Ransomware</td><td>Often deleted by the attacker</td><td>Yes, if it is offline or locked</td></tr></tbody></table>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Restoring the whole folder.</strong> You overwrite everybody's work since then.</li><li><strong>Hard quotas on the first day.</strong> People cannot save, and the phone rings.</li><li><strong>Believing that shadow copies are a backup.</strong> They are on the same disk.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>FSRM</dt><dd>File Server Resource Manager.</dd><dt>Quota</dt><dd>A limit on the space used by a folder.</dd><dt>File screen</dt><dd>A rule that blocks file types by name.</dd><dt>Shadow copy</dt><dd>An earlier version of files on the same volume.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"Shadow copies are my first choice when someone overwrites a file, because it takes a minute. I copy the old version beside the new one, not over it. For older files, failed disks or ransomware I use the real backup."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Are shadow copies a backup?"</h3><p>No. They sit on the same volume, so a disk failure or ransomware can remove them. They're a quick way to undo small mistakes.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which quota only warns?</p><button class="opt">Red</button><button class="opt">Hard</button><button class="opt" data-right>Soft</button><div class="why">A hard quota stops people from saving.</div></div>
+<div class="q"><p>2. What does file screening check?</p><button class="opt">The user's mood</button><button class="opt" data-right>The file name's ending</button><button class="opt">The file's content</button><div class="why">Renaming a file can get round it.</div></div>
+<div class="q"><p>3. How should you restore one file from Previous Versions?</p><button class="opt" data-right>Copy it out and check it</button><button class="opt">Delete the folder first</button><button class="opt">Restore the whole folder</button><div class="why">Restoring the folder overwrites newer work.</div></div>
+<div class="q"><p>4. The disk has failed. Do shadow copies help?</p><button class="opt">Only for photos</button><button class="opt">Yes</button><button class="opt" data-right>No</button><div class="why">They were on the same disk.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Turn on shadow copies, change a file and bring back the old version from PC01.</li><li>Set a soft quota and a file screen, and test both.</li><li>Write a two-sentence guide for users: "How to get back an old file".</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/storage/fsrm/fsrm-overview">Microsoft – File Server Resource Manager overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-22-ntfs-and-share-permissions.html">← Day 22: Share and NTFS permissions</a><a href="day-24-dfs-namespaces-replication.html">Day 24: DFS: one path for all shares →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>What breaks after moving to Windows Server 2025 (SMB, LDAP, RC4) · Mahyad Mirzabagheri</title>
+<meta name="description" content="Windows Server 2025 security defaults can block old NAS boxes, scanners and apps. See what changed in SMB, LDAP and Kerberos, and safe fixes.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-32-smb-ldap-kerberos-changes.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What breaks after moving to Windows Server 2025 (SMB, LDAP, RC4) · Mahyad Mirzabagheri">
+<meta property="og:description" content="Windows Server 2025 security defaults can block old NAS boxes, scanners and apps. See what changed in SMB, LDAP and Kerberos, and safe fixes.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-32-smb-ldap-kerberos-changes.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "What breaks after moving to Windows Server 2025 (SMB, LDAP, RC4)", "url": "https://mahyad.uk/windows-server-learning/lessons/day-32-smb-ldap-kerberos-changes.html", "description": "Windows Server 2025 security defaults can block old NAS boxes, scanners and apps. See what changed in SMB, LDAP and Kerberos, and safe fixes.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "What breaks after moving to Windows Server 2025 (SMB, LDAP, RC4)", "item": "https://mahyad.uk/windows-server-learning/lessons/day-32-smb-ldap-kerberos-changes.html"}]}]</script>
+</head>
+<body data-slug="day-32-smb-ldap-kerberos-changes">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 32</p><h1>What breaks after moving to Windows Server 2025 (SMB, LDAP, RC4)</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Security</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Windows Server 2025 is stricter. <strong>SMB signing</strong> is required for outgoing connections, new domains require <strong>LDAP signing</strong>, and <strong>RC4</strong> is going away in Kerberos. Old NAS boxes, scanners and apps may stop. <strong>Update the old device</strong> before you weaken the server.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="What stopped, and when?: After an upgrade or update?; Which connection is it?: Files, directory or sign-in.; Read the right log: SMB, Directory Service, System.; Update the old device: Firmware or new settings.; Still blocked?: A small, dated exception.; Plan a replacement: Remove the exception later."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">What stopped, and when?</text><text x="62" y="52" font-size="14" fill="#3a4357">After an upgrade or update?</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Which connection is it?</text><text x="62" y="128" font-size="14" fill="#3a4357">Files, directory or sign-in.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Read the right log</text><text x="62" y="204" font-size="14" fill="#3a4357">SMB, Directory Service, System.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Update the old device</text><text x="62" y="280" font-size="14" fill="#3a4357">Firmware or new settings.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Still blocked?</text><text x="62" y="356" font-size="14" fill="#3a4357">A small, dated exception.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Plan a replacement</text><text x="62" y="432" font-size="14" fill="#3a4357">Remove the exception later.</text></svg></section>
+<section class="card">
+<h2>What changed</h2>
+<table><thead><tr><th>Area</th><th>New behaviour</th><th>Who notices</th></tr></thead><tbody><tr><td>SMB client</td><td>Signing required for outgoing connections</td><td>Old NAS boxes and guest shares</td></tr><tr><td>SMB sign-in</td><td>A delay after each wrong NTLM try</td><td>Password-guessing tools</td></tr><tr><td>LDAP</td><td>Signing required in new domains</td><td>Old printers, phone systems and apps</td></tr><tr><td>Kerberos</td><td>No main tickets (TGT) with RC4</td><td>Very old systems</td></tr><tr><td>Remote access</td><td>New set-ups refuse PPTP and L2TP</td><td>Old VPN connections</td></tr><tr><td>Passwords</td><td>Old remote change methods are blocked</td><td>Old password tools</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>SMB signing</h2>
+<p>Signing adds a seal to each message, so that nobody can change it on the way. A NAS that allows <strong>guest</strong> access cannot sign.</p>
+<pre><code>Get-SmbClientConfiguration | Select-Object RequireSecuritySignature
+Get-SmbConnection | Select-Object ServerName, Dialect, Signed
+Set-SmbClientConfiguration -AuditServerDoesNotSupportSigning $true</code></pre>
+<p>The last line writes an event for each server that cannot sign. Events 31998 and 31999 are in the <strong>SMBClient, Audit</strong> log.</p>
+<p><strong>Fix:</strong> update the NAS firmware, turn on SMB 3, and use a real account and not guest.</p>
+</section>
+
+<section class="card">
+<h2>LDAP signing</h2>
+<p>Scanners that look up email addresses in AD often use plain LDAP on port 389. Move them to <strong>LDAPS on port 636</strong>, or turn on signing in the device. On a domain controller, event <strong>2889</strong> in the Directory Service log shows which address still connects without signing. It appears after you raise the logging level for LDAP interface events.</p>
+</section>
+
+<section class="card">
+<h2>Kerberos and RC4</h2>
+<p>Windows updates in 2026 made domain controllers stop using RC4 by default for service accounts. A service account with a very old password may have no AES key. The usual fix is simple: <strong>change the password of that account</strong>, and AES keys are created.</p>
+<pre><code>Get-ADUser -Filter 'ServicePrincipalName -like "*"' -Properties PasswordLastSet, msDS-SupportedEncryptionTypes | Select-Object Name, PasswordLastSet, msDS-SupportedEncryptionTypes</code></pre>
+<p>Look for <strong>KDCSVC</strong> events 201 to 209 in the System log of your domain controllers.</p>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"Scan to folder stopped after we replaced the file server."</strong> The scanner is from 2012 and supports only SMB1. Turning on SMB1 would open a very dangerous door. Update the firmware, or use scan to email, or let the scanner send files by a safer method. Then plan a new scanner.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Turning on SMB1.</strong> Ransomware such as WannaCry spread through it.</li><li><strong>Turning off signing for the whole company</strong> because of one device.</li><li><strong>Upgrading without a list of old devices.</strong> Find them first with audit events.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>SMB</dt><dd>The protocol for Windows file sharing, on port 445.</dd><dt>Signing</dt><dd>A seal that shows a message was not changed.</dd><dt>LDAPS</dt><dd>LDAP inside an encrypted connection, on port 636.</dd><dt>RC4</dt><dd>An old, weak encryption method.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"Before an upgrade I'd turn on auditing for signing and look for old devices. If something breaks, I update or reconfigure the old device first. If we need an exception, it's small, documented and has an end date. I wouldn't bring back SMB1."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"An old NAS can't be opened from Windows Server 2025. Why?"</h3><p>Probably it can't sign SMB messages, or it uses guest access. I'd check the SMB client audit log, update its firmware, turn on SMB 3 and use a proper account.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Why may an old NAS stop working?</p><button class="opt">DNS is too fast</button><button class="opt">It is too heavy</button><button class="opt" data-right>It cannot sign SMB traffic</button><div class="why">Signing is required for outgoing connections.</div></div>
+<div class="q"><p>2. A scanner only supports SMB1. What should you do?</p><button class="opt">Turn off the firewall</button><button class="opt" data-right>Update or replace it, or scan another way</button><button class="opt">Turn on SMB1</button><div class="why">SMB1 is dangerous.</div></div>
+<div class="q"><p>3. Which port does LDAPS use?</p><button class="opt" data-right>636</button><button class="opt">389</button><button class="opt">3389</button><div class="why">389 is for normal LDAP.</div></div>
+<div class="q"><p>4. How do you create AES keys for an old service account?</p><button class="opt">Rename it</button><button class="opt">Delete DNS</button><button class="opt" data-right>Change its password</button><div class="why">New keys are made when the password changes.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Run the SMB commands and check that your connection to DC01 is signed.</li><li>List the service accounts in your lab and the date of each password.</li><li>Write a short plan: which old devices would you check before upgrading a small office?</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview">Microsoft – SMB signing overview</a></li><li><a href="https://support.microsoft.com/help/5073381">Microsoft – Managing RC4 changes in Kerberos</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-31-harden-a-server.html">← Day 31: Harden a server step by step</a><a href="day-33-event-logs-and-auditing.html">Day 33: Event logs and auditing →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

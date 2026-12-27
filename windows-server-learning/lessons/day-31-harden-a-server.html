@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Windows Server 2025 hardening checklist · Mahyad Mirzabagheri</title>
+<meta name="description" content="A practical Windows Server 2025 hardening checklist: fewer roles, admin accounts, firewall, security baseline, BitLocker and safe remote access.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-31-harden-a-server.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows Server 2025 hardening checklist · Mahyad Mirzabagheri">
+<meta property="og:description" content="A practical Windows Server 2025 hardening checklist: fewer roles, admin accounts, firewall, security baseline, BitLocker and safe remote access.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-31-harden-a-server.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Windows Server 2025 hardening checklist", "url": "https://mahyad.uk/windows-server-learning/lessons/day-31-harden-a-server.html", "description": "A practical Windows Server 2025 hardening checklist: fewer roles, admin accounts, firewall, security baseline, BitLocker and safe remote access.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Windows Server 2025 hardening checklist", "item": "https://mahyad.uk/windows-server-learning/lessons/day-31-harden-a-server.html"}]}]</script>
+</head>
+<body data-slug="day-31-harden-a-server">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 7 · Day 31</p><h1>Windows Server 2025 hardening checklist</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Security</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Hardening means giving attackers <strong>less to attack</strong>. Remove what you do not need, limit who can sign in, keep the firewall on, apply Microsoft's <strong>security baseline</strong> and test it. Make one change at a time, so you know what broke.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Write down its job: One server, one main job.; Remove extras: Roles, apps and open ports.; Limit admins: Separate accounts, few people.; Apply a baseline: Test server first.; Protect the way in: VPN, MFA, no open RDP.; Check every month: Compare with the plan."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Write down its job</text><text x="62" y="52" font-size="14" fill="#3a4357">One server, one main job.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Remove extras</text><text x="62" y="128" font-size="14" fill="#3a4357">Roles, apps and open ports.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Limit admins</text><text x="62" y="204" font-size="14" fill="#3a4357">Separate accounts, few people.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Apply a baseline</text><text x="62" y="280" font-size="14" fill="#3a4357">Test server first.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Protect the way in</text><text x="62" y="356" font-size="14" fill="#3a4357">VPN, MFA, no open RDP.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Check every month</text><text x="62" y="432" font-size="14" fill="#3a4357">Compare with the plan.</text></svg></section>
+<section class="card">
+<h2>The checklist</h2>
+<table><thead><tr><th>Area</th><th>Do this</th></tr></thead><tbody><tr><td>Roles</td><td>Remove the ones nobody uses</td></tr><tr><td>Install type</td><td>Server Core where possible</td></tr><tr><td>Updates</td><td>Security updates within 14 days</td></tr><tr><td>Accounts</td><td>Separate admin accounts, and Windows LAPS</td></tr><tr><td>Firewall</td><td>On for all profiles, with only needed rules</td></tr><tr><td>Remote access</td><td>VPN and MFA. Never RDP open to the internet</td></tr><tr><td>Old protocols</td><td>SMB1 and TLS 1.0 off</td></tr><tr><td>Disks</td><td>BitLocker on physical servers</td></tr><tr><td>Logs</td><td>Sent to another place</td></tr><tr><td>Backups</td><td>One copy that attackers cannot change</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>See what is open</h2>
+<pre><code>Get-WindowsFeature | Where-Object Installed | Select-Object DisplayName
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, @{n='App';e={(Get-Process -Id $_.OwningProcess).Name}}
+Get-LocalGroupMember Administrators
+Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol</code></pre>
+<p>For each open port ask: what is it, who needs it, and from where?</p>
+</section>
+
+<section class="card">
+<h2>Microsoft's security baseline</h2>
+<p>Microsoft publishes a list of more than 350 recommended settings for Windows Server 2025. You can apply it with <strong>OSConfig</strong>, a PowerShell module that also corrects settings that drift away.</p>
+<pre><code>Install-Module -Name Microsoft.OSConfig -Scope AllUsers -Force
+Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default
+Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer | Format-Table Name, Value</code></pre>
+<p class="small"><strong>Note:</strong> The baseline is strict. For example, it asks for long passwords and can block old apps. Take a checkpoint, try it on a test server first, and restart afterwards. Domain controllers use a different scenario.</p>
+</section>
+
+<section class="card">
+<h2>Credential Guard</h2>
+<p>It keeps sign-in secrets in a protected area, so malware cannot copy them from memory. Windows Server 2025 turns it on by default on suitable hardware. Do not turn it off because an old app complains. Find out why first.</p>
+</section>
+
+<section class="card">
+<h2>Remote access</h2>
+<p>Attackers scan the internet for port 3389 all day. If someone asks you to "just open RDP on the router", say no and offer a VPN, Remote Desktop Gateway with MFA, or Azure Bastion.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Changing 50 settings at once.</strong> When something stops, you cannot tell which one did it.</li><li><strong>Everybody is a local administrator.</strong> One bad email then controls the server.</li><li><strong>Hardening once and never looking again.</strong> Settings drift.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Attack surface</dt><dd>Everything that an attacker could try.</dd><dt>Baseline</dt><dd>A recommended set of security settings.</dd><dt>Drift</dt><dd>Slow changes away from the agreed settings.</dd><dt>Credential Guard</dt><dd>Protects sign-in secrets from malware.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I start with the server's purpose and remove everything else. Then I limit administrators, keep the firewall on, patch within 14 days and apply a baseline on a test server first. I'd never open Remote Desktop to the internet. I'd use a VPN with MFA."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"How would you harden a new Windows Server?"</h3><p>Fewest roles, latest updates, separate admin accounts with LAPS, firewall on, old protocols off, Microsoft's baseline after testing, and logs and backups stored elsewhere.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What is the first step of hardening?</p><button class="opt" data-right>Decide what the server is for</button><button class="opt">Buy antivirus</button><button class="opt">Rename the users</button><div class="why">You can then remove everything else.</div></div>
+<div class="q"><p>2. Someone wants RDP open to the internet. What do you offer?</p><button class="opt">Port 3390 instead</button><button class="opt">A shorter password</button><button class="opt" data-right>A VPN with MFA</button><div class="why">Changing the port hides nothing.</div></div>
+<div class="q"><p>3. Where should you test a security baseline?</p><button class="opt">On the finance server</button><button class="opt" data-right>On a test server</button><button class="opt">Nowhere</button><div class="why">Strict settings can break old apps.</div></div>
+<div class="q"><p>4. What does Credential Guard protect?</p><button class="opt" data-right>Sign-in secrets in memory</button><button class="opt">Printer paper</button><button class="opt">Website speed</button><div class="why">Malware often tries to steal them.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>List the open ports on DC01 and explain five of them.</li><li>Check who is in the local Administrators group on PC01.</li><li>Apply the member server baseline to a test VM and note three changes.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines">Microsoft – Security baselines with OSConfig</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-30-high-availability.html">← Day 30: High availability and clusters</a><a href="day-32-smb-ldap-kerberos-changes.html">Day 32: New defaults: SMB, LDAP and Kerberos →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Group Policy not applying? How to find out why · Mahyad Mirzabagheri</title>
+<meta name="description" content="Group Policy not applying? Use gpresult, the right OU, filters, permissions and event logs to find the reason in a few minutes.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-18-group-policy-not-applying.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Group Policy not applying? How to find out why · Mahyad Mirzabagheri">
+<meta property="og:description" content="Group Policy not applying? Use gpresult, the right OU, filters, permissions and event logs to find the reason in a few minutes.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-18-group-policy-not-applying.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Group Policy not applying? How to find out why", "url": "https://mahyad.uk/windows-server-learning/lessons/day-18-group-policy-not-applying.html", "description": "Group Policy not applying? Use gpresult, the right OU, filters, permissions and event logs to find the reason in a few minutes.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Group Policy not applying? How to find out why", "item": "https://mahyad.uk/windows-server-learning/lessons/day-18-group-policy-not-applying.html"}]}]</script>
+</head>
+<body data-slug="day-18-group-policy-not-applying">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 18</p><h1>Group Policy not applying? How to find out why</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Group Policy</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Do not guess. Run <strong>gpresult</strong> on the affected PC. If the GPO is <strong>not listed</strong>, it is a link, OU or connection problem. If it is listed as <strong>denied</strong>, read the reason. If it is <strong>applied</strong>, another policy or the setting itself is the cause.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Run gpresult: As the affected user.; GPO not listed?: Wrong OU or no link.; Listed as denied?: Read the reason beside it.; Applied but no effect?: Another GPO wins.; Everything fails?: DNS, time or SYSVOL.; Fix one thing: gpupdate, then test again."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Run gpresult</text><text x="62" y="52" font-size="14" fill="#3a4357">As the affected user.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">GPO not listed?</text><text x="62" y="128" font-size="14" fill="#3a4357">Wrong OU or no link.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Listed as denied?</text><text x="62" y="204" font-size="14" fill="#3a4357">Read the reason beside it.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Applied but no effect?</text><text x="62" y="280" font-size="14" fill="#3a4357">Another GPO wins.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Everything fails?</text><text x="62" y="356" font-size="14" fill="#3a4357">DNS, time or SYSVOL.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Fix one thing</text><text x="62" y="432" font-size="14" fill="#3a4357">gpupdate, then test again.</text></svg></section>
+<section class="card">
+<h2>Get the facts</h2>
+<pre><code>gpresult /r
+gpresult /h C:\Temp\gp.html</code></pre>
+<p>Open the HTML file in a browser. It shows each setting and the <strong>winning GPO</strong>. For computer settings, run it as administrator.</p>
+</section>
+
+<section class="card">
+<h2>Read the result</h2>
+<table><thead><tr><th>gpresult says</th><th>Meaning</th><th>Fix</th></tr></thead><tbody><tr><td>GPO is missing</td><td>Object is in another OU, or the link is off</td><td>Move the object or enable the link</td></tr><tr><td>Denied (Security)</td><td>Filter or permission</td><td>Add the group, and Read for Authenticated Users</td></tr><tr><td>Denied (WMI Filter)</td><td>The PC does not match</td><td>Check the filter</td></tr><tr><td>Empty</td><td>The GPO has no settings on that side</td><td>You edited the wrong half</td></tr><tr><td>Applied, wrong value</td><td>Another GPO wins</td><td>Look at the winning GPO</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Check the basics</h2>
+<pre><code>Get-ADComputer PC01 | Select-Object DistinguishedName
+Get-ADUser slee | Select-Object DistinguishedName
+Test-ComputerSecureChannel -Verbose
+Test-Path \\ad.larkfield.example\SYSVOL</code></pre>
+<p>The first two lines show the real OU. New PCs often sit in the default <strong>Computers</strong> container, where no policy can be linked.</p>
+</section>
+
+<section class="card">
+<h2>Event log</h2>
+<p>Open <strong>Event Viewer, Applications and Services Logs, Microsoft, Windows, GroupPolicy, Operational</strong>. The System log also shows events 1058 (cannot read the policy file) and 1030.</p>
+</section>
+
+<section class="card">
+<h2>Loopback</h2>
+<p>Sometimes a <strong>computer</strong> should decide the <strong>user</strong> settings, for example on a shared PC in reception. Turn on <strong>loopback processing</strong>. <strong>Replace</strong> uses only the user settings from the computer's OU. <strong>Merge</strong> uses both, and the computer's side wins.</p>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"The new laptop has no S drive."</strong> gpresult shows that no company policies apply. <code>Get-ADComputer</code> shows it in the Computers container, and it is using public DNS. Set DNS to 10.20.0.10, move it to the right OU, restart and test.</p>
+<p>To stop this happening again, send new PCs to your own OU:</p>
+<pre><code>redircmp "OU=Computers,OU=Larkfield,DC=ad,DC=larkfield,DC=example"</code></pre>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Running gpupdate again and again.</strong> If the link is wrong, it changes nothing.</li><li><strong>Checking as an administrator and not as the user.</strong> User settings can be different.</li><li><strong>Forgetting that some settings need a restart</strong> or a new sign-in, such as software installation and folder redirection.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>gpresult</dt><dd>Shows which policies applied and why.</dd><dt>Winning GPO</dt><dd>The policy whose value is used.</dd><dt>Loopback</dt><dd>User settings chosen by the computer's OU.</dd><dt>Secure channel</dt><dd>The trust between a PC and the domain.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I start with gpresult as the affected user. If the GPO isn't listed, I check the OU and the link. If it's denied, I read the reason, usually security filtering. If it's applied but the value is wrong, I look for the winning GPO."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"One PC gets no policies at all. What do you check?"</h3><p>Whether it can find the domain: DNS settings, time, the secure channel and access to SYSVOL. Then its OU, because new PCs often stay in the default container.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What is the first tool to use?</p><button class="opt">A new GPO</button><button class="opt" data-right>gpresult</button><button class="opt">Reinstalling Windows</button><div class="why">It shows what applied and why.</div></div>
+<div class="q"><p>2. gpresult says "Denied (Security)". What do you check?</p><button class="opt" data-right>Security filtering and permissions</button><button class="opt">The monitor</button><button class="opt">The printer</button><div class="why">The user or PC may not be in the filter.</div></div>
+<div class="q"><p>3. Where do new PCs go by default?</p><button class="opt">The Staff OU</button><button class="opt">SYSVOL</button><button class="opt" data-right>The Computers container</button><div class="why">Policies cannot be linked to that container.</div></div>
+<div class="q"><p>4. When is loopback useful?</p><button class="opt">On every laptop</button><button class="opt" data-right>On a shared or kiosk PC</button><button class="opt">For DNS</button><div class="why">The PC's place then decides the user settings.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Break a policy in three ways (wrong OU, link off, wrong filter) and find each one with gpresult.</li><li>Make an HTML report and find a winning GPO.</li><li>Run <code>redircmp</code> in your lab and join a new PC to test it.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview">Microsoft – Group Policy overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-17-useful-group-policies.html">← Day 17: Useful policies for a company</a><a href="day-19-passwords-lockout-laps.html">Day 19: Passwords, lockouts and Windows LAPS →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

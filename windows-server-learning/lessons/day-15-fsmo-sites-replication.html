@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>FSMO roles, sites and replication in Active Directory · Mahyad Mirzabagheri</title>
+<meta name="description" content="Learn the five FSMO roles, how Active Directory sites and replication work, and which commands find a replication fault.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-15-fsmo-sites-replication.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FSMO roles, sites and replication in Active Directory · Mahyad Mirzabagheri">
+<meta property="og:description" content="Learn the five FSMO roles, how Active Directory sites and replication work, and which commands find a replication fault.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-15-fsmo-sites-replication.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "FSMO roles, sites and replication in Active Directory", "url": "https://mahyad.uk/windows-server-learning/lessons/day-15-fsmo-sites-replication.html", "description": "Learn the five FSMO roles, how Active Directory sites and replication work, and which commands find a replication fault.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "FSMO roles, sites and replication in Active Directory", "item": "https://mahyad.uk/windows-server-learning/lessons/day-15-fsmo-sites-replication.html"}]}]</script>
+</head>
+<body data-slug="day-15-fsmo-sites-replication">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 3 · Day 15</p><h1>FSMO roles, sites and replication in Active Directory</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Active Directory</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Domain controllers copy changes to each other. This is <strong>replication</strong>. Five special jobs, the <strong>FSMO roles</strong>, belong to one server at a time. <strong>Sites</strong> tell PCs which domain controller is near. Check all of this with <code>repadmin</code> and <code>dcdiag</code>.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Change made on DC01: A password reset, for example.; DC01 tells DC02: Within about 15 seconds.; Another site?: Waits for the schedule.; Check the summary: repadmin /replsummary; See an error?: Check DNS, time, ports.; Force and test: repadmin /syncall"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Change made on DC01</text><text x="62" y="52" font-size="14" fill="#3a4357">A password reset, for example.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">DC01 tells DC02</text><text x="62" y="128" font-size="14" fill="#3a4357">Within about 15 seconds.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Another site?</text><text x="62" y="204" font-size="14" fill="#3a4357">Waits for the schedule.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Check the summary</text><text x="62" y="280" font-size="14" fill="#3a4357">repadmin /replsummary</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">See an error?</text><text x="62" y="356" font-size="14" fill="#3a4357">Check DNS, time, ports.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Force and test</text><text x="62" y="432" font-size="14" fill="#3a4357">repadmin /syncall</text></svg></section>
+<section class="card">
+<h2>The five FSMO roles</h2>
+<table><thead><tr><th>Role</th><th>How many</th><th>What it does</th></tr></thead><tbody><tr><td>Schema master</td><td>1 per forest</td><td>Changes to the directory's design</td></tr><tr><td>Domain naming master</td><td>1 per forest</td><td>Adding or removing domains</td></tr><tr><td>PDC emulator</td><td>1 per domain</td><td>Time, password changes, lockouts, GPO editing</td></tr><tr><td>RID master</td><td>1 per domain</td><td>Gives out numbers for new security IDs</td></tr><tr><td>Infrastructure master</td><td>1 per domain</td><td>Links to objects in other domains</td></tr></tbody></table>
+<p>Notice the <strong>PDC emulator</strong> first. If it is down, you soon see problems with time and passwords.</p>
+<pre><code>netdom query fsmo
+Move-ADDirectoryServerOperationMasterRole -Identity DC02 -OperationMasterRole PDCEmulator, RIDMaster</code></pre>
+</section>
+
+<section class="card">
+<h2>Transfer or seize?</h2>
+<p><strong>Transfer</strong> when the old server still works. <strong>Seize</strong> (add <code>-Force</code>) only when it is gone for good. A server whose role was seized must never come back to the network without being rebuilt.</p>
+</section>
+
+<section class="card">
+<h2>Sites</h2>
+<p>A site is a place with a fast network, defined by its subnets. If you forget to add a subnet, PCs there may sign in through a domain controller in another city, which is slow.</p>
+<pre><code>New-ADReplicationSite -Name Stafford
+New-ADReplicationSubnet -Name "10.30.0.0/24" -Site Stafford
+nltest /dsgetsite</code></pre>
+</section>
+
+<section class="card">
+<h2>Find a replication fault</h2>
+<pre><code>repadmin /replsummary
+repadmin /showrepl
+dcdiag /test:replications /test:dns</code></pre>
+<p>The usual causes are DNS pointing to the wrong place, a clock difference, a closed firewall port, or a server that was off for too long. After <strong>180 days</strong> without replication, a domain controller must not return, because it could bring back deleted objects.</p>
+</section>
+
+<section class="card">
+<h2>Time</h2>
+<p>The PDC emulator should take its time from a trusted outside source. Every other machine follows the domain.</p>
+<pre><code>w32tm /query /status
+w32tm /config /manualpeerlist:"0.uk.pool.ntp.org 1.uk.pool.ntp.org" /syncfromflags:manual /reliable:yes /update</code></pre>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Seizing a role in a hurry.</strong> First check whether the old server can be started.</li><li><strong>Restoring an old virtual machine copy of a DC.</strong> Use a proper system state backup.</li><li><strong>Turning off an old DC without demoting it.</strong> Its records stay in AD and DNS and cause errors.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>FSMO</dt><dd>Flexible Single Master Operations: jobs held by one DC at a time.</dd><dt>Replication</dt><dd>Copying directory changes between domain controllers.</dd><dt>Site</dt><dd>A fast network location in Active Directory.</dd><dt>Tombstone lifetime</dt><dd>How long deleted objects are remembered, normally 180 days.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I check replication with repadmin /replsummary, then look at DNS, time and firewall ports. I know the PDC emulator matters most day to day, because it handles time and password changes. I'd transfer roles in a planned move and seize them only if the old server is gone for good."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Password resets work for some users only after a delay. Why?"</h3><p>The reset was made on one domain controller, and the user is using another. I'd check replication and whether the PDC emulator can be reached.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which role manages domain time?</p><button class="opt">RID master</button><button class="opt" data-right>PDC emulator</button><button class="opt">Schema master</button><div class="why">Other domain controllers follow it.</div></div>
+<div class="q"><p>2. When do you seize a role?</p><button class="opt" data-right>When the old holder is gone for good</button><button class="opt">Before each update</button><button class="opt">Every Monday</button><div class="why">Transfer is the normal method.</div></div>
+<div class="q"><p>3. Which command gives a replication summary?</p><button class="opt">gpupdate</button><button class="opt">ipconfig /all</button><button class="opt" data-right>repadmin /replsummary</button><div class="why">It shows failures for each domain controller.</div></div>
+<div class="q"><p>4. What should you do before removing an old DC?</p><button class="opt">Rename the domain</button><button class="opt" data-right>Demote it properly</button><button class="opt">Pull out the cable</button><div class="why">Demotion cleans up its records.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Find which server holds each FSMO role.</li><li>If your PC has enough memory, add DC02, create a user on one and find it on the other.</li><li>Run <code>dcdiag</code> and look up one warning.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft – Active Directory Domain Services overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-14-group-strategy-and-delegation.html">← Day 14: Group strategy and delegation</a><a href="day-16-group-policy-basics.html">Day 16: How Group Policy works →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

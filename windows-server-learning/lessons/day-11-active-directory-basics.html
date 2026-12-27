@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Active Directory explained: domains, trees, forests and OUs · Mahyad Mirzabagheri</title>
+<meta name="description" content="Active Directory explained in plain English: domains, trees, forests, OUs, objects and how a sign-in works with Kerberos and DNS.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-11-active-directory-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Active Directory explained: domains, trees, forests and OUs · Mahyad Mirzabagheri">
+<meta property="og:description" content="Active Directory explained in plain English: domains, trees, forests, OUs, objects and how a sign-in works with Kerberos and DNS.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-11-active-directory-basics.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Active Directory explained: domains, trees, forests and OUs", "url": "https://mahyad.uk/windows-server-learning/lessons/day-11-active-directory-basics.html", "description": "Active Directory explained in plain English: domains, trees, forests, OUs, objects and how a sign-in works with Kerberos and DNS.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Active Directory explained: domains, trees, forests and OUs", "item": "https://mahyad.uk/windows-server-learning/lessons/day-11-active-directory-basics.html"}]}]</script>
+</head>
+<body data-slug="day-11-active-directory-basics">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 3 · Day 11</p><h1>Active Directory explained: domains, trees, forests and OUs</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Active Directory</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Active Directory (AD DS) is the company's <strong>central list of users, computers and groups</strong>, with the rules for them. One account works on every PC. Computers find a domain controller through <strong>DNS</strong>, and <strong>Kerberos</strong> proves who the user is without sending the password around.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="User types a password: At a domain PC.; PC asks DNS: Where is a domain controller?; DC checks the account: Kerberos on port 88.; User gets a ticket: Proof of identity for hours.; User opens a file share: Shows a ticket, not a password.; Group Policy applies: Settings for that user and PC."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">User types a password</text><text x="62" y="52" font-size="14" fill="#3a4357">At a domain PC.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">PC asks DNS</text><text x="62" y="128" font-size="14" fill="#3a4357">Where is a domain controller?</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">DC checks the account</text><text x="62" y="204" font-size="14" fill="#3a4357">Kerberos on port 88.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">User gets a ticket</text><text x="62" y="280" font-size="14" fill="#3a4357">Proof of identity for hours.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">User opens a file share</text><text x="62" y="356" font-size="14" fill="#3a4357">Shows a ticket, not a password.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Group Policy applies</text><text x="62" y="432" font-size="14" fill="#3a4357">Settings for that user and PC.</text></svg></section>
+<section class="card">
+<h2>The parts</h2>
+<table><thead><tr><th>Part</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>Object</td><td>One item</td><td>User, PC, group, printer</td></tr><tr><td>OU</td><td>A folder for objects</td><td>Staff, Computers, Finance</td></tr><tr><td>Domain</td><td>One group of objects with one database</td><td>ad.larkfield.example</td></tr><tr><td>Tree</td><td>Domains that share a name</td><td>uk.example and leeds.uk.example</td></tr><tr><td>Forest</td><td>Everything, and the real security border</td><td>One company</td></tr><tr><td>Domain controller</td><td>A server with a copy of the database</td><td>DC01</td></tr></tbody></table>
+<p>Most small companies need <strong>one forest with one domain</strong>. Use OUs to organise it.</p>
+</section>
+
+<section class="card">
+<h2>What a domain controller stores</h2>
+<ul>
+<li>The database, in the file <code>ntds.dit</code>.</li>
+<li>The <strong>SYSVOL</strong> folder, with Group Policy files and scripts. It is copied to every domain controller.</li>
+<li>The <strong>global catalogue</strong>, a searchable list of objects in the whole forest.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Kerberos in simple words</h2>
+<p>At sign-in you receive a <strong>ticket-granting ticket</strong>, like a wristband at an event. When you open a file share, your PC shows the wristband and gets a ticket for that one server. Your password does not travel to each server.</p>
+<p>Tickets depend on time. If a PC's clock is more than <strong>5 minutes</strong> different from the domain controller, sign-in fails.</p>
+</section>
+
+<section class="card">
+<h2>AD DS or Entra ID?</h2>
+<table><thead><tr><th></th><th>AD DS</th><th>Entra ID</th></tr></thead><tbody><tr><td>Where</td><td>Your own servers</td><td>Microsoft's cloud</td></tr><tr><td>Manages</td><td>Domain PCs, files, Group Policy</td><td>Microsoft 365 and web apps</td></tr><tr><td>Speaks</td><td>Kerberos, LDAP</td><td>OAuth, SAML</td></tr></tbody></table>
+<p>Many companies use both and link them with a sync tool.</p>
+</section>
+
+<section class="card">
+<h2>A better AD in 2025</h2>
+<p>Windows Server 2025 adds a new functional level, a larger database page size (32k) for very big directories, and safer defaults for LDAP, passwords and Kerberos.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Thinking an OU gives access to files.</strong> Groups give access. OUs organise objects and receive policies.</li><li><strong>Having only one domain controller.</strong> If it stops, nobody can sign in to new places. Companies need at least two.</li><li><strong>Naming the domain after your website.</strong> Use a part such as <code>ad.company.co.uk</code>, so your public site still works inside.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>AD DS</dt><dd>Active Directory Domain Services.</dd><dt>LDAP</dt><dd>The language used to search and change the directory.</dd><dt>Kerberos</dt><dd>The ticket system that proves who you are.</dd><dt>SYSVOL</dt><dd>A shared folder with policies, copied between domain controllers.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"Active Directory is the central directory of users, computers and groups. PCs find a domain controller through DNS and sign in with Kerberos tickets. I'd use OUs to organise objects and apply policies, and groups to give access."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"What is the difference between an OU and a group?"</h3><p>An OU is a place where objects live, used for Group Policy and delegation. A group is a list of members, used for giving access. A user is in one OU but can be in many groups.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What gives a user access to a shared folder?</p><button class="opt">The PC's name</button><button class="opt">The OU they are in</button><button class="opt" data-right>A group with permission</button><div class="why">OUs do not carry file permissions.</div></div>
+<div class="q"><p>2. How far apart can clocks be before Kerberos fails, by default?</p><button class="opt">5 hours</button><button class="opt" data-right>5 minutes</button><button class="opt">5 days</button><div class="why">Tickets depend on accurate time.</div></div>
+<div class="q"><p>3. What do PCs use to find a domain controller?</p><button class="opt" data-right>DNS</button><button class="opt">DHCP</button><button class="opt">Email</button><div class="why">SRV records in DNS list them.</div></div>
+<div class="q"><p>4. What is the least number of DCs for a real company?</p><button class="opt">10</button><button class="opt">1</button><button class="opt" data-right>2</button><div class="why">A second one keeps sign-in working.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Draw your lab: the forest, the domain, three OUs and two groups.</li><li>Explain a sign-in aloud, using the wristband example.</li><li>List what would stop working if DC01 failed.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview">Microsoft – Active Directory Domain Services overview</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-10-dhcp-failover-and-faults.html">← Day 10: DHCP failover, relay and faults</a><a href="day-12-create-a-domain.html">Day 12: Create your first domain →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Build a free Windows Server 2025 home lab · Mahyad Mirzabagheri</title>
+<meta name="description" content="Build a free Windows Server 2025 home lab on a Windows 11 PC with Hyper-V or VirtualBox: downloads, memory, network and safe snapshots.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-03-build-your-lab.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build a free Windows Server 2025 home lab · Mahyad Mirzabagheri">
+<meta property="og:description" content="Build a free Windows Server 2025 home lab on a Windows 11 PC with Hyper-V or VirtualBox: downloads, memory, network and safe snapshots.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-03-build-your-lab.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Build a free Windows Server 2025 home lab", "url": "https://mahyad.uk/windows-server-learning/lessons/day-03-build-your-lab.html", "description": "Build a free Windows Server 2025 home lab on a Windows 11 PC with Hyper-V or VirtualBox: downloads, memory, network and safe snapshots.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Build a free Windows Server 2025 home lab", "item": "https://mahyad.uk/windows-server-learning/lessons/day-03-build-your-lab.html"}]}]</script>
+</head>
+<body data-slug="day-03-build-your-lab">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 1 · Day 3</p><h1>Build a free Windows Server 2025 home lab</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Hands-on</span><span class="badge">Lab</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>You need one Windows 11 PC with 16 GB of memory or more. Create two virtual machines: <strong>DC01</strong>, the server, and <strong>PC01</strong>, a staff computer. Keep them on a <strong>private network</strong>, so nothing you do can affect your home Wi-Fi. Microsoft gives you a free 180-day evaluation.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Check your PC: 64-bit, 16 GB+, 150 GB free.; Download two ISO files: Server 2025 and Windows 11.; Turn on Hyper-V: Or install VirtualBox on Home.; Make a private network: 10.20.0.0/24 for the lab.; Create DC01 and PC01: 4 GB, 2 CPUs, 60 GB each.; Take a checkpoint: Your undo button for mistakes."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Check your PC</text><text x="62" y="52" font-size="14" fill="#3a4357">64-bit, 16 GB+, 150 GB free.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Download two ISO files</text><text x="62" y="128" font-size="14" fill="#3a4357">Server 2025 and Windows 11.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Turn on Hyper-V</text><text x="62" y="204" font-size="14" fill="#3a4357">Or install VirtualBox on Home.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Make a private network</text><text x="62" y="280" font-size="14" fill="#3a4357">10.20.0.0/24 for the lab.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Create DC01 and PC01</text><text x="62" y="356" font-size="14" fill="#3a4357">4 GB, 2 CPUs, 60 GB each.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Take a checkpoint</text><text x="62" y="432" font-size="14" fill="#3a4357">Your undo button for mistakes.</text></svg></section>
+<section class="card">
+<h2>What the server needs</h2>
+<table><thead><tr><th>Item</th><th>Minimum</th><th>Good for this course</th></tr></thead><tbody><tr><td>Processor</td><td>1.4 GHz 64-bit with SSE4.2 and SLAT</td><td>Any recent Intel or AMD</td></tr><tr><td>Memory</td><td>2 GB with a desktop</td><td>4 GB for each machine</td></tr><tr><td>Disk</td><td>32 GB</td><td>60 GB, growing as needed</td></tr></tbody></table>
+<p class="small"><strong>Note:</strong> Windows Server 2025 needs an Intel or AMD (x64) processor. An Apple M-series Mac cannot run it as a normal virtual machine, so use a Windows PC or a cloud machine.</p>
+</section>
+
+<section class="card">
+<h2>Lab plan</h2>
+<table><thead><tr><th>Machine</th><th>Job</th><th>Address</th></tr></thead><tbody><tr><td>DC01</td><td>Windows Server 2025: directory, DNS, DHCP, files</td><td>10.20.0.10</td></tr><tr><td>PC01</td><td>Windows 11 Enterprise: a staff computer</td><td>From DHCP</td></tr><tr><td>Domain</td><td>ad.larkfield.example (an invented company)</td><td></td></tr></tbody></table>
+<p>The same names are used in my <a href="https://github.com/Mahyadmi/larkfield-it-lab">Larkfield lab scripts on GitHub</a>, which can build everything for you. Do it by hand first, so you understand each step.</p>
+</section>
+
+<section class="card">
+<h2>Hyper-V on Windows 11 Pro</h2>
+<p>Open PowerShell as administrator, run this and restart:</p>
+<pre><code>Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All</code></pre>
+<p>Then create the private network and the server:</p>
+<pre><code>New-VMSwitch -Name Lab -SwitchType Internal
+New-VM -Name DC01 -Generation 2 -MemoryStartupBytes 4GB -NewVHDPath C:\VMs\DC01.vhdx -NewVHDSizeBytes 60GB -SwitchName Lab
+Set-VM -Name DC01 -ProcessorCount 2 -AutomaticCheckpointsEnabled $false
+Add-VMDvdDrive -VMName DC01 -Path C:\ISO\server2025.iso
+Set-VMFirmware -VMName DC01 -FirstBootDevice (Get-VMDvdDrive -VMName DC01)</code></pre>
+<p>To give the lab internet access, add an address and NAT on your PC:</p>
+<pre><code>New-NetIPAddress -IPAddress 10.20.0.1 -PrefixLength 24 -InterfaceAlias "vEthernet (Lab)"
+New-NetNat -Name LabNat -InternalIPInterfaceAddressPrefix 10.20.0.0/24</code></pre>
+<p>On Windows 11 Home, use VirtualBox with a <strong>NAT Network</strong> for 10.20.0.0/24.</p>
+</section>
+
+<section class="card">
+<h2>Checkpoints</h2>
+<p>A checkpoint saves the state of the machine. Take one after each week. For DC01, shut it down first, because an old copy of a domain controller can confuse Active Directory.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Connecting the lab to your home network.</strong> Your lab DHCP server could give wrong addresses to your family's devices.</li><li><strong>Giving a machine too little memory.</strong> Updates and Active Directory become painfully slow.</li><li><strong>Treating a checkpoint as a backup.</strong> It sits on the same disk, so a broken disk loses both.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Virtual machine</dt><dd>A computer made in software that runs inside another.</dd><dt>ISO</dt><dd>A file that contains a whole installation disc.</dd><dt>Checkpoint</dt><dd>A saved state that you can return to. VirtualBox calls it a snapshot.</dd><dt>NAT</dt><dd>Lets a private network share one address to reach the internet.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd build a lab with an evaluation copy of Windows Server on a private virtual network. I use one server and one client, take checkpoints between stages, and keep lab DHCP away from the real network."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why keep a lab on a separate network?"</h3><p>A lab DHCP or DNS server could answer real devices and break their connection. A private switch keeps mistakes inside the lab.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Why should the lab be on a private network?</p><button class="opt">To make it faster</button><button class="opt" data-right>So lab DHCP cannot affect home devices</button><button class="opt">Because Microsoft requires it</button><div class="why">Two DHCP servers on one network cause wrong addresses.</div></div>
+<div class="q"><p>2. How much memory suits each lab machine?</p><button class="opt" data-right>4 GB</button><button class="opt">256 MB</button><button class="opt">64 GB</button><div class="why">2 GB is the desktop minimum, and 4 GB is comfortable.</div></div>
+<div class="q"><p>3. What is a checkpoint?</p><button class="opt">A type of user</button><button class="opt">A full backup on another disk</button><button class="opt" data-right>A saved state that you can return to</button><div class="why">It is useful for undoing mistakes in a lab.</div></div>
+<div class="q"><p>4. Which computer cannot run this lab as normal virtual machines?</p><button class="opt">A Windows 11 PC with an AMD CPU</button><button class="opt" data-right>An Apple M-series Mac</button><button class="opt">A Windows 11 PC with an Intel CPU</button><div class="why">Windows Server 2025 needs an x64 processor.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create DC01 and PC01 with the settings above. Do not install yet.</li><li>Check that both are on the Lab switch and not on your home network.</li><li>Write down the plan table and keep it beside you.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/hardware-requirements">Microsoft – Hardware requirements</a></li><li><a href="https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025">Microsoft – Windows Server 2025 free evaluation</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-02-editions-licensing-lifecycle.html">← Day 2: Editions, licensing and support dates</a><a href="day-04-install-and-first-setup.html">Day 4: Install and first set-up →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

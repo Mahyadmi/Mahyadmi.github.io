@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Hyper-V switches, checkpoints and live migration · Mahyad Mirzabagheri</title>
+<meta name="description" content="Hyper-V virtual switches, VLANs, checkpoints, Replica and live migration explained simply, with advice on what is safe in production.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-27-hyper-v-networks-checkpoints.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hyper-V switches, checkpoints and live migration · Mahyad Mirzabagheri">
+<meta property="og:description" content="Hyper-V virtual switches, VLANs, checkpoints, Replica and live migration explained simply, with advice on what is safe in production.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-27-hyper-v-networks-checkpoints.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Hyper-V switches, checkpoints and live migration", "url": "https://mahyad.uk/windows-server-learning/lessons/day-27-hyper-v-networks-checkpoints.html", "description": "Hyper-V virtual switches, VLANs, checkpoints, Replica and live migration explained simply, with advice on what is safe in production.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Hyper-V switches, checkpoints and live migration", "item": "https://mahyad.uk/windows-server-learning/lessons/day-27-hyper-v-networks-checkpoints.html"}]}]</script>
+</head>
+<body data-slug="day-27-hyper-v-networks-checkpoints">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 27</p><h1>Hyper-V switches, checkpoints and live migration</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Hyper-V</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>A <strong>virtual switch</strong> connects VMs: External reaches the real network, Internal reaches the host, Private only other VMs. <strong>Checkpoints</strong> are short-term undo points, not backups. <strong>Replica</strong> keeps a copy at another place, and <strong>live migration</strong> moves a running VM.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Before a risky change: Is there a good backup?; Take a checkpoint: Production type.; Make the change: Update or install.; Test the service: With a real user.; Good? Delete it: Within a day or two.; Bad? Apply it: You lose changes made since."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Before a risky change</text><text x="62" y="52" font-size="14" fill="#3a4357">Is there a good backup?</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Take a checkpoint</text><text x="62" y="128" font-size="14" fill="#3a4357">Production type.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Make the change</text><text x="62" y="204" font-size="14" fill="#3a4357">Update or install.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Test the service</text><text x="62" y="280" font-size="14" fill="#3a4357">With a real user.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Good? Delete it</text><text x="62" y="356" font-size="14" fill="#3a4357">Within a day or two.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Bad? Apply it</text><text x="62" y="432" font-size="14" fill="#3a4357">You lose changes made since.</text></svg></section>
+<section class="card">
+<h2>Virtual switches</h2>
+<table><thead><tr><th>Type</th><th>VM can reach</th><th>Use it for</th></tr></thead><tbody><tr><td>External</td><td>The real network</td><td>Normal servers</td></tr><tr><td>Internal</td><td>Host and other VMs</td><td>A lab</td></tr><tr><td>Private</td><td>Only other VMs</td><td>Isolated tests</td></tr></tbody></table>
+<pre><code>New-VMSwitch -Name Office -NetAdapterName "Ethernet 2" -AllowManagementOS $false
+Set-VMNetworkAdapterVlan -VMName FS01 -Access -VlanId 20</code></pre>
+<p>Creating an External switch cuts the host's network for a moment. Do not do it over Remote Desktop without another way in.</p>
+</section>
+
+<section class="card">
+<h2>Checkpoints</h2>
+<table><thead><tr><th>Type</th><th>What it saves</th><th>Safe for databases?</th></tr></thead><tbody><tr><td>Production (default)</td><td>Data, through the Windows backup system</td><td>Yes</td></tr><tr><td>Standard</td><td>Data, memory and running programs</td><td>Not for AD or databases</td></tr></tbody></table>
+<pre><code>Checkpoint-VM -Name FS01 -SnapshotName "Before update"
+Get-VMSnapshot -VMName FS01
+Remove-VMSnapshot -VMName FS01 -Name "Before update"</code></pre>
+<p>While a checkpoint exists, changes go to an <strong>AVHDX</strong> file that keeps growing. Never delete that file by hand. Delete the checkpoint in Hyper-V, and Windows joins the files together.</p>
+</section>
+
+<section class="card">
+<h2>Replica, migration and clustering</h2>
+<table><thead><tr><th>Tool</th><th>What it does</th><th>Data loss</th></tr></thead><tbody><tr><td>Live migration</td><td>Moves a running VM to another host</td><td>None</td></tr><tr><td>Hyper-V Replica</td><td>Copies a VM every 30 seconds, 5 or 15 minutes</td><td>A few minutes</td></tr><tr><td>Failover cluster</td><td>Restarts VMs on another host after a failure</td><td>Unsaved memory only</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"The host is out of space, but the VMs are small."</strong> Look for AVHDX files. Somebody took a checkpoint six months ago and forgot it. Check that a backup exists, make sure there is enough free space for joining the files, then delete the checkpoint in a quiet period.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Keeping checkpoints for months.</strong> They slow the VM down and fill the disk.</li><li><strong>Going back to an old checkpoint of a domain controller.</strong> Restore a proper backup instead.</li><li><strong>Thinking Replica is a backup.</strong> It also copies deletions and ransomware.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Virtual switch</dt><dd>A software switch for virtual machines.</dd><dt>AVHDX</dt><dd>The file with changes made after a checkpoint.</dd><dt>Replica</dt><dd>A second copy of a VM on another host.</dd><dt>Live migration</dt><dd>Moving a VM while it is running.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I use production checkpoints before a risky change and delete them soon after. They aren't backups, because they depend on the original disk. For moving a running VM I'd use live migration, and for a second site I'd consider Hyper-V Replica."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why are old checkpoints a problem?"</h3><p>The change file keeps growing, uses disk space and can slow the VM. The longer you wait, the longer it takes to join the files.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which switch connects VMs to the real network?</p><button class="opt">Internal</button><button class="opt" data-right>External</button><button class="opt">Private</button><div class="why">It uses a physical network adapter.</div></div>
+<div class="q"><p>2. How should you remove an AVHDX file?</p><button class="opt" data-right>Delete the checkpoint in Hyper-V</button><button class="opt">Rename it</button><button class="opt">Delete the file in Explorer</button><div class="why">Windows must join the files together.</div></div>
+<div class="q"><p>3. Which checkpoint type is the default?</p><button class="opt">Manual</button><button class="opt">Standard</button><button class="opt" data-right>Production</button><div class="why">It uses the Windows backup system.</div></div>
+<div class="q"><p>4. Does Hyper-V Replica protect against ransomware?</p><button class="opt">Only on Fridays</button><button class="opt" data-right>Not by itself</button><button class="opt">Yes, always</button><div class="why">Changed files are copied too.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Take a checkpoint of FS01, create a file, go back and see that it is gone.</li><li>Find the AVHDX file, delete the checkpoint and see the file disappear.</li><li>Draw the three switch types.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview">Microsoft – Hyper-V overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-26-hyper-v-basics.html">← Day 26: Hyper-V and virtual machines</a><a href="day-28-iis-web-server.html">Day 28: Web server with IIS →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

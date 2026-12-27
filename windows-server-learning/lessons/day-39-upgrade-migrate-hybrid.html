@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Upgrade or migrate to Windows Server 2025, and go hybrid · Mahyad Mirzabagheri</title>
+<meta name="description" content="Upgrade or migrate to Windows Server 2025: in-place upgrade paths, replacing a domain controller, moving files, Azure Arc and Entra ID sync.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-39-upgrade-migrate-hybrid.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Upgrade or migrate to Windows Server 2025, and go hybrid · Mahyad Mirzabagheri">
+<meta property="og:description" content="Upgrade or migrate to Windows Server 2025: in-place upgrade paths, replacing a domain controller, moving files, Azure Arc and Entra ID sync.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-39-upgrade-migrate-hybrid.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Upgrade or migrate to Windows Server 2025, and go hybrid", "url": "https://mahyad.uk/windows-server-learning/lessons/day-39-upgrade-migrate-hybrid.html", "description": "Upgrade or migrate to Windows Server 2025: in-place upgrade paths, replacing a domain controller, moving files, Azure Arc and Entra ID sync.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Upgrade or migrate to Windows Server 2025, and go hybrid", "item": "https://mahyad.uk/windows-server-learning/lessons/day-39-upgrade-migrate-hybrid.html"}]}]</script>
+</head>
+<body data-slug="day-39-upgrade-migrate-hybrid">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 8 · Day 39</p><h1>Upgrade or migrate to Windows Server 2025, and go hybrid</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Planning</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>You can <strong>upgrade in place</strong> from Windows Server 2012 R2 or later. For important servers, a <strong>new server and a move</strong> is usually safer, because you can go back. Replace domain controllers one at a time. <strong>Azure Arc</strong> and <strong>Entra Connect</strong> link your servers and users to the cloud.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Make a list: Roles, apps, versions, owners.; Check support: Does the app support 2025?; Back up and test: Try the restore first.; Build the new one beside it: Old one stays ready.; Move and check: In a quiet period.; Retire the old one: After a few weeks."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Make a list</text><text x="62" y="52" font-size="14" fill="#3a4357">Roles, apps, versions, owners.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Check support</text><text x="62" y="128" font-size="14" fill="#3a4357">Does the app support 2025?</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Back up and test</text><text x="62" y="204" font-size="14" fill="#3a4357">Try the restore first.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Build the new one beside it</text><text x="62" y="280" font-size="14" fill="#3a4357">Old one stays ready.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Move and check</text><text x="62" y="356" font-size="14" fill="#3a4357">In a quiet period.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Retire the old one</text><text x="62" y="432" font-size="14" fill="#3a4357">After a few weeks.</text></svg></section>
+<section class="card">
+<h2>Upgrade or migrate?</h2>
+<table><thead><tr><th></th><th>In-place upgrade</th><th>New server and move</th></tr></thead><tbody><tr><td>Time</td><td>Short</td><td>Longer</td></tr><tr><td>Old problems</td><td>Come with you</td><td>Stay behind</td></tr><tr><td>Way back</td><td>Restore a backup</td><td>Turn the old server on again</td></tr><tr><td>Good for</td><td>Simple servers, single app</td><td>Domain controllers, file servers</td></tr></tbody></table>
+<p>Windows Server 2016 leaves support in January 2027, so many companies are planning this now.</p>
+</section>
+
+<section class="card">
+<h2>Replace a domain controller</h2>
+<ol class="steps" start="1">
+<li>Check that the domain is healthy: <code>dcdiag</code> and <code>repadmin /replsummary</code>.</li>
+<li>Check that the functional level is 2016 or higher.</li>
+<li>Build DC02 with Windows Server 2025, join it and promote it.</li>
+<li>Wait for replication. Check SYSVOL and DNS.</li>
+<li>Move the FSMO roles, and set the time source on the new PDC emulator.</li>
+<li>Change DHCP and static devices to the new DNS address, or give the new server the old address later.</li>
+<li>Turn the old one <strong>off for a week</strong> as a test. Turn it on again, then demote it:</li>
+</ol>
+<pre><code>Uninstall-ADDSDomainController -DemoteOperationMasterRole -RemoveApplicationPartitions</code></pre>
+<ol class="steps" start="8">
+<li>When all are on 2025, you can raise the functional level. This cannot simply be undone.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>Move a file server</h2>
+<p>Microsoft's <strong>Storage Migration Service</strong> in Windows Admin Center copies shares, permissions and even the old server's name. Robocopy with a DFS namespace (Day 24) is the classic way.</p>
+</section>
+
+<section class="card">
+<h2>Connect servers to Azure Arc</h2>
+<p>Arc shows servers from anywhere in the Azure portal. It is the way to hotpatching, Azure Update Manager and pay-as-you-go licensing. Windows Server 2025 has a set-up icon for it. The basic connection is free, but some services on top cost money.</p>
+</section>
+
+<section class="card">
+<h2>Connect users to Entra ID</h2>
+<table><thead><tr><th>Tool</th><th>Idea</th></tr></thead><tbody><tr><td>Entra Connect Sync</td><td>A server in your network that copies users to the cloud</td></tr><tr><td>Entra Cloud Sync</td><td>A light agent, with settings in the cloud</td></tr></tbody></table>
+<p><strong>Password hash sync</strong> is the simplest and strongest start. Users then have one password for their PC and Microsoft 365. Change synced users in <strong>AD</strong>, not in the cloud, because AD is the source.</p>
+</section>
+
+<section class="card">
+<h2>A simple project plan</h2>
+<table><thead><tr><th>When</th><th>What</th></tr></thead><tbody><tr><td>Weeks 1 and 2</td><td>List servers, apps, owners and old devices</td></tr><tr><td>Week 3</td><td>Test in a lab, and turn on SMB and LDAP auditing</td></tr><tr><td>Week 4</td><td>New domain controller</td></tr><tr><td>Weeks 5 and 6</td><td>File, print and app servers</td></tr><tr><td>Week 8</td><td>Turn off and remove the old servers</td></tr></tbody></table>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Upgrading a domain controller in place without a second one.</strong> If it fails, nobody can sign in.</li><li><strong>Forgetting devices with typed-in DNS addresses,</strong> such as printers, cameras and phones.</li><li><strong>Raising the functional level on day one.</strong> Wait until everything is stable.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>In-place upgrade</dt><dd>Installing the new version over the old one.</dd><dt>Migration</dt><dd>Moving roles and data to a new server.</dd><dt>Demote</dt><dd>Remove the domain controller role properly.</dd><dt>Azure Arc</dt><dd>Manages servers outside Azure from the Azure portal.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"For a domain controller I'd build a new 2025 server, promote it, check replication, move the FSMO roles and demote the old one. For simple servers an in-place upgrade can be fine. In both cases I check app support, take a tested backup and have a way back."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Can you go straight from 2012 R2 to 2025?"</h3><p>Yes, Windows Server 2025 supports an in-place upgrade from 2012 R2 and later. But I'd check each application first, and for domain controllers I'd prefer a new server beside the old one.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. From which version can you upgrade directly to 2025?</p><button class="opt">Windows 7</button><button class="opt" data-right>2012 R2 or later</button><button class="opt">2003</button><div class="why">You can jump up to four versions.</div></div>
+<div class="q"><p>2. What is the safest way to replace a DC?</p><button class="opt" data-right>Add a new one, then demote the old one</button><button class="opt">Copy its disk</button><button class="opt">Delete the old one first</button><div class="why">Sign-in works the whole time.</div></div>
+<div class="q"><p>3. Where do you change a synced user's name?</p><button class="opt">In Microsoft 365</button><button class="opt">In DNS</button><button class="opt" data-right>In Active Directory</button><div class="why">AD is the source for synced users.</div></div>
+<div class="q"><p>4. Why turn the old DC off for a week before demoting it?</p><button class="opt">To cool it down</button><button class="opt" data-right>To find devices that still depend on it</button><button class="opt">To save electricity</button><div class="why">You can turn it on again quickly.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Make a list of your lab's roles as if you had to move them.</li><li>If you have the memory, add DC02 and move all FSMO roles to it and back.</li><li>Write a rollback plan for a file server move in five lines.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-overview">Microsoft – Upgrade overview</a></li><li><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/overview">Microsoft – Azure Arc-enabled servers</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-38-backup-and-ad-recovery.html">← Day 38: Backup and Active Directory recovery</a><a href="day-40-final-project-interview.html">Day 40: Final project and interview questions →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

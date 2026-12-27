@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>10 useful Group Policy settings for a small company · Mahyad Mirzabagheri</title>
+<meta name="description" content="Ten useful Group Policy settings for a small company, with exact paths: mapped drives, updates, USB control, printers, firewall and more.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-17-useful-group-policies.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="10 useful Group Policy settings for a small company · Mahyad Mirzabagheri">
+<meta property="og:description" content="Ten useful Group Policy settings for a small company, with exact paths: mapped drives, updates, USB control, printers, firewall and more.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-17-useful-group-policies.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "10 useful Group Policy settings for a small company", "url": "https://mahyad.uk/windows-server-learning/lessons/day-17-useful-group-policies.html", "description": "Ten useful Group Policy settings for a small company, with exact paths: mapped drives, updates, USB control, printers, firewall and more.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "10 useful Group Policy settings for a small company", "item": "https://mahyad.uk/windows-server-learning/lessons/day-17-useful-group-policies.html"}]}]</script>
+</head>
+<body data-slug="day-17-useful-group-policies">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 4 · Day 17</p><h1>10 useful Group Policy settings for a small company</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Group Policy</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Learn a small set of policies that almost every company uses: <strong>mapped drives, printers, updates, lock screen, firewall, USB storage, local admins and logs</strong>. Use <strong>Preferences</strong> for things users may change, and <strong>Policies</strong> for rules they must not.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Write the rule in words: &quot;Sales gets drive S.&quot;; Policy or Preference?: Must it be forced?; Find the setting: Computer or User side.; Target it: OU first, then a group filter.; Test with two users: One in the group, one not.; Document it: Purpose, owner and date."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Write the rule in words</text><text x="62" y="52" font-size="14" fill="#3a4357">"Sales gets drive S."</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Policy or Preference?</text><text x="62" y="128" font-size="14" fill="#3a4357">Must it be forced?</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Find the setting</text><text x="62" y="204" font-size="14" fill="#3a4357">Computer or User side.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Target it</text><text x="62" y="280" font-size="14" fill="#3a4357">OU first, then a group filter.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Test with two users</text><text x="62" y="356" font-size="14" fill="#3a4357">One in the group, one not.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Document it</text><text x="62" y="432" font-size="14" fill="#3a4357">Purpose, owner and date.</text></svg></section>
+<section class="card">
+<h2>Policy or Preference?</h2>
+<table><thead><tr><th></th><th>Policy</th><th>Preference</th></tr></thead><tbody><tr><td>Can the user change it?</td><td>No</td><td>Yes, until the next refresh</td></tr><tr><td>When the GPO is removed</td><td>The setting goes away</td><td>The setting normally stays</td></tr><tr><td>Example</td><td>Block USB storage</td><td>Map drive S</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Ten settings to know</h2>
+<table><thead><tr><th>Goal</th><th>Where to find it</th></tr></thead><tbody><tr><td>Map a drive</td><td>User, Preferences, Windows Settings, Drive Maps</td></tr><tr><td>Add a printer</td><td>User, Preferences, Control Panel Settings, Printers</td></tr><tr><td>Lock an idle PC</td><td>Computer, Security Options, Machine inactivity limit</td></tr><tr><td>Choose update times</td><td>Computer, Administrative Templates, Windows Components, Windows Update</td></tr><tr><td>Keep the firewall on</td><td>Computer, Windows Settings, Security Settings, Windows Defender Firewall</td></tr><tr><td>Block USB storage</td><td>Computer, Administrative Templates, System, Removable Storage Access</td></tr><tr><td>Control local admins</td><td>Computer, Preferences, Control Panel Settings, Local Users and Groups</td></tr><tr><td>Log failed sign-ins</td><td>Computer, Security Settings, Advanced Audit Policy</td></tr><tr><td>Set a home page</td><td>User or Computer, Administrative Templates, Microsoft Edge</td></tr><tr><td>Run a script at sign-in</td><td>User, Windows Settings, Scripts</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Example: map drive S for Sales</h2>
+<ol class="steps" start="1">
+<li>Create a GPO called <code>U-Map S drive Sales</code> and link it to the <strong>Staff</strong> OU.</li>
+<li>Go to <strong>User Configuration, Preferences, Windows Settings, Drive Maps</strong>. Choose <strong>New, Mapped Drive</strong>.</li>
+<li>Action <strong>Update</strong>, location <code>\\DC01\Sales</code>, letter <strong>S</strong>.</li>
+<li>On the <strong>Common</strong> tab, tick <strong>Item-level targeting</strong> and add the security group <code>GG-Sales</code>.</li>
+<li>Sign in as a member of Sales and as somebody else. Only one should see S.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>Filtering</h2>
+<table><thead><tr><th>Method</th><th>Use it when</th></tr></thead><tbody><tr><td>Different OUs</td><td>The groups of people are already separate</td></tr><tr><td>Security filtering</td><td>One GPO for some members of an OU</td></tr><tr><td>Item-level targeting</td><td>One item inside a Preference</td></tr><tr><td>WMI filter</td><td>A type of PC, such as laptops only (slower)</td></tr></tbody></table>
+<p>When you use security filtering, remove <strong>Authenticated Users</strong> from the filter but give it <strong>Read</strong> on the Delegation tab. Without Read, the PC cannot load the policy.</p>
+</section>
+
+<section class="card">
+<h2>The Central Store</h2>
+<p>Copy the ADMX files to <code>\\ad.larkfield.example\SYSVOL\ad.larkfield.example\Policies\PolicyDefinitions</code>. Then every administrator sees the same settings. Download new ADMX files for new versions of Windows, Edge and Office.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Putting a password in a Preference.</strong> Microsoft removed this because anyone could read it. Use Windows LAPS.</li><li><strong>Blocking USB without asking.</strong> Some staff need it for their work. Agree the exceptions first.</li><li><strong>Too many WMI filters.</strong> They slow down sign-in.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Preference</dt><dd>A setting that the user can change.</dd><dt>Item-level targeting</dt><dd>Rules that decide who gets one Preference item.</dd><dt>Security filtering</dt><dd>Limits a GPO to chosen groups.</dd><dt>ADMX</dt><dd>The files that describe policy settings.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"For things like mapped drives I use Group Policy Preferences with item-level targeting, so one GPO can serve several departments. For security rules I use normal policies, because users can't change them. I test with one user inside the group and one outside."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"What is the difference between a policy and a preference?"</h3><p>A policy is forced and disappears when the GPO is removed. A preference is a starting value that users can change, and it normally stays behind.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which type is best for a mapped drive?</p><button class="opt">Audit policy</button><button class="opt">Password policy</button><button class="opt" data-right>Preference</button><div class="why">Drive Maps is a Preference.</div></div>
+<div class="q"><p>2. Where does the Central Store live?</p><button class="opt">On each user's desktop</button><button class="opt" data-right>In SYSVOL</button><button class="opt">In the Recycle Bin</button><div class="why">All domain controllers then share it.</div></div>
+<div class="q"><p>3. You remove Authenticated Users from security filtering. What must you add?</p><button class="opt" data-right>Read permission for it</button><button class="opt">Full control for everyone</button><button class="opt">Nothing</button><div class="why">PCs need Read to load the policy.</div></div>
+<div class="q"><p>4. How should local admin passwords be managed?</p><button class="opt">A Preference with a password</button><button class="opt">A text file</button><button class="opt" data-right>Windows LAPS</button><div class="why">Passwords in Preferences could be read by anyone.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Map drive S for Sales and test with two users.</li><li>Block USB storage on a test OU and check the setting with gpresult.</li><li>Set up the Central Store.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview">Microsoft – Group Policy overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-16-group-policy-basics.html">← Day 16: How Group Policy works</a><a href="day-18-group-policy-not-applying.html">Day 18: Fix a policy that does not apply →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

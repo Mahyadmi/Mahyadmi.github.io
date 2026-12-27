@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Disks and volumes: NTFS or ReFS on Windows Server 2025 · Mahyad Mirzabagheri</title>
+<meta name="description" content="Prepare disks on Windows Server 2025: GPT, volumes, NTFS vs ReFS, RAID, Storage Spaces and what to do when a server disk is nearly full.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-21-disks-volumes-refs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Disks and volumes: NTFS or ReFS on Windows Server 2025 · Mahyad Mirzabagheri">
+<meta property="og:description" content="Prepare disks on Windows Server 2025: GPT, volumes, NTFS vs ReFS, RAID, Storage Spaces and what to do when a server disk is nearly full.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-21-disks-volumes-refs.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Disks and volumes: NTFS or ReFS on Windows Server 2025", "url": "https://mahyad.uk/windows-server-learning/lessons/day-21-disks-volumes-refs.html", "description": "Prepare disks on Windows Server 2025: GPT, volumes, NTFS vs ReFS, RAID, Storage Spaces and what to do when a server disk is nearly full.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Disks and volumes: NTFS or ReFS on Windows Server 2025", "item": "https://mahyad.uk/windows-server-learning/lessons/day-21-disks-volumes-refs.html"}]}]</script>
+</head>
+<body data-slug="day-21-disks-volumes-refs">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 21</p><h1>Disks and volumes: NTFS or ReFS on Windows Server 2025</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Storage</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Bring a new disk <strong>online</strong>, use <strong>GPT</strong>, create a volume and format it. Choose <strong>NTFS</strong> for most things and <strong>ReFS</strong> for virtual machines and backups. RAID keeps a server running when a disk fails, but <strong>RAID is not a backup</strong>.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Add the disk: See it with Get-Disk.; Initialise as GPT: Works above 2 TB.; Create a partition: Give it a letter.; Format it: NTFS for file shares.; Keep data off C:: A full C: stops Windows.; Watch the free space: Alert below 15%."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Add the disk</text><text x="62" y="52" font-size="14" fill="#3a4357">See it with Get-Disk.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Initialise as GPT</text><text x="62" y="128" font-size="14" fill="#3a4357">Works above 2 TB.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Create a partition</text><text x="62" y="204" font-size="14" fill="#3a4357">Give it a letter.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Format it</text><text x="62" y="280" font-size="14" fill="#3a4357">NTFS for file shares.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Keep data off C:</text><text x="62" y="356" font-size="14" fill="#3a4357">A full C: stops Windows.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Watch the free space</text><text x="62" y="432" font-size="14" fill="#3a4357">Alert below 15%.</text></svg></section>
+<section class="card">
+<h2>Prepare a new disk</h2>
+<pre><code>Get-Disk
+Initialize-Disk -Number 1 -PartitionStyle GPT
+New-Partition -DiskNumber 1 -UseMaximumSize -DriveLetter D | Format-Volume -FileSystem NTFS -NewFileSystemLabel Data</code></pre>
+<p class="small"><strong>Note:</strong> Check the disk number twice. Formatting the wrong disk destroys its data.</p>
+</section>
+
+<section class="card">
+<h2>NTFS or ReFS?</h2>
+<table><thead><tr><th></th><th>NTFS</th><th>ReFS</th></tr></thead><tbody><tr><td>General file shares</td><td>Best choice</td><td>Possible</td></tr><tr><td>Virtual machines, backup storage</td><td>Good</td><td>Very good, with fast copies</td></tr><tr><td>Quotas (FSRM), file-level compression</td><td>Yes</td><td>No</td></tr><tr><td>Repairs damage</td><td>chkdsk</td><td>Mostly by itself, with mirrored storage</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>RAID in one table</h2>
+<table><thead><tr><th>Level</th><th>Disks</th><th>Can lose</th><th>Good for</th></tr></thead><tbody><tr><td>RAID 1</td><td>2</td><td>1 disk</td><td>The system disk</td></tr><tr><td>RAID 5</td><td>3 or more</td><td>1 disk</td><td>Reading, small arrays</td></tr><tr><td>RAID 6</td><td>4 or more</td><td>2 disks</td><td>Large arrays</td></tr><tr><td>RAID 10</td><td>4 or more</td><td>1 in each pair</td><td>Databases, virtual machines</td></tr></tbody></table>
+<p>Hardware RAID uses a controller card. <strong>Storage Spaces</strong> does something similar in Windows, with mirror or parity.</p>
+</section>
+
+<section class="card">
+<h2>Make a volume bigger</h2>
+<pre><code>Resize-VHD -Path C:\VMs\DC01-Data.vhdx -SizeBytes 100GB
+$max = (Get-PartitionSupportedSize -DriveLetter D).SizeMax
+Resize-Partition -DriveLetter D -Size $max</code></pre>
+<p>The first line runs on the Hyper-V host. The others run inside the server.</p>
+</section>
+
+<section class="card">
+<h2>The disk is full</h2>
+<ol class="steps" start="1">
+<li>Find what is using the space, starting with the largest folders.</li>
+<li>Usual suspects: logs, old backups, IIS logs, user files, and update files.</li>
+<li>Clean Windows files with <code>Dism /Online /Cleanup-Image /StartComponentCleanup</code>.</li>
+<li>Make the volume bigger if the growth is normal.</li>
+<li>Set an alert, so that next time you know early.</li>
+</ol>
+<pre><code>Get-ChildItem D:\ -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 20 FullName, @{n='GB';e={[math]::Round($_.Length/1GB,2)}}</code></pre>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Calling RAID a backup.</strong> If someone deletes a file, it disappears from every disk at once.</li><li><strong>Deleting log files at random.</strong> Database logs are not rubbish. Ask first.</li><li><strong>Ignoring one failed disk.</strong> A second failure may lose everything. Replace it now.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>GPT</dt><dd>The modern partition style, for disks above 2 TB and UEFI.</dd><dt>Volume</dt><dd>A formatted area with a drive letter or folder.</dd><dt>ReFS</dt><dd>Resilient File System, good for large files.</dd><dt>Storage Spaces</dt><dd>Windows software that joins disks into one pool.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I keep data on a separate volume from Windows, use NTFS for file shares and consider ReFS for virtual machines or backup storage. RAID protects against a failed disk, but I still need backups for deleted or encrypted files."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"A server's C: drive is full. What do you do?"</h3><p>I'd find the largest folders first, then clean safe items such as old logs and update files. I'd extend the disk if the growth is normal, and add an alert so we hear about it earlier.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which RAID level survives any two failed disks?</p><button class="opt">RAID 1</button><button class="opt" data-right>RAID 6</button><button class="opt">RAID 5</button><div class="why">It stores two sets of parity.</div></div>
+<div class="q"><p>2. Which file system suits a normal file share with quotas?</p><button class="opt" data-right>NTFS</button><button class="opt">FAT32</button><button class="opt">ReFS</button><div class="why">FSRM quotas need NTFS.</div></div>
+<div class="q"><p>3. Why use GPT?</p><button class="opt">It is a virus scanner</button><button class="opt">It is a backup</button><button class="opt" data-right>It supports disks above 2 TB</button><div class="why">The older MBR style stops at 2 TB.</div></div>
+<div class="q"><p>4. Does RAID protect against a deleted file?</p><button class="opt">Only on Mondays</button><button class="opt" data-right>No</button><button class="opt">Yes</button><div class="why">The deletion happens on all disks.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Add a 20 GB virtual disk, format it as D: and copy some files to it.</li><li>Make the disk 30 GB and extend the volume.</li><li>List the ten largest files on your server.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-20-join-a-pc-to-the-domain.html">← Day 20: Join a PC and fix trust errors</a><a href="day-22-ntfs-and-share-permissions.html">Day 22: Share and NTFS permissions →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

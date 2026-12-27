@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Set up a DNS server on Windows Server 2025 · Mahyad Mirzabagheri</title>
+<meta name="description" content="Set up a DNS server on Windows Server 2025: install the role, create a zone, add records and test them with nslookup and PowerShell.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-07-install-dns-server.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Set up a DNS server on Windows Server 2025 · Mahyad Mirzabagheri">
+<meta property="og:description" content="Set up a DNS server on Windows Server 2025: install the role, create a zone, add records and test them with nslookup and PowerShell.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-07-install-dns-server.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Set up a DNS server on Windows Server 2025", "url": "https://mahyad.uk/windows-server-learning/lessons/day-07-install-dns-server.html", "description": "Set up a DNS server on Windows Server 2025: install the role, create a zone, add records and test them with nslookup and PowerShell.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Set up a DNS server on Windows Server 2025", "item": "https://mahyad.uk/windows-server-learning/lessons/day-07-install-dns-server.html"}]}]</script>
+</head>
+<body data-slug="day-07-install-dns-server">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 2 · Day 7</p><h1>Set up a DNS server on Windows Server 2025</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Networking</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>DNS turns names into addresses. In a Windows network it does even more: PCs use it to <strong>find a domain controller</strong>. If DNS is wrong, sign-in, Group Policy and file shares all fail. Install the role, create a zone, add a record and test it.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="PC asks for a name: files.ad.larkfield.example; Checks its own memory: Cache and hosts file.; Asks the DNS server: 10.20.0.10; Server looks in its zones: Found? It answers.; Not its zone?: It asks a forwarder.; PC connects: To the address it was given."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">PC asks for a name</text><text x="62" y="52" font-size="14" fill="#3a4357">files.ad.larkfield.example</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Checks its own memory</text><text x="62" y="128" font-size="14" fill="#3a4357">Cache and hosts file.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Asks the DNS server</text><text x="62" y="204" font-size="14" fill="#3a4357">10.20.0.10</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Server looks in its zones</text><text x="62" y="280" font-size="14" fill="#3a4357">Found? It answers.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Not its zone?</text><text x="62" y="356" font-size="14" fill="#3a4357">It asks a forwarder.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">PC connects</text><text x="62" y="432" font-size="14" fill="#3a4357">To the address it was given.</text></svg></section>
+<section class="card">
+<h2>Install the role</h2>
+<pre><code>Install-WindowsFeature -Name DNS -IncludeManagementTools</code></pre>
+<p class="small"><strong>Note:</strong> When you create a domain, Windows can install DNS for you. In the lab, practise with a test zone first.</p>
+</section>
+
+<section class="card">
+<h2>Zones</h2>
+<table><thead><tr><th>Zone type</th><th>What it does</th></tr></thead><tbody><tr><td>Primary</td><td>Holds the records that you can change</td></tr><tr><td>Secondary</td><td>A read-only copy from another server</td></tr><tr><td>Stub</td><td>Only the names of the servers for a zone</td></tr><tr><td>Forward lookup</td><td>Name to address</td></tr><tr><td>Reverse lookup</td><td>Address to name</td></tr></tbody></table>
+<p>On a domain controller, zones are normally <strong>AD-integrated</strong>. They are copied to other domain controllers automatically, and only trusted computers can update them.</p>
+</section>
+
+<section class="card">
+<h2>Create a zone and a record</h2>
+<pre><code>Add-DnsServerPrimaryZone -Name practice.example -ZoneFile practice.example.dns
+Add-DnsServerResourceRecordA -ZoneName practice.example -Name intranet -IPv4Address 10.20.0.10
+Add-DnsServerPrimaryZone -NetworkId 10.20.0.0/24 -ZoneFile 0.20.10.in-addr.arpa.dns
+Get-DnsServerResourceRecord -ZoneName practice.example</code></pre>
+<p>Test it from the server and then from PC01:</p>
+<pre><code>Resolve-DnsName intranet.practice.example -Server 10.20.0.10
+nslookup intranet.practice.example 10.20.0.10</code></pre>
+</section>
+
+<section class="card">
+<h2>The most important rule</h2>
+<p>Domain PCs must use <strong>only your internal DNS servers</strong>. If you add a public server such as 8.8.8.8 "as a backup", a PC may ask it about your domain. It answers that the domain does not exist, and sign-in or Group Policy fails at random.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Adding public DNS to domain PCs.</strong> Put public servers in the forwarders on the DNS server.</li><li><strong>Pointing a domain controller at the internet provider's DNS.</strong> It must use itself and other domain controllers.</li><li><strong>Deleting records you do not recognise.</strong> Names that start with an underscore tell PCs where domain controllers are.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Zone</dt><dd>The part of DNS that a server manages, such as one domain.</dd><dt>Record</dt><dd>One entry, for example a name and its address.</dd><dt>Forwarder</dt><dd>Another DNS server that yours asks about outside names.</dd><dt>AD-integrated zone</dt><dd>A zone stored in Active Directory and copied to other domain controllers.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"In a domain, clients must point only to internal DNS, because they use it to find domain controllers. External names go through forwarders on the server. If sign-in or Group Policy is failing, DNS is one of the first things I check."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why shouldn't you put 8.8.8.8 on a domain PC?"</h3><p>It knows nothing about the internal domain. If the PC asks it, it can't find a domain controller, and problems come and go. I'd set it as a forwarder on the DNS server.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which DNS servers should a domain PC use?</p><button class="opt" data-right>Only the internal ones</button><button class="opt">One internal and one public</button><button class="opt">Only public ones</button><div class="why">Public servers do not know your internal domain.</div></div>
+<div class="q"><p>2. What does a forward lookup zone do?</p><button class="opt">User to password</button><button class="opt">Address to name</button><button class="opt" data-right>Name to address</button><div class="why">Reverse lookup does the opposite.</div></div>
+<div class="q"><p>3. Where do you set a public DNS server?</p><button class="opt">In the user's profile</button><button class="opt" data-right>In the forwarders on your DNS server</button><button class="opt">On every PC</button><div class="why">Your server then asks it about outside names.</div></div>
+<div class="q"><p>4. What is special about an AD-integrated zone?</p><button class="opt" data-right>It is copied to other domain controllers automatically</button><button class="opt">It never changes</button><button class="opt">It works without a server</button><div class="why">It is stored in Active Directory.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create the practice zone, add two records and test them.</li><li>Add a wrong address, test it, correct it, and run <code>ipconfig /flushdns</code> on the client.</li><li>Open DNS Manager and find the same records.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-overview">Microsoft – DNS overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-06-server-ip-settings.html">← Day 6: IP settings and network tests</a><a href="day-08-dns-records-and-faults.html">Day 8: DNS records, forwarders and clean-up →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

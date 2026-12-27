@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Set up a print server and fix common printer problems · Mahyad Mirzabagheri</title>
+<meta name="description" content="Set up a Windows print server, share a printer with Group Policy, clear a stuck queue and keep the Print Spooler secure.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-25-print-server.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Set up a print server and fix common printer problems · Mahyad Mirzabagheri">
+<meta property="og:description" content="Set up a Windows print server, share a printer with Group Policy, clear a stuck queue and keep the Print Spooler secure.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-25-print-server.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Set up a print server and fix common printer problems", "url": "https://mahyad.uk/windows-server-learning/lessons/day-25-print-server.html", "description": "Set up a Windows print server, share a printer with Group Policy, clear a stuck queue and keep the Print Spooler secure.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Set up a print server and fix common printer problems", "item": "https://mahyad.uk/windows-server-learning/lessons/day-25-print-server.html"}]}]</script>
+</head>
+<body data-slug="day-25-print-server">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 5 · Day 25</p><h1>Set up a print server and fix common printer problems</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Printing</span><span class="badge">Troubleshooting</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>A print server keeps printers, drivers and queues in one place. Share the printer, send it to users with <strong>Group Policy</strong>, and learn to clear a <strong>stuck queue</strong>. Turn the Print Spooler <strong>off</strong> on domain controllers and other servers that do not print.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="One user or everyone?: One: check their PC.; Look at the printer: Paper, error, power.; Can you reach it?: ping, then port 9100.; Look at the queue: One bad job blocks all.; Restart the spooler: After clearing the job.; Print a test page: Then tell the user."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">One user or everyone?</text><text x="62" y="52" font-size="14" fill="#3a4357">One: check their PC.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Look at the printer</text><text x="62" y="128" font-size="14" fill="#3a4357">Paper, error, power.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Can you reach it?</text><text x="62" y="204" font-size="14" fill="#3a4357">ping, then port 9100.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Look at the queue</text><text x="62" y="280" font-size="14" fill="#3a4357">One bad job blocks all.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Restart the spooler</text><text x="62" y="356" font-size="14" fill="#3a4357">After clearing the job.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Print a test page</text><text x="62" y="432" font-size="14" fill="#3a4357">Then tell the user.</text></svg></section>
+<section class="card">
+<h2>Create and share a printer</h2>
+<pre><code>Install-WindowsFeature -Name Print-Server -IncludeManagementTools
+Add-PrinterPort -Name IP_10.20.0.150 -PrinterHostAddress 10.20.0.150
+Add-PrinterDriver -Name "Microsoft IPP Class Driver"
+Add-Printer -Name "Sales-Floor1" -DriverName "Microsoft IPP Class Driver" -PortName IP_10.20.0.150 -Shared -ShareName Sales-Floor1</code></pre>
+<p>Give the printer a <strong>DHCP reservation</strong>, so that its address never changes. Use names that tell people where it is.</p>
+</section>
+
+<section class="card">
+<h2>Send it to users</h2>
+<p>Use <strong>User Configuration, Preferences, Control Panel Settings, Printers</strong>, with item-level targeting for the department or floor.</p>
+</section>
+
+<section class="card">
+<h2>Clear a stuck queue</h2>
+<ol class="steps" start="1">
+<li>Open the queue and cancel the job at the top.</li>
+<li>If it stays on "Deleting", clear the folder:</li>
+</ol>
+<pre><code>Stop-Service Spooler
+Remove-Item C:\Windows\System32\spool\PRINTERS\* -Force
+Start-Service Spooler</code></pre>
+<p class="small"><strong>Note:</strong> This removes <strong>every</strong> waiting job on that server. Tell people to print again.</p>
+</section>
+
+<section class="card">
+<h2>Common faults</h2>
+<table><thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead><tbody><tr><td>Everyone, one printer</td><td>The printer, its network or a stuck job</td></tr><tr><td>One user, all printers</td><td>Spooler on their PC or their profile</td></tr><tr><td>Strange symbols</td><td>Wrong driver</td></tr><tr><td>Offline, but it is on</td><td>The IP address changed, or the SNMP check is wrong</td></tr><tr><td>Prints from Word, not from PDF</td><td>The app or its settings</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Security</h2>
+<p>The spooler has had serious security holes, such as PrintNightmare in 2021. So:</p>
+<ul>
+<li>Turn it off where nobody prints, above all on domain controllers.</li>
+<li>Let only administrators install drivers. That is the default now.</li>
+<li>Prefer modern IPP drivers. Microsoft is moving away from drivers made by each printer company.</li>
+</ul>
+<pre><code>Stop-Service Spooler
+Set-Service Spooler -StartupType Disabled</code></pre>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Reinstalling the driver first.</strong> Look at the printer and the queue. They are more often the cause.</li><li><strong>Connecting each PC directly to the printer.</strong> Changing the printer then means visiting every PC.</li><li><strong>Leaving the spooler on for domain controllers.</strong></li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Print Spooler</dt><dd>The Windows service that manages print jobs.</dd><dt>Queue</dt><dd>The list of waiting jobs.</dd><dt>IPP</dt><dd>Internet Printing Protocol, the modern standard.</dd><dt>Driver</dt><dd>Software that translates for the printer.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I first ask whether it's one user or everyone. For everyone, I look at the printer itself, test its address, then check the queue for a stuck job. If I need to clear the spool folder, I warn people, because all waiting jobs are lost."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Why turn off the Print Spooler on a domain controller?"</h3><p>It isn't needed there, and it has had serious vulnerabilities. Removing it takes away a way to attack the most important server.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Everyone's jobs are stuck behind one document. What do you do?</p><button class="opt" data-right>Cancel that job</button><button class="opt">Reset passwords</button><button class="opt">Buy a printer</button><div class="why">One bad job can block the queue.</div></div>
+<div class="q"><p>2. Which service handles printing?</p><button class="opt">DNS</button><button class="opt">DHCP</button><button class="opt" data-right>Spooler</button><div class="why">Its display name is Print Spooler.</div></div>
+<div class="q"><p>3. How do you keep a printer's address the same?</p><button class="opt">A longer name</button><button class="opt" data-right>DHCP reservation</button><button class="opt">A new cable</button><div class="why">The server then always finds it.</div></div>
+<div class="q"><p>4. What do strange symbols usually mean?</p><button class="opt" data-right>Wrong driver</button><button class="opt">No paper</button><button class="opt">A full mailbox</button><div class="why">The printer does not understand the data.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create a printer that uses a made-up address and send a job to it.</li><li>Watch the job stick, then clear the queue safely.</li><li>Turn off the spooler on DC01 when you finish, and explain why.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025">Microsoft – What&#x27;s new in Windows Server 2025</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-24-dfs-namespaces-replication.html">← Day 24: DFS: one path for all shares</a><a href="day-26-hyper-v-basics.html">Day 26: Hyper-V and virtual machines →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

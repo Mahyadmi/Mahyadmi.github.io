@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Set up IIS on Windows Server 2025 with HTTPS · Mahyad Mirzabagheri</title>
+<meta name="description" content="Set up an IIS web server on Windows Server 2025: create a site, app pools, bindings, HTTPS, and fix errors 403, 404, 500 and 503.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-28-iis-web-server.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Set up IIS on Windows Server 2025 with HTTPS · Mahyad Mirzabagheri">
+<meta property="og:description" content="Set up an IIS web server on Windows Server 2025: create a site, app pools, bindings, HTTPS, and fix errors 403, 404, 500 and 503.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-28-iis-web-server.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Set up IIS on Windows Server 2025 with HTTPS", "url": "https://mahyad.uk/windows-server-learning/lessons/day-28-iis-web-server.html", "description": "Set up an IIS web server on Windows Server 2025: create a site, app pools, bindings, HTTPS, and fix errors 403, 404, 500 and 503.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Set up IIS on Windows Server 2025 with HTTPS", "item": "https://mahyad.uk/windows-server-learning/lessons/day-28-iis-web-server.html"}]}]</script>
+</head>
+<body data-slug="day-28-iis-web-server">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 28</p><h1>Set up IIS on Windows Server 2025 with HTTPS</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Web</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p><strong>IIS</strong> is the web server in Windows Server. A <strong>site</strong> has a folder and a <strong>binding</strong> (address, port and name). An <strong>application pool</strong> runs its code and keeps sites apart. Always add <strong>HTTPS</strong>. When something fails, the status code tells you where to look.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Browser asks for a page: https://intranet...; Binding matches: IP, port and host name.; Site and app pool: Is the pool running?; Files and permissions: Can the pool read them?; Page or an error code: 403, 404, 500 or 503.; Read the logs: C:\inetpub\logs"><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Browser asks for a page</text><text x="62" y="52" font-size="14" fill="#3a4357">https://intranet...</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Binding matches</text><text x="62" y="128" font-size="14" fill="#3a4357">IP, port and host name.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Site and app pool</text><text x="62" y="204" font-size="14" fill="#3a4357">Is the pool running?</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Files and permissions</text><text x="62" y="280" font-size="14" fill="#3a4357">Can the pool read them?</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Page or an error code</text><text x="62" y="356" font-size="14" fill="#3a4357">403, 404, 500 or 503.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Read the logs</text><text x="62" y="432" font-size="14" fill="#3a4357">C:\inetpub\logs</text></svg></section>
+<section class="card">
+<h2>Create a site</h2>
+<pre><code>Install-WindowsFeature -Name Web-Server -IncludeManagementTools
+New-Item C:\Sites\Intranet -ItemType Directory
+Set-Content C:\Sites\Intranet\index.html "&lt;h1&gt;Larkfield intranet&lt;/h1&gt;"
+New-WebAppPool -Name Intranet
+New-Website -Name Intranet -PhysicalPath C:\Sites\Intranet -ApplicationPool Intranet -HostHeader intranet.ad.larkfield.example -Port 80
+Add-DnsServerResourceRecordA -ZoneName ad.larkfield.example -Name intranet -IPv4Address 10.20.0.10</code></pre>
+<p class="small"><strong>Note:</strong> In the lab this runs on DC01. In a real company, never put a website on a domain controller.</p>
+</section>
+
+<section class="card">
+<h2>Add HTTPS</h2>
+<p>For a lab, make your own certificate. For real sites, use your company's certificate authority or a public one.</p>
+<pre><code>$c = New-SelfSignedCertificate -DnsName intranet.ad.larkfield.example -CertStoreLocation Cert:\LocalMachine\My
+New-WebBinding -Name Intranet -Protocol https -Port 443 -HostHeader intranet.ad.larkfield.example -SslFlags 1
+(Get-WebBinding -Name Intranet -Protocol https).AddSslCertificate($c.Thumbprint, "My")</code></pre>
+<p>The browser shows a warning, because nobody else trusts your certificate. The next lesson solves that.</p>
+</section>
+
+<section class="card">
+<h2>Error codes</h2>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>Check</th></tr></thead><tbody><tr><td>401</td><td>Not signed in</td><td>Authentication settings</td></tr><tr><td>403</td><td>Not allowed</td><td>Permissions, or no default page</td></tr><tr><td>404</td><td>Not found</td><td>Path and file name</td></tr><tr><td>500</td><td>The app has an error</td><td>Event Viewer and the app's log</td></tr><tr><td>503</td><td>Service not available</td><td>The application pool has stopped</td></tr></tbody></table>
+<p>Permissions belong to the pool's own identity: <code>IIS AppPool\Intranet</code>. Give it Read on the site's folder.</p>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"The website shows 503 since this morning."</strong> The application pool is stopped. The pool runs as a domain account, and its password was changed yesterday. Update the password or, better, use a managed service account (Day 35). Start the pool and test.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>One application pool for every site.</strong> One bad site then stops them all.</li><li><strong>Forgetting certificate dates.</strong> Put a reminder 30 days before the end.</li><li><strong>Never deleting the logs.</strong> They fill drive C: slowly.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Binding</dt><dd>The address, port and name that belong to a site.</dd><dt>Application pool</dt><dd>A separate process that runs a site.</dd><dt>Host header</dt><dd>The site name that the browser asks for.</dd><dt>SNI</dt><dd>Lets several HTTPS sites share one IP address.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I give each site its own application pool and HTTPS binding. For faults I start with the status code: 503 points to the application pool, 500 to the application, and 403 to permissions. Then I check the IIS log and Event Viewer."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"A site returns 503. What do you check?"</h3><p>The application pool first. If it has stopped, I look in Event Viewer for the reason, such as repeated crashes or an expired service account password, before I start it again.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What does 503 usually mean in IIS?</p><button class="opt" data-right>The application pool has stopped</button><button class="opt">The user is not signed in</button><button class="opt">The page has moved</button><div class="why">Look at the pool and the event log.</div></div>
+<div class="q"><p>2. How can two sites share one IP address and port?</p><button class="opt">They cannot</button><button class="opt">With two cables</button><button class="opt" data-right>With different host names</button><div class="why">The host header chooses the site.</div></div>
+<div class="q"><p>3. Where are the IIS logs?</p><button class="opt">The Recycle Bin</button><button class="opt" data-right>C:\inetpub\logs\LogFiles</button><button class="opt">C:\Games</button><div class="why">There is one folder for each site.</div></div>
+<div class="q"><p>4. Why should each site have its own pool?</p><button class="opt" data-right>A crash affects only that site</button><button class="opt">It saves electricity</button><button class="opt">It is prettier</button><div class="why">Pools keep sites apart.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create the intranet site and open it from PC01.</li><li>Stop the application pool, see the 503 error and fix it.</li><li>Remove index.html, see which code you get, and explain it.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/iis/get-started/introduction-to-iis/iis-web-server-overview">Microsoft – IIS web server overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-27-hyper-v-networks-checkpoints.html">← Day 27: Hyper-V networks and checkpoints</a><a href="day-29-certificates-ad-cs.html">Day 29: Certificates and your own CA →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

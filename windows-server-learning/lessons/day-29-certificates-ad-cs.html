@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Certificates and AD CS: a simple introduction · Mahyad Mirzabagheri</title>
+<meta name="description" content="Understand certificates and Active Directory Certificate Services (AD CS): trust chains, auto-enrolment, expiry problems and safe set-up.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-29-certificates-ad-cs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Certificates and AD CS: a simple introduction · Mahyad Mirzabagheri">
+<meta property="og:description" content="Understand certificates and Active Directory Certificate Services (AD CS): trust chains, auto-enrolment, expiry problems and safe set-up.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-29-certificates-ad-cs.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Certificates and AD CS: a simple introduction", "url": "https://mahyad.uk/windows-server-learning/lessons/day-29-certificates-ad-cs.html", "description": "Understand certificates and Active Directory Certificate Services (AD CS): trust chains, auto-enrolment, expiry problems and safe set-up.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Certificates and AD CS: a simple introduction", "item": "https://mahyad.uk/windows-server-learning/lessons/day-29-certificates-ad-cs.html"}]}]</script>
+</head>
+<body data-slug="day-29-certificates-ad-cs">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 29</p><h1>Certificates and AD CS: a simple introduction</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Security</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>A certificate proves <strong>who a server is</strong> and allows an encrypted connection. A <strong>certificate authority (CA)</strong> signs it. With <strong>AD CS</strong> you can run a CA inside the company, and domain PCs trust it automatically. Most certificate tickets are about an <strong>expired date</strong>, a <strong>wrong name</strong> or a <strong>missing trust</strong>.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Read the browser error: It names the problem.; Date expired?: Renew it, then rebind.; Wrong name?: Names must match exactly.; Not trusted?: The root CA is missing.; Check the PC&#x27;s clock: A wrong date breaks trust.; Add a reminder: 30 days before expiry."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Read the browser error</text><text x="62" y="52" font-size="14" fill="#3a4357">It names the problem.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Date expired?</text><text x="62" y="128" font-size="14" fill="#3a4357">Renew it, then rebind.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Wrong name?</text><text x="62" y="204" font-size="14" fill="#3a4357">Names must match exactly.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Not trusted?</text><text x="62" y="280" font-size="14" fill="#3a4357">The root CA is missing.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Check the PC's clock</text><text x="62" y="356" font-size="14" fill="#3a4357">A wrong date breaks trust.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Add a reminder</text><text x="62" y="432" font-size="14" fill="#3a4357">30 days before expiry.</text></svg></section>
+<section class="card">
+<h2>How trust works</h2>
+<table><thead><tr><th>Level</th><th>Example</th><th>Where it is kept</th></tr></thead><tbody><tr><td>Root CA</td><td>Larkfield Root CA</td><td>Trusted Root store on every PC</td></tr><tr><td>Issuing CA</td><td>Larkfield Issuing CA</td><td>Intermediate store</td></tr><tr><td>Server certificate</td><td>intranet.ad.larkfield.example</td><td>The web server</td></tr></tbody></table>
+<p>A PC trusts the server because it trusts the root. In a real company the root CA is kept <strong>offline</strong>, and only the issuing CA is used each day.</p>
+</section>
+
+<section class="card">
+<h2>A small CA for the lab</h2>
+<pre><code>Install-WindowsFeature -Name ADCS-Cert-Authority -IncludeManagementTools
+Install-AdcsCertificationAuthority -CAType EnterpriseRootCa -CACommonName "Larkfield Lab CA" -HashAlgorithmName SHA256 -KeyLength 4096 -ValidityPeriod Years -ValidityPeriodUnits 5</code></pre>
+<p>Domain PCs trust an <strong>Enterprise</strong> CA after their next policy refresh. For the lab only, one server is enough.</p>
+</section>
+
+<section class="card">
+<h2>Where do companies use certificates?</h2>
+<ul>
+<li>Internal websites and Remote Desktop</li>
+<li>LDAPS: secure connections to Active Directory</li>
+<li>Company Wi-Fi and VPN sign-in</li>
+<li>Signing PowerShell scripts</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Auto-enrolment</h2>
+<p>With a GPO, PCs request and renew certificates by themselves: <strong>Computer, Windows Settings, Security Settings, Public Key Policies, Certificate Services Client – Auto-Enrollment</strong>. Tick the renew and update boxes. No more forgotten dates.</p>
+</section>
+
+<section class="card">
+<h2>Find certificates that will expire</h2>
+<pre><code>Get-ChildItem Cert:\LocalMachine\My | Where-Object NotAfter -lt (Get-Date).AddDays(30) | Select-Object Subject, NotAfter</code></pre>
+</section>
+
+<section class="card">
+<h2>A security warning</h2>
+<p>Badly configured certificate templates are a well-known way to become Domain Admin. The most dangerous mix is a template that lets <strong>ordinary users</strong> enrol <strong>and</strong> choose the name in the certificate. Ask a security specialist to check templates in a real company.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Telling users to click past the warning.</strong> They learn to ignore real attacks.</li><li><strong>Using self-signed certificates in production.</strong> No other PC trusts them.</li><li><strong>Putting the CA on a domain controller.</strong> Acceptable in a lab, but a problem later.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Certificate</dt><dd>A digital identity card for a server, person or device.</dd><dt>CA</dt><dd>Certificate authority: the one that signs certificates.</dd><dt>Private key</dt><dd>The secret half. Never send it by email.</dd><dt>Template</dt><dd>A set of rules for one type of certificate.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"When I see a certificate error I check three things: the date, the name and the trust chain. I'd renew before expiry, use auto-enrolment where possible, and keep a list with reminders. I know that certificate templates need care, because wrong permissions are a serious risk."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"Users see a certificate warning on the intranet. What do you check?"</h3><p>I read the exact error. If it's expired, I renew and bind the new one. If the name is different, I issue one with the right name. If only one PC has the problem, I check its clock and trusted roots.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. What must match the address in the browser?</p><button class="opt">The user's name</button><button class="opt">The server's colour</button><button class="opt" data-right>The name in the certificate</button><div class="why">Otherwise the browser shows a name error.</div></div>
+<div class="q"><p>2. Why do domain PCs trust an Enterprise CA?</p><button class="opt">Users click Yes</button><button class="opt" data-right>Active Directory gives them its root certificate</button><button class="opt">They trust everything</button><div class="why">It arrives with policy refresh.</div></div>
+<div class="q"><p>3. Only one PC shows the warning. What could it be?</p><button class="opt" data-right>A wrong clock on that PC</button><button class="opt">The server is off</button><button class="opt">The CA has stopped</button><div class="why">Dates are checked against the PC's clock.</div></div>
+<div class="q"><p>4. What does auto-enrolment do?</p><button class="opt">Deletes logs</button><button class="opt">Creates users</button><button class="opt" data-right>Requests and renews certificates automatically</button><div class="why">It prevents forgotten expiry dates.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Set up the lab CA, issue a certificate for the intranet site and remove the browser warning.</li><li>List the certificates on DC01 that end in the next 12 months.</li><li>Look at a public website's certificate and name each level of the chain.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview">Microsoft – Active Directory Certificate Services overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-28-iis-web-server.html">← Day 28: Web server with IIS</a><a href="day-30-high-availability.html">Day 30: High availability and clusters →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

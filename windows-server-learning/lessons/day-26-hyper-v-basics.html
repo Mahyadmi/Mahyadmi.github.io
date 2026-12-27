@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<title>Hyper-V on Windows Server 2025 for beginners · Mahyad Mirzabagheri</title>
+<meta name="description" content="Learn Hyper-V on Windows Server 2025: install the role, create a Generation 2 VM, choose memory and disk settings and avoid common mistakes.">
+<link rel="canonical" href="https://mahyad.uk/windows-server-learning/lessons/day-26-hyper-v-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hyper-V on Windows Server 2025 for beginners · Mahyad Mirzabagheri">
+<meta property="og:description" content="Learn Hyper-V on Windows Server 2025: install the role, create a Generation 2 VM, choose memory and disk settings and avoid common mistakes.">
+<meta property="og:url" content="https://mahyad.uk/windows-server-learning/lessons/day-26-hyper-v-basics.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Hyper-V on Windows Server 2025 for beginners", "url": "https://mahyad.uk/windows-server-learning/lessons/day-26-hyper-v-basics.html", "description": "Learn Hyper-V on Windows Server 2025: install the role, create a Generation 2 VM, choose memory and disk settings and avoid common mistakes.", "inLanguage": "en-GB", "datePublished": "2026-12-27", "author": {"@type": "Person", "name": "Mahyad Mirzabagheri", "url": "https://mahyad.uk/"}, "isPartOf": {"@type": "Course", "name": "Windows Server 2025 Learning", "url": "https://mahyad.uk/windows-server-learning/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mahyad Mirzabagheri", "item": "https://mahyad.uk/"}, {"@type": "ListItem", "position": 2, "name": "Windows Server Learning", "item": "https://mahyad.uk/windows-server-learning/"}, {"@type": "ListItem", "position": 3, "name": "Hyper-V on Windows Server 2025 for beginners", "item": "https://mahyad.uk/windows-server-learning/lessons/day-26-hyper-v-basics.html"}]}]</script>
+</head>
+<body data-slug="day-26-hyper-v-basics">
+<header class="topbar"><div class="wrap"><a class="brand" href="../">Windows Server <span>Learning</span></a>
+<a class="toplink" href="../">All lessons</a></div></header>
+<main class="wrap">
+<section class="lesson-head"><p class="kicker">Week 6 · Day 26</p><h1>Hyper-V on Windows Server 2025 for beginners</h1><div class="meta"><span class="badge">10 min read</span><span class="badge">Hyper-V</span><span class="badge">Hands-on</span></div></section>
+<section class="card tldr"><h2>In one minute</h2><p>Hyper-V lets one physical server run many <strong>virtual machines</strong>. Each has its own Windows, memory and disk file. Use <strong>Generation 2</strong>, give it enough memory, keep the host clean, and never put other roles on the host.</p></section>
+<section class="card diagram"><h2>The picture</h2><svg viewBox="0 0 360 454" role="img" aria-label="Check the hardware: SLAT and virtualisation on.; Install the role: It restarts the server.; Create a virtual switch: The network for the VMs.; Create the VM: Generation 2, dynamic disk.; Install Windows: Then the updates.; Set start and stop: Order after a power cut."><rect x="10" y="6" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="36" r="15" fill="#2457d6"/><text x="36" y="41" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text><text x="62" y="31" font-size="16" font-weight="700" fill="#1b2333">Check the hardware</text><text x="62" y="52" font-size="14" fill="#3a4357">SLAT and virtualisation on.</text><path d="M180 67v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="82" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="112" r="15" fill="#2457d6"/><text x="36" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text><text x="62" y="107" font-size="16" font-weight="700" fill="#1b2333">Install the role</text><text x="62" y="128" font-size="14" fill="#3a4357">It restarts the server.</text><path d="M180 143v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="158" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="188" r="15" fill="#2457d6"/><text x="36" y="193" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text><text x="62" y="183" font-size="16" font-weight="700" fill="#1b2333">Create a virtual switch</text><text x="62" y="204" font-size="14" fill="#3a4357">The network for the VMs.</text><path d="M180 219v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="234" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="264" r="15" fill="#2457d6"/><text x="36" y="269" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text><text x="62" y="259" font-size="16" font-weight="700" fill="#1b2333">Create the VM</text><text x="62" y="280" font-size="14" fill="#3a4357">Generation 2, dynamic disk.</text><path d="M180 295v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="310" width="340" height="60" rx="12" fill="#e8eefc" stroke="#2457d6"/><circle cx="36" cy="340" r="15" fill="#2457d6"/><text x="36" y="345" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text><text x="62" y="335" font-size="16" font-weight="700" fill="#1b2333">Install Windows</text><text x="62" y="356" font-size="14" fill="#3a4357">Then the updates.</text><path d="M180 371v11m-4 -4l4 5l4 -5" fill="none" stroke="#8a94a6" stroke-width="2"/><rect x="10" y="386" width="340" height="60" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="416" r="15" fill="#1f8a4c"/><text x="36" y="421" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text><text x="62" y="411" font-size="16" font-weight="700" fill="#1b2333">Set start and stop</text><text x="62" y="432" font-size="14" fill="#3a4357">Order after a power cut.</text></svg></section>
+<section class="card">
+<h2>Install</h2>
+<pre><code>Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart
+New-VM -Name FS01 -Generation 2 -MemoryStartupBytes 4GB -NewVHDPath D:\VMs\FS01.vhdx -NewVHDSizeBytes 80GB -SwitchName Lab</code></pre>
+<p class="small"><strong>Note:</strong> You can run Hyper-V inside a virtual machine for practice. With the VM turned off, run this on your PC: <code>Set-VMProcessor -VMName HV01 -ExposeVirtualizationExtensions $true</code></p>
+</section>
+
+<section class="card">
+<h2>Generation 1 or 2?</h2>
+<table><thead><tr><th></th><th>Generation 1</th><th>Generation 2</th></tr></thead><tbody><tr><td>Start-up</td><td>Old BIOS</td><td>UEFI with Secure Boot</td></tr><tr><td>Use it for</td><td>Very old systems</td><td>Everything modern</td></tr><tr><td>Can you change it later?</td><td>No</td><td>No</td></tr></tbody></table>
+<p>Generation 2 is now the default in the New Virtual Machine Wizard.</p>
+</section>
+
+<section class="card">
+<h2>Memory</h2>
+<table><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody><tr><td>Start-up</td><td>What the VM gets when it starts</td></tr><tr><td>Minimum</td><td>How low it can go when idle</td></tr><tr><td>Maximum</td><td>How high it can grow</td></tr></tbody></table>
+<p><strong>Dynamic memory</strong> suits file and web servers. Use fixed memory for SQL Server and other databases.</p>
+</section>
+
+<section class="card">
+<h2>Disks</h2>
+<table><thead><tr><th>Type</th><th>Good</th><th>Bad</th></tr></thead><tbody><tr><td>Dynamic VHDX</td><td>Grows only as needed</td><td>The host's disk can fill up without warning</td></tr><tr><td>Fixed VHDX</td><td>Predictable</td><td>Uses all its space from the start</td></tr><tr><td>Differencing</td><td>Quick test copies</td><td>Breaks if the parent disk changes</td></tr></tbody></table>
+</section>
+
+<section class="card">
+<h2>Plan the host</h2>
+<ul>
+<li>Keep some memory for the host itself. Do not give it all to the VMs.</li>
+<li>Run <strong>only</strong> Hyper-V on the host. No file shares and no domain controller.</li>
+<li>Set the start order: domain controller first, then the servers that need it.</li>
+</ul>
+<pre><code>Set-VM -Name DC01 -AutomaticStartAction Start -AutomaticStartDelay 0
+Set-VM -Name FS01 -AutomaticStartAction Start -AutomaticStartDelay 120</code></pre>
+</section>
+
+<section class="card">
+<h2>Example fault</h2>
+<p><strong>"All virtual machines show Paused-Critical."</strong> The disk that holds the VHDX files is full. The VMs pause to protect their data. Free some space on the host and resume them. Then set an alert for that disk.</p>
+</section>
+<section class="card mistakes"><h2>Common mistakes</h2><ul><li><strong>Promising more disk than you have.</strong> Ten dynamic disks of 100 GB can grow past a 500 GB drive.</li><li><strong>One host with every domain controller.</strong> If the host fails, all sign-ins fail.</li><li><strong>Forgetting to update the host.</strong> It protects every VM on it.</li></ul></section>
+<section class="card"><h2>Key terms</h2><dl class="terms"><dt>Host</dt><dd>The physical server that runs Hyper-V.</dd><dt>Guest</dt><dd>A virtual machine and its operating system.</dd><dt>VHDX</dt><dd>The file that acts as a VM's hard disk.</dd><dt>SLAT</dt><dd>A processor feature that Hyper-V needs.</dd></dl></section>
+<section class="card say"><h2>Say this in an interview</h2><blockquote>"I'd create Generation 2 machines, use dynamic memory for general servers and fixed memory for databases. I keep the host for Hyper-V only, watch its disk space and set the start order so the domain controller comes up first."</blockquote><p class="small">Practise the task in your lab first, and use your own words.</p></section>
+<section class="card"><h2>Likely interview question</h2><h3>"What happens if the host's disk fills up?"</h3><p>Virtual machines with dynamic disks pause to avoid damage. I'd free space, resume them, and add monitoring, because dynamic disks can grow without anybody noticing.</p></section>
+<section class="card"><h2>Quick quiz</h2>
+<div class="q"><p>1. Which generation should a new server VM use?</p><button class="opt">It makes no difference</button><button class="opt">Generation 1</button><button class="opt" data-right>Generation 2</button><div class="why">It supports UEFI and Secure Boot.</div></div>
+<div class="q"><p>2. What does Paused-Critical usually mean?</p><button class="opt">The user is locked out</button><button class="opt" data-right>The host's disk is full</button><button class="opt">DNS is down</button><div class="why">Free some space and resume the VMs.</div></div>
+<div class="q"><p>3. What should run on a Hyper-V host?</p><button class="opt" data-right>Only Hyper-V</button><button class="opt">Email and web browsing</button><button class="opt">Every role</button><div class="why">Fewer roles means less risk.</div></div>
+<div class="q"><p>4. Which VM should start first?</p><button class="opt">The test PC</button><button class="opt">The print server</button><button class="opt" data-right>The domain controller</button><div class="why">Others need sign-in and DNS.</div></div>
+</section>
+<section class="card lab"><h2>Hands-on in your lab</h2><ol class="steps"><li>Create a small VM called FS01 on your PC.</li><li>Change its memory from fixed to dynamic and watch the numbers in Hyper-V Manager.</li><li>Set a start order for your lab.</li></ol></section>
+<section class="card"><h2>Sources</h2><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview">Microsoft – Hyper-V overview</a></li></ul></section>
+<div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+<nav class="lesson-nav"><a href="day-25-print-server.html">← Day 25: Print server and printer faults</a><a href="day-27-hyper-v-networks-checkpoints.html">Day 27: Hyper-V networks and checkpoints →</a></nav>
+</main>
+<footer>Windows Server Learning · Mahyad Mirzabagheri</footer>
+<script src="../assets/app.js"></script>
+</body>
+</html>

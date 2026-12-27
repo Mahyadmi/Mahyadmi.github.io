@@ -384,4 +384,46 @@
   <url><loc>https://mahyad.uk/web-design-learning/lessons/day-29-portfolio-case-study.html</loc></url>
   <url><loc>https://mahyad.uk/web-design-learning/lessons/day-30-web-interview-prep.html</loc></url>
   <url><loc>https://mahyad.uk/linux-learning/labs/</loc></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/glossary.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-01-what-is-windows-server-2025.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-02-editions-licensing-lifecycle.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-03-build-your-lab.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-04-install-and-first-setup.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-05-management-tools.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-06-server-ip-settings.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-07-install-dns-server.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-08-dns-records-and-faults.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-09-install-dhcp-server.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-10-dhcp-failover-and-faults.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-11-active-directory-basics.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-12-create-a-domain.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-13-users-groups-ous.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-14-group-strategy-and-delegation.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-15-fsmo-sites-replication.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-16-group-policy-basics.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-17-useful-group-policies.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-18-group-policy-not-applying.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-19-passwords-lockout-laps.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-20-join-a-pc-to-the-domain.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-21-disks-volumes-refs.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-22-ntfs-and-share-permissions.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-23-file-server-tools.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-24-dfs-namespaces-replication.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-25-print-server.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-26-hyper-v-basics.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-27-hyper-v-networks-checkpoints.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-28-iis-web-server.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-29-certificates-ad-cs.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-30-high-availability.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-31-harden-a-server.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-32-smb-ldap-kerberos-changes.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-33-event-logs-and-auditing.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-34-updates-wsus-hotpatch.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-35-service-accounts-remote-access.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-36-powershell-for-admins.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-37-monitoring-performance.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-38-backup-and-ad-recovery.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-39-upgrade-migrate-hybrid.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://mahyad.uk/windows-server-learning/lessons/day-40-final-project-interview.html</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>
