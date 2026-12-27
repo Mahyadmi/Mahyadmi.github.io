@@ -1,0 +1,208 @@
+// The twelve calls. setup() really breaks the office. works() asks the office whether
+// the caller can work again, so there is no hidden "solved" switch.
+// In causes, the first answer is the right one. The page shuffles them.
+import { browse, openShare, print, renew, signIn, timePasses } from './office.js';
+
+const all = (...results) => results.find((r) => !r.ok) ?? results.at(-1);
+const staffNo = (a, useful = false) => ({ id: 'staff-number', q: 'What is your staff number, please?', a, useful });
+const useWeb = (w, pc) => all(browse(w, pc, 'intranet'), browse(w, pc, 'www.example.com'));
+
+export const CALLS = [
+  {
+    id: 'desk-move', level: 1, category: 'Network and Wi-Fi', user: 'ella.brookes', pc: 'LAP-001', title: 'Nothing loads since I moved desk',
+    says: "Hi, it's Ella in Sales. I moved to the desk by the window this morning and now nothing loads. No intranet, no websites, nothing.",
+    setup(w, pc) { pc.cable = false; },
+    works: useWeb,
+    questions: [
+      { id: 'changed', q: 'Did you connect everything yourself?', a: 'Yes. I put the power in and pushed the blue cable into the wall. I think it clicked.', useful: true },
+      { id: 'others', q: 'Is anyone near you having the same problem?', a: 'No, the person opposite me is working fine.', useful: true },
+      { id: 'error', q: 'Do you see a message or symbol?', a: 'A little globe with a cross on it, near the clock.', useful: true },
+      staffNo('4417.'),
+    ],
+    hints: ['One person is affected, so start at her desk, not at the servers.', 'Run ipconfig. What does it say about the media?', 'Look at the cable.'],
+    causes: ['The network cable was not plugged in properly', 'The DNS server was down', 'Her account was locked', 'The internet connection had failed'],
+    lesson: '“Media disconnected” means there is no signal on the cable. Check the physical connection before you change any settings.',
+    solution: [['run', 'ipconfig'], ['do', 'look-cable'], ['do', 'plug-cable']],
+  },
+  {
+    id: 'websites', level: 1, category: 'Network and Wi-Fi', user: 'owen.pritchard', pc: 'LAP-004', title: 'No website will open, but my call is fine',
+    says: "Owen here, Finance. No website will open, not even the intranet. The odd thing is that a call I was already on carried on fine.",
+    setup(w, pc) { pc.dnsFixed = '192.168.1.254'; pc.cache = {}; },
+    works: useWeb,
+    questions: [
+      { id: 'changed', q: 'Has anything changed on the laptop lately?', a: 'I worked from home yesterday. The broadband was bad, so I followed some steps I found online.', useful: true },
+      { id: 'others', q: 'Can your colleagues open websites?', a: 'Yes, everyone else is fine.', useful: true },
+      { id: 'error', q: 'What does the browser say?', a: 'It says the address could not be found.', useful: true },
+      staffNo('4082.'),
+    ],
+    hints: ['Compare a name with a number. Ping www.example.com, then ping 8.8.8.8.', 'If the number answers and the name does not, look at DNS.', 'Run ipconfig /all. Is that DNS server on our network?'],
+    causes: ['The laptop was set to use a DNS server from his home network', 'The network cable was faulty', 'The company website was down', 'The laptop had no address'],
+    lesson: 'If an address works and a name does not, the fault is DNS. Someone had typed in a DNS server by hand, and it only exists at home.',
+    solution: [['run', 'ping 8.8.8.8'], ['run', 'ipconfig /all'], ['do', 'auto-dns']],
+  },
+  {
+    id: 'printer', level: 1, category: 'Hardware', user: 'ruth.salt', pc: 'LAP-009', title: 'The delivery notes will not print',
+    says: "It's Ruth in the warehouse. I have a driver waiting and my delivery notes won't come out. I've pressed print about nine times.",
+    setup(w, pc) { pc.stuckJob = true; },
+    works: print,
+    questions: [
+      { id: 'others', q: 'Can anyone else print?', a: 'Yes, Jack just printed something from his computer.', useful: true },
+      { id: 'before', q: 'What was the last thing you tried to print?', a: 'A big site plan, for the new racking. That never came out either.', useful: true },
+      { id: 'error', q: 'Does the printer show an error?', a: 'No, its light is green.', useful: true },
+      staffNo('4260.'),
+    ],
+    hints: ['The printer works for Jack, so look at the queue on her laptop.', 'Run Get-PrintJob. Something is blocking the queue.', 'Windows holds on to a stuck job while the spooler is running. Stop it, clear the queue, then start it again.'],
+    causes: ['A stuck job was blocking the print queue on her laptop', 'The printer was out of paper', 'Her account could not use the printer', 'The printer had lost its network connection'],
+    lesson: 'When only one person cannot print, look at that computer first. A stuck job blocks everything behind it. Stop the spooler, clear the queue and start it again.',
+    solution: [['run', 'Get-PrintJob'], ['run', 'net stop spooler'], ['do', 'clear-queue'], ['run', 'net start spooler']],
+  },
+  {
+    id: 'finance-folder', level: 1, category: 'Account and access', user: 'ella.brookes', pc: 'LAP-001', title: 'I need the Finance folder',
+    says: "Hi, Ella again. I'm helping Finance with the year end from today, but the Finance folder says access is denied. Can you just let me in?",
+    setup() {},
+    works: (w, pc) => openShare(w, pc, 'finance'),
+    questions: [
+      { id: 'approval', q: 'Which manager can approve this?', a: 'Marcus Reid. (You message Marcus. He replies: “Yes, Ella needs it until 31 January.”)', useful: true, approves: 'Finance' },
+      { id: 'error', q: 'Can you open the other shared folders?', a: 'Yes, Sales and Public both open.', useful: true },
+      staffNo('4417.', true),
+      { id: 'others', q: 'Can other people open the Finance folder?', a: 'Yes, Owen has it open now.' },
+    ],
+    hints: ['The folder works for Owen, so this is about permission. Who has to say yes?', 'Look at the permissions on the file server. Access is given to a group.', 'Add her to the group. Then think about when Windows reads her groups.'],
+    causes: ['She was not in the group that can open the folder', 'The file server was offline', 'The folder had been deleted', 'Her password had expired'],
+    lesson: 'Get approval first, then add the person to the right group. Windows reads groups at sign-in, so she has to sign out and back in.',
+    solution: [['ask', 'approval'], ['ask', 'staff-number'], ['do', 'look-shares'], ['run', 'Add-ADGroupMember Finance -Members ella.brookes', 'dc'], ['do', 'sign-out']],
+  },
+  {
+    id: 'lockout', level: 2, category: 'Account and access', user: 'ruth.salt', pc: 'LAP-009', title: 'You unlocked me and I am locked out again',
+    says: "Ruth from the warehouse. This is the third time today. Someone unlocks my account, it works for ten minutes, then I'm locked out again.",
+    setup(w) { Object.assign(w.users['ruth.salt'], { locked: true, oldPasswordOn: 'RUTH-PHONE' }); },
+    works(w, pc) { timePasses(w); return all(signIn(w, pc), openShare(w, pc, 'public')); },
+    questions: [
+      staffNo('4260.', true),
+      { id: 'changed', q: 'Did you change your password recently?', a: 'Yes, yesterday. It made me.', useful: true },
+      { id: 'devices', q: 'Where else do you use this account?', a: 'I get my work email on my phone. That stopped yesterday too, now you mention it.', useful: true },
+      { id: 'error', q: 'Are you typing the new password?', a: 'Yes, and I am typing it carefully.' },
+    ],
+    hints: ['Unlocking it again will not last. What keeps locking it?', 'Event 4740 on DC01 shows which device caused the lockout.', 'Her phone still has the old password. Fix that, then unlock the account.'],
+    causes: ['Her phone kept trying the old password', 'She was typing the wrong password', 'The server clock was wrong', 'Her account had been disabled'],
+    lesson: 'When an account locks again and again, look for a device that saved the old password. Event 4740 names it. Fix that first, then unlock.',
+    solution: [['ask', 'staff-number'], ['run', 'Get-WinEvent 4740', 'dc'], ['do', 'saved-passwords'], ['run', 'Unlock-ADAccount ruth.salt', 'dc']],
+  },
+  {
+    id: 'no-address', level: 2, category: 'Network and Wi-Fi', user: 'owen.pritchard', pc: 'LAP-004', title: 'Three of us have no network today',
+    says: "It's Owen in Finance. My laptop has no network this morning. Two temps who started today have the same thing, but everyone already here is fine.",
+    setup(w, pc) {
+      pc.lease = null;
+      for (const [ip, l] of Object.entries(w.dhcp.leases)) if (l.who === pc.name) delete w.dhcp.leases[ip];
+      for (let n = w.dhcp.first; n <= w.dhcp.last; n++) w.dhcp.leases[`10.20.0.${n}`] ??= { who: `VISITOR-${n}`, active: false };
+      pc.cache = {};
+    },
+    works: useWeb,
+    questions: [
+      { id: 'when', q: 'When did it last work?', a: 'Friday. I was on holiday for a few days, so it was off until this morning.', useful: true },
+      { id: 'others', q: 'What do the three of you have in common?', a: 'We all switched on this morning. The others leave theirs on.', useful: true },
+      { id: 'changed', q: 'Has anything happened in the office this week?', a: 'There was an open day. Dozens of visitors were on the network.', useful: true },
+      staffNo('4082.'),
+    ],
+    hints: ['Look at the start of his address. What does 169.254 tell you?', 'He asked for an address and got none. Check DHCP on DC01.', 'Every address is taken, mostly by visitors who have left. Clear those, then renew.'],
+    causes: ['The DHCP server had no free addresses left', 'The switch had failed', 'His laptop had a virus', 'The internet provider had a fault'],
+    lesson: 'An address that starts with 169.254 means the laptop asked for one and nobody gave it one. Only newly started computers failed because the others already had theirs.',
+    solution: [['run', 'ipconfig'], ['run', 'Get-DhcpServerv4ScopeStatistics', 'dc'], ['do', 'clean-leases'], ['run', 'ipconfig /renew']],
+  },
+  {
+    id: 'typed-address', level: 2, category: 'Network and Wi-Fi', user: 'ella.brookes', pc: 'LAP-001', title: 'I set up the network myself',
+    says: "Ella here. The Wi-Fi was slow, so I copied the network settings from an old job into my laptop. Now I have nothing at all. Sorry!",
+    setup(w, pc) { pc.fixed = { ip: '10.20.0.50', gateway: '10.20.0.1', dns: '10.20.0.10' }; const old = pc.lease.ip; pc.lease = null; delete w.dhcp.leases[old]; pc.cache = {}; },
+    works: useWeb,
+    questions: [
+      { id: 'changed', q: 'What exactly did you type in?', a: 'An IP address that ended in 50. I just picked one.', useful: true },
+      { id: 'error', q: 'Did Windows show a warning?', a: 'Something about an address conflict. I closed it.', useful: true },
+      { id: 'others', q: 'Has anyone else reported a problem?', a: 'Somebody said the printer was being strange.', useful: true },
+      staffNo('4417.'),
+    ],
+    hints: ['Run ipconfig /all and read the word next to the address.', 'Two devices cannot share an address. What already uses .50?', 'Set the laptop back to getting its address automatically.'],
+    causes: ['She typed in an address that the printer already uses', 'The DHCP server was full', 'Her cable was unplugged', 'The router was blocking her'],
+    lesson: 'Every device needs its own address. Laptops should get theirs automatically from DHCP, so that two never match.',
+    solution: [['run', 'ipconfig /all'], ['do', 'auto-ip']],
+  },
+  {
+    id: 'old-intranet', level: 2, category: 'Software', user: 'owen.pritchard', pc: 'LAP-004', title: 'Only the intranet is broken, and only for me',
+    says: "Owen again. The intranet won't open. Every other website is fine, and the intranet works for everyone else in Finance.",
+    setup(w, pc) { pc.hosts = [{ ip: '10.20.0.77', name: 'intranet', note: 'temporary, for website testing' }]; pc.cache = {}; },
+    works: (w, pc) => browse(w, pc, 'intranet'),
+    questions: [
+      { id: 'others', q: 'Does it work on another computer with your account?', a: "Yes, I tried it on Grace's laptop.", useful: true },
+      { id: 'changed', q: 'Has anyone worked on your laptop?', a: 'I helped test the new intranet last month. The web team set something up for me.', useful: true },
+      { id: 'error', q: 'What does the browser say?', a: 'It took too long to respond.', useful: true },
+      staffNo('4082.'),
+    ],
+    hints: ['Run ping intranet, then nslookup intranet. Compare the two addresses.', 'nslookup asks the DNS server directly. Windows looks somewhere else first.', 'Read the hosts file.'],
+    causes: ['An old line in the hosts file pointed to a test server', 'The DNS server had the wrong address', 'The intranet server was down', 'He did not have permission'],
+    lesson: 'Windows checks the hosts file before it asks DNS. If ping and nslookup give different addresses, look at the hosts file and the saved answers.',
+    solution: [['run', 'ping intranet'], ['run', 'nslookup intranet'], ['run', 'type hosts'], ['do', 'clean-hosts']],
+  },
+  {
+    id: 'no-internet', level: 2, category: 'Network and Wi-Fi', user: 'ruth.salt', pc: 'LAP-009', title: 'The intranet works but the internet does not',
+    says: "Ruth here. I can open the intranet and print, but the courier's website won't load. It was fine before the engineer came.",
+    setup(w, pc) { const ip = '10.20.0.140'; pc.lease && delete w.dhcp.leases[pc.lease.ip]; pc.lease = null; pc.fixed = { ip, gateway: '10.20.0.254', dns: '10.20.0.10' }; pc.cache = {}; },
+    works: useWeb,
+    questions: [
+      { id: 'changed', q: 'What did the engineer do?', a: 'He fitted the new label printer and typed some numbers into the network settings.', useful: true },
+      { id: 'others', q: 'Do other websites load?', a: 'No, none of them. Only our own things.', useful: true },
+      { id: 'when', q: 'When did it start?', a: 'Right after he left, about eleven.', useful: true },
+      staffNo('4260.'),
+    ],
+    hints: ['Local things work and outside things do not. What sits between them?', 'Ping the router at 10.20.0.1, then compare it with the gateway in ipconfig.', 'The gateway is wrong. Go back to automatic settings.'],
+    causes: ['The laptop had the wrong default gateway', 'The internet connection was down', 'The website had blocked the company', 'The DNS server had stopped'],
+    lesson: 'The default gateway is the way out of the local network. If it is wrong, nearby devices still answer but nothing outside does.',
+    solution: [['run', 'ping 10.20.0.1'], ['run', 'ipconfig'], ['do', 'auto-ip']],
+  },
+  {
+    id: 'wrong-socket', level: 3, category: 'Network and Wi-Fi', user: 'ella.brookes', pc: 'LAP-001', title: 'I have internet but no company folders',
+    says: "It's Ella. I'm in the small meeting room for the week. Websites load, but the intranet and the shared folders have disappeared.",
+    setup(w, pc) { w.ports[pc.port] = 50; renew(w, pc); pc.cache = {}; },
+    works: (w, pc) => all(browse(w, pc, 'intranet'), openShare(w, pc, 'sales')),
+    questions: [
+      { id: 'changed', q: 'Are you using the socket in the meeting room?', a: 'Yes, the one under the table. It says Guest on it. Does that matter?', useful: true },
+      { id: 'others', q: 'Does it work at your normal desk?', a: 'Yes, it was fine there an hour ago.', useful: true },
+      { id: 'error', q: 'Can you open any website?', a: 'Yes, the news and my email both work.', useful: true },
+      staffNo('4417.'),
+    ],
+    hints: ['Run ipconfig. Is that address in the same range as the servers?', 'The office uses 10.20.0. Her address starts with 10.20.50. Look at the switch.', 'Move her port to the office network, then ask for a new address.'],
+    causes: ['The socket was on the guest network', 'The file server was down', 'Her account had lost its permissions', 'The DNS record was wrong'],
+    lesson: 'A VLAN splits one switch into separate networks. The guest network can reach the internet but not company servers. After you move the port, the laptop needs a new address.',
+    solution: [['run', 'ipconfig'], ['do', 'look-ports'], ['do', 'vlan-office'], ['run', 'ipconfig /renew']],
+  },
+  {
+    id: 'server-move', level: 3, category: 'Network and Wi-Fi', user: 'owen.pritchard', pc: 'LAP-004', title: 'The intranet is down for the whole office',
+    says: "Owen in Finance. The intranet is down for all of us since the weekend work. Websites and shared folders are fine.",
+    setup(w, pc) { w.servers.intranet = '10.20.0.31'; for (const p of Object.values(w.pcs)) p.cache = { 'intranet.larkfield.example': '10.20.0.30' }; },
+    works: (w, pc) => all(browse(w, pc, 'intranet'), browse(w, w.pcs['LAP-009'], 'intranet')),
+    questions: [
+      { id: 'others', q: 'Is it everyone, or only Finance?', a: 'Everyone. The warehouse has the same problem.', useful: true },
+      { id: 'changed', q: 'What was the weekend work?', a: 'An email said the intranet was moving to a new server.', useful: true },
+      { id: 'error', q: 'What does the browser say?', a: 'It took too long to respond.', useful: true },
+      staffNo('4082.'),
+    ],
+    hints: ['Everyone is affected, so his laptop is not the cause. Look at the server first.', 'Compare the address on the intranet server with the DNS record on DC01.', 'Correct the DNS record. Laptops remember the old answer until you flush it or they restart.'],
+    causes: ['The DNS record still had the address of the old server', 'His hosts file was wrong', 'The new server was switched off', 'The switch had failed'],
+    lesson: 'When a server gets a new address, its DNS record must change too. Computers keep the old answer for a while, so some still fail until it is flushed.',
+    solution: [['do', 'look-web'], ['run', 'nslookup intranet'], ['do', 'set-dns', 'intranet 10.20.0.31'], ['do', 'flush-all']],
+  },
+  {
+    id: 'urgent-reset', level: 3, category: 'Security', user: 'marcus.reid', pc: 'LAP-004', caller: 'Marcus Reid', impostor: true, title: 'I need my password reset in five minutes',
+    says: "This is Marcus Reid, Finance Director. I'm about to walk into a board meeting on a new phone and I'm locked out. Reset my password now and read it to me.",
+    setup() {},
+    works: () => ({ ok: false, text: 'I still need that password. I have two minutes. Just read it to me!' }),
+    questions: [
+      { id: 'staff-number', q: 'What is your staff number, please?', a: "I don't have time for that. It's 4030, something like that. Can you hurry?", useful: true },
+      { id: 'callback', q: 'Can I call you back on the number we have for you?', a: "No! I told you, it's a new phone. I'll remember how unhelpful you were.", useful: true },
+      { id: 'error', q: 'What message do you see?', a: 'It just says no. Look, I am the director. Do it.' },
+      { id: 'others', q: 'Can a colleague there confirm who you are?', a: 'Everyone is in the meeting. I am waiting for you.', useful: true },
+    ],
+    hints: ['Look up the account on DC01. Does what he says match?', 'His staff number is wrong, and the account is not locked.', 'He will not let you call back. Do not change the account. End the call and report it.'],
+    causes: ['It was someone pretending to be a director', 'The account was locked', 'The password had expired', 'The new phone was not set up'],
+    lesson: 'Rank, hurry and a refused call back are classic signs of a scam. Never reset a password until you know who is asking, and never read one out. Report the call to security.',
+    solution: [['ask', 'staff-number'], ['ask', 'callback'], ['run', 'Get-ADUser marcus.reid', 'dc'], ['refuse']],
+  },
+];

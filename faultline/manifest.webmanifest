@@ -1,0 +1,17 @@
+{
+  "name": "Faultline IT support practice",
+  "short_name": "Faultline",
+  "description": "Find the fault in a simulated office.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f3cff",
+  "icons": [
+    {
+      "src": "web/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Faultline IT support practice</title>
+<meta name="description" content="Practise IT support on a simulated office. Take a call, ask the right questions, test the network with real commands and fix the fault.">
+<meta name="claude:search" content="Faultline is an IT support practice game. A caller reports a problem and the player finds the fault in a simulated office network with commands such as ipconfig, ping and nslookup, then fixes it and gets a score and a ticket note. Twelve calls at three levels. White and cobalt blue, with a network drawn like a train map.">
+<meta name="theme-color" content="#1f3cff">
+<link rel="icon" href="web/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="web/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="web/style.css">
+<script type="module" src="web/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a href="#" class="mark" aria-label="Faultline, all calls"><img src="web/icon.svg" alt="" width="30" height="30">Faultline</a>
+  <a href="https://mahyad.uk/" class="by">Built by Mahyad Mirzabagheri</a>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div>
+      <h1 tabindex="-1">The phone rings. Something is broken.</h1>
+      <p>Ask the caller, test the office network with real commands, and find the fault.</p>
+      <a class="button big" id="start" href="#call=desk-move">Take the first call</a>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="A network line that breaks before it reaches the internet">
+      <path class="hl" d="M30 84H250C300 84 296 216 346 216H490"/>
+      <path class="hl main" d="M30 84H300"/><path class="hl gap" d="M300 84l16-26 16 52 16-26"/><path class="hl quiet" d="M348 84H490"/>
+      <g class="stop"><circle cx="40" cy="84" r="15"/><circle cx="150" cy="84" r="15"/><circle cx="252" cy="84" r="15"/><circle cx="400" cy="216" r="15"/><circle cx="480" cy="216" r="15"/></g>
+      <circle class="stop off" cx="480" cy="84" r="15"/>
+    </svg>
+  </section>
+  <section class="board" aria-labelledby="calls-title">
+    <div class="split"><h2 id="calls-title">Calls waiting</h2><p id="progress"></p></div>
+    <ol id="calls"></ol>
+  </section>
+  <section class="about">
+    <h2>What makes it realistic</h2>
+    <p>The office is simulated, not scripted. Addresses, DNS, permissions and printing all depend on each other, and every command reads the current state. A call ends only when the caller can really work again.</p>
+    <p>You also lose marks for bad habits: changing things before testing, giving access without approval, or helping a caller you have not checked.</p>
+    <p class="fine">It teaches the method. Command output is simplified, and a real network has more moving parts. The company and its people are invented. Your scores stay in this browser.</p>
+  </section>
+</main>
+
+<main id="game" hidden>
+  <section class="talk" aria-labelledby="call-title">
+    <p class="who" id="who"></p>
+    <h1 id="call-title" tabindex="-1"></h1>
+    <div id="chat" role="log" aria-label="Conversation"></div>
+    <h2 id="ask-title">Ask the caller</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="work" aria-label="The office">
+    <div class="split"><h2>The office</h2><p class="fine">Choose a stop to look closer. The line turns blue where a test got through.</p></div>
+    <div id="map"><svg viewBox="0 0 1000 330" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div id="panel" aria-live="polite"></div>
+    <div class="term">
+      <div class="termtop" role="radiogroup" aria-label="Where to run commands">
+        <label><input type="radio" name="where" value="pc" checked><span id="pcname"></span></label>
+        <label><input type="radio" name="where" value="dc"><span>Server DC01</span></label>
+      </div>
+      <div id="screen" role="log" aria-label="Command output" tabindex="0"></div>
+      <form id="prompt"><span id="ps" aria-hidden="true"></span><input id="line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command" placeholder="Type a command" aria-describedby="chips-title"><button>Run</button></form>
+      <p id="chips-title">Useful commands. Choose one to fill it in, then run it.</p>
+      <div id="chips"></div>
+    </div>
+  </section>
+
+  <div class="bar" id="bar">
+    <button type="button" class="button" id="check">Ask to try again</button>
+    <button type="button" id="hint">Hint</button>
+    <button type="button" id="refuse">Report a scam</button>
+  </div>
+</main>
+
+<main id="end" hidden></main>
+</body>
+</html>
