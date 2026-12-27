@@ -40,7 +40,7 @@
    "sameAs":["https://github.com/Mahyadmi","https://www.linkedin.com/in/mahyad-mirzabagheri","https://www.credly.com/users/mahyad-mirzabagheri"]}
   </script>
   <script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
-  <link rel="stylesheet" href="style.css?v=20261227d">
+  <link rel="stylesheet" href="style.css?v=20261227f">
 </head>
 <body>
   <!-- icon sprite -->
@@ -125,7 +125,7 @@
       <div class="stat rv"><b data-count="9" data-suffix="+">9+</b><span>years in IT</span></div>
       <div class="stat rv"><b>MSc</b><span>Distinction, 2025</span></div>
       <div class="stat rv"><b data-count="8">8</b><span>Docker services in my dissertation prototype</span></div>
-      <div class="stat rv"><b data-count="310" data-suffix="+">310+</b><span>automated tests across my projects</span></div>
+      <div class="stat rv"><b data-count="350" data-suffix="+">350+</b><span>automated tests across my projects</span></div>
       <div class="stat rv"><b data-count="2">2</b><span>published papers</span></div>
     </section>
 
@@ -378,6 +378,31 @@
             <div class="arch-row"><button type="button" class="node" data-id="score" data-info="A score with reasons, a short lesson and a ticket note that can open in Patchbay.">Result<small>score · lesson · ticket</small></button></div>
             <p class="arch-info" aria-live="polite">Hover or tap any part to see what it does.</p>
             <p class="arch-cap">Solved only when the office works again</p>
+          </div>
+        </article>
+
+        <article class="feature f8">
+          <div class="feature-info">
+            <p class="tag">E-commerce · WordPress plugin</p>
+            <h3>Squeegee</h3>
+            <p>A t-shirt designer for online shops. Customers pick a shirt and a design and <strong>watch it being silk-screened</strong> onto the cloth, then drag, resize and turn it before ordering. It counts <strong>stock for every colour and size</strong>, suggests better colours when a design is hard to see, and keeps the shop's <strong>full-size print files private</strong>. First built for a clothing shop, then made into an English edition with its own artwork.</p>
+            <ul class="metrics"><li><b>44</b><span>automated tests</span></li><li><b>15</b><span>sample designs</span></li><li><b>0</b><span>JavaScript libraries</span></li></ul>
+            <div class="chips sm"><span>PHP</span><span>WordPress</span><span>WooCommerce</span><span>JavaScript</span><span>Canvas</span><span>Playwright</span><span>GitHub Actions</span></div>
+            <div class="cta">
+              <a class="btn mag" href="https://mahyad.uk/squeegee/" target="_blank" rel="noopener" aria-label="Squeegee live demo">Live demo <svg class="ic"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/squeegee" target="_blank" rel="noopener" aria-label="Squeegee code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
+            </div>
+            <p class="demo-note">The demo has no shop behind it, so it shows everything except the cart.</p>
+          </div>
+          <div class="arch" aria-label="How Squeegee works" data-edges="page>code,code>check,check>stock,check>pic,check>print,stock>order,pic>order,print>order">
+            <svg class="wires" aria-hidden="true"></svg>
+            <div class="arch-row"><button type="button" class="node" data-id="page" data-info="Draws the shirt, the print and the animation in the browser. Works with a mouse, two fingers or the keyboard.">Designer<small>shirt · design · size</small></button></div>
+            <div class="arch-row"><button type="button" class="node" data-id="code" data-info="A shirt travels as a short piece of text, never as a picture, so customers have nothing to upload.">Design code<small>c3-rocket-120-12-100-500-480</small></button></div>
+            <div class="arch-row"><button type="button" class="node hl" data-id="check" data-info="The server checks every part of the code before anything reaches the cart.">Shop rules<small>checked on the server</small></button></div>
+            <div class="arch-row three"><button type="button" class="node" data-id="stock" data-info="Counts each colour and size in one database step, so two orders at once cannot overwrite each other.">Stock<small>colour · size</small></button><button type="button" class="node" data-id="pic" data-info="The server draws the customer's own shirt for the cart, the emails and the order.">Picture<small>cart · email</small></button><button type="button" class="node" data-id="print" data-info="Full-size artwork that only shop staff can download, from the order page.">Print file<small>staff only</small></button></div>
+            <div class="arch-row"><button type="button" class="node" data-id="order" data-info="Shows the shirt, the exact print position and the print file in one place.">WooCommerce order<small>ready to print</small></button></div>
+            <p class="arch-info" aria-live="polite">Hover or tap any part to see what it does.</p>
+            <p class="arch-cap">Server rules and browser tested in CI</p>
           </div>
         </article>
 
@@ -847,6 +872,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=20261227e"></script>
+  <script src="script.js?v=20261227f"></script>
 </body>
 </html>
