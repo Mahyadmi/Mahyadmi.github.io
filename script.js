@@ -767,7 +767,7 @@ const cmds = {
     L('Simple Bank App  <span class="m">.NET MAUI · 57 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/SimpleBankApp', 'code')),
     L('Secure One-Time File Sharing  <span class="m">AWS serverless · 36 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/secure-file-share-aws', 'code')),
     L('DoseRelay  <span class="m">Next.js PWA · 29 tests</span>'), L('  ' + link('https://mahyad.uk/dose-relay/', 'demo') + '  ' + link('https://github.com/Mahyadmi/dose-relay', 'code')),
-    L('Live sites: ' + link('https://mananshahidi.ir/', 'mananshahidi.ir') + '  ' + link('https://arvinbokhar.ir/', 'arvinbokhar.ir')),
+    L('Live sites: ' + link('https://mananshahidi.ir/', 'mananshahidi.ir') + '  ' + link('https://arvinbokhar.ir/en/', 'arvinbokhar.ir')),
   ],
   education: () => [
     L('<span class="k">MSc Software Engineering</span> — Distinction · University of Staffordshire · 2024–2025'),
