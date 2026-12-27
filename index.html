@@ -40,7 +40,7 @@
    "sameAs":["https://github.com/Mahyadmi","https://www.linkedin.com/in/mahyad-mirzabagheri","https://www.credly.com/users/mahyad-mirzabagheri"]}
   </script>
   <script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
-  <link rel="stylesheet" href="style.css?v=20261226e">
+  <link rel="stylesheet" href="style.css?v=20261227a">
 </head>
 <body>
   <!-- icon sprite -->
@@ -125,7 +125,7 @@
       <div class="stat rv"><b data-count="9" data-suffix="+">9+</b><span>years in IT</span></div>
       <div class="stat rv"><b>MSc</b><span>Distinction, 2025</span></div>
       <div class="stat rv"><b data-count="8">8</b><span>Docker services in my dissertation prototype</span></div>
-      <div class="stat rv"><b data-count="235" data-suffix="+">235+</b><span>automated tests across my projects</span></div>
+      <div class="stat rv"><b data-count="258" data-suffix="+">258+</b><span>automated tests across my projects</span></div>
       <div class="stat rv"><b data-count="2">2</b><span>published papers</span></div>
     </section>
 
@@ -307,6 +307,30 @@
             <div class="arch-row three"><button type="button" class="node" data-id="rules" data-info="Priority, allowed status changes and deadlines that count working hours only.">Rules<small>deadlines</small></button><button type="button" class="node" data-id="db" data-info="Stores tickets, people and equipment. Every value is sent as a parameter, which prevents SQL injection.">SQLite<small>data</small></button><button type="button" class="node" data-id="live" data-info="Server-Sent Events push new notifications to open browser tabs.">Live updates<small>SSE</small></button></div>
             <p class="arch-info" aria-live="polite">Hover or tap any part to see what it does.</p>
             <p class="arch-cap">Tested on Windows, macOS and Linux in CI</p>
+          </div>
+        </article>
+
+        <article class="feature f6">
+          <div class="feature-info">
+            <p class="tag">IT assets &amp; onboarding · ASP.NET Core</p>
+            <h3>Kitroom</h3>
+            <p>A portal for company equipment and access. Staff make a request, <strong>their manager approves it</strong>, and IT hands it over and tracks it until it comes back. It has a searchable asset register with <strong>printable barcode labels</strong>, loans, repairs and spreadsheet import. <strong>Starter and leaver checklists</strong> assign kit, remove access and close accounts. The demo lets you try all three roles.</p>
+            <ul class="metrics"><li><b>23</b><span>end-to-end tests</span></li><li><b>3</b><span>user roles</span></li></ul>
+            <div class="chips sm"><span>C#</span><span>ASP.NET Core</span><span>PostgreSQL</span><span>SQL</span><span>JavaScript</span><span>Docker</span><span>GitHub Actions</span></div>
+            <div class="cta">
+              <a class="btn mag" href="https://kitroom-50n3.onrender.com" target="_blank" rel="noopener" aria-label="Kitroom live demo">Live demo <svg class="ic"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost mag" href="https://github.com/Mahyadmi/kitroom" target="_blank" rel="noopener" aria-label="Kitroom code on GitHub">GitHub <svg class="ic"><use href="#i-arrow"/></svg></a>
+            </div>
+            <p class="demo-note">The demo sleeps when nobody is using it, so it can take a minute to open.</p>
+          </div>
+          <div class="arch" aria-label="Architecture of Kitroom" data-edges="ui>api,api>req,api>assets,api>people,req>db,assets>db,people>db">
+            <svg class="wires" aria-hidden="true"></svg>
+            <div class="arch-row"><button type="button" class="node" data-id="ui" data-info="One interface for staff, managers and IT, on desktop and phone.">Web app<small>staff · managers · IT</small></button></div>
+            <div class="arch-row"><button type="button" class="node hl" data-id="api" data-info="Checks who is asking and what they may see on every request, so a closed account is signed out at once.">API<small>sign-in · permissions</small></button></div>
+            <div class="arch-row three"><button type="button" class="node" data-id="req" data-info="Moves each request from the person to their manager, then to IT. Only their own manager can approve it.">Requests<small>approvals</small></button><button type="button" class="node" data-id="assets" data-info="Tracks every item. Two people can never hand out the same laptop, even at the same moment.">Assets<small>register</small></button><button type="button" class="node" data-id="people" data-info="Checklists for starters and leavers, shared between IT and the manager.">People<small>checklists</small></button></div>
+            <div class="arch-row"><button type="button" class="node" data-id="db" data-info="Stores everything, with rules in the database itself. Every value is sent as a parameter, which prevents SQL injection.">PostgreSQL<small>data · activity log</small></button></div>
+            <p class="arch-info" aria-live="polite">Hover or tap any part to see what it does.</p>
+            <p class="arch-cap">Tested against a real database in CI</p>
           </div>
         </article>
 
@@ -792,6 +816,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=20261226l"></script>
+  <script src="script.js?v=20261227a"></script>
 </body>
 </html>
