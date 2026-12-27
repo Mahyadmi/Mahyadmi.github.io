@@ -318,6 +318,8 @@ document.addEventListener('click', e => {
   const h = a.href;
   if (/CV_IT_Specialist\.pdf/.test(h)) track('cv-download-it', 'Downloaded IT Specialist CV');
   else if (/CV_Software_Web_Developer\.pdf/.test(h)) track('cv-download-software', 'Downloaded Software / Web CV');
+  else if (/CV_WordPress_Developer\.pdf/.test(h)) track('cv-download-wordpress', 'Downloaded WordPress Developer CV');
+  else if (/CV_DotNet_Developer\.pdf/.test(h)) track('cv-download-dotnet', 'Downloaded .NET Developer CV');
   else if (/linkedin\.com/.test(h)) track('click-linkedin', 'Clicked LinkedIn');
   else if (/github\.com/.test(h)) track('click-github', 'Clicked GitHub');
   else if (/^mailto:/.test(h)) track('click-email', 'Clicked email');
@@ -343,6 +345,8 @@ document.addEventListener('click', e => {
     { g: 'Go to', t: 'IT support page', i: '🛠️', k: 'helpdesk 1st 2nd line recruiter hire', run: () => { location.href = '/it-support/'; } },
     { g: 'Actions', t: 'Download IT Specialist CV', i: '📄', s: 'PDF', k: 'resume support', run: () => { track('cv-download-it', 'Downloaded IT Specialist CV'); open('assets/Mahyad_Mirzabagheri_CV_IT_Specialist.pdf')(); } },
     { g: 'Actions', t: 'Download Software / Web CV', i: '📄', s: 'PDF', k: 'resume developer engineer', run: () => { track('cv-download-software', 'Downloaded Software / Web CV'); open('assets/Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf')(); } },
+    { g: 'Actions', t: 'Download WordPress Developer CV', i: '📄', s: 'PDF', k: 'resume woocommerce php', run: () => { track('cv-download-wordpress', 'Downloaded WordPress Developer CV'); open('assets/Mahyad_Mirzabagheri_CV_WordPress_Developer.pdf')(); } },
+    { g: 'Actions', t: 'Download .NET Developer CV', i: '📄', s: 'PDF', k: 'resume dotnet c# csharp', run: () => { track('cv-download-dotnet', 'Downloaded .NET Developer CV'); open('assets/Mahyad_Mirzabagheri_CV_DotNet_Developer.pdf')(); } },
     { g: 'Actions', t: 'Copy email address', i: '📋', s: 'me@mahyad.uk', k: 'mail contact', run: async () => { try { await navigator.clipboard.writeText('me@mahyad.uk'); showToast('Email copied to clipboard'); } catch { showToast('me@mahyad.uk'); } } },
     { g: 'Actions', t: 'Send an email', i: '📨', s: 'me@mahyad.uk', k: 'mail contact', run: () => { track('click-email', 'Clicked email'); location.href = 'mailto:me@mahyad.uk'; } },
     { g: 'Actions', t: 'Switch light / dark mode', i: '🌓', k: 'theme dark light colour', run: () => $('#themeBtn') && $('#themeBtn').click() },
@@ -749,6 +753,7 @@ const cmds = {
   ],
   experience: () => [
     L('<span class="k">Feb 2026 — now</span>  Sortation Associate · Amazon UK, DST1 Stoke-on-Trent'),
+    L('<span class="k">2024 — now</span>      Website Developer (freelance, part-time) · Arvin Bokhar and other clients'),
     L('<span class="k">2017 — 2024</span>     IT Specialist (Support &amp; Web) · Arvin Bokhar Heating Industries'),
     L('<span class="k">2015 — 2016</span>     WordPress Developer (part-time) · Farstech Co.'),
   ],
@@ -772,6 +777,8 @@ const cmds = {
   cv: () => [
     L(link('assets/Mahyad_Mirzabagheri_CV_IT_Specialist.pdf', 'Mahyad_Mirzabagheri_CV_IT_Specialist.pdf')),
     L(link('assets/Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf', 'Mahyad_Mirzabagheri_CV_Software_Web_Developer.pdf')),
+    L(link('assets/Mahyad_Mirzabagheri_CV_WordPress_Developer.pdf', 'Mahyad_Mirzabagheri_CV_WordPress_Developer.pdf')),
+    L(link('assets/Mahyad_Mirzabagheri_CV_DotNet_Developer.pdf', 'Mahyad_Mirzabagheri_CV_DotNet_Developer.pdf')),
   ],
   contact: () => [
     L('email     <a href="mailto:me@mahyad.uk">me@mahyad.uk</a>'),
