@@ -748,7 +748,7 @@ const cmds = {
   ],
   skills: () => [
     L('IT &amp; networking', 'k'), L('  1st &amp; 2nd line support · Windows 10/11 · Microsoft 365 · TCP/IP · DNS · DHCP · subnetting · LAN / Wi-Fi'),
-    L('Software &amp; web', 'k'), L('  Python · C# / .NET MAUI · JavaScript · SQL · FastAPI · REST APIs · WordPress'),
+    L('Software &amp; web', 'k'), L('  Python · C# / .NET MAUI · JavaScript · SQL · FastAPI · REST APIs · WordPress · WooCommerce · Yoast SEO · Google Search Console'),
     L('Cloud &amp; DevOps', 'k'), L('  AWS Lambda · S3 · DynamoDB · API Gateway · SES · Docker · GitHub Actions · AWS SAM'),
   ],
   experience: () => [
@@ -763,6 +763,7 @@ const cmds = {
     L('Second Look  <span class="m">email safety checker · 41 tests</span>'), L('  ' + link('https://mahyad.uk/second-look/', 'demo') + '  ' + link('https://github.com/Mahyadmi/second-look', 'code')),
     L('Faultline  <span class="m">IT support practice game · 52 tests</span>'), L('  ' + link('https://mahyad.uk/faultline/', 'play') + '  ' + link('https://github.com/Mahyadmi/faultline', 'code')),
     L('Squeegee  <span class="m">t-shirt designer for WooCommerce · 44 tests</span>'), L('  ' + link('https://mahyad.uk/squeegee/', 'demo') + '  ' + link('https://github.com/Mahyadmi/squeegee', 'code')),
+    L('Manan Shahidi App  <span class="m">Android app for a WooCommerce shop · Kotlin</span>'), L('  ' + link('https://mananshahidi.ir/', 'shop')),
     L('Microservice Anti-Pattern Detector  <span class="m">8-service Docker prototype · MSc dissertation</span>'), L('  ' + link('https://mahyad.uk/microservice-antipattern-detector/presentation/', 'demo') + '  ' + link('https://github.com/Mahyadmi/microservice-antipattern-detector', 'code')),
     L('Simple Bank App  <span class="m">.NET MAUI · 57 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/SimpleBankApp', 'code')),
     L('Secure One-Time File Sharing  <span class="m">AWS serverless · 36 tests</span>'), L('  ' + link('https://github.com/Mahyadmi/secure-file-share-aws', 'code')),
