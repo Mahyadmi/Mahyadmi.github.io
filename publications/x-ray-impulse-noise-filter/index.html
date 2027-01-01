@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A combinational adaptive filter for suppressing impulse noise from X-ray images</title>
+  <meta name="description" content="Conference paper (2020) on an adaptive filter that removes impulse noise from X-ray images while keeping edges. Abstract, authors, results and link.">
+  <meta name="citation_title" content="A combinational adaptive filter for suppressing impulse noise from X-ray images">
+  <meta name="citation_author" content="Pooya Soleimani Abhari">
+  <meta name="citation_author" content="Said Talebi Tooti">
+  <meta name="citation_author" content="Mahyad Mirzabagheri">
+  <meta name="citation_author" content="Milad Mirzabagheri">
+  <meta name="citation_publication_date" content="2020">
+  <meta name="citation_conference_title" content="National Conference on Advanced Sciences and Technologies in Water, Energy and Environment">
+  <meta name="citation_language" content="en">
+  <meta name="citation_abstract_html_url" content="https://mahyad.uk/publications/x-ray-impulse-noise-filter/">
+  <meta name="theme-color" content="#04140d">
+  <meta property="og:title" content="A combinational adaptive filter for suppressing impulse noise from X-ray images">
+  <meta property="og:description" content="Conference paper (2020) on an adaptive filter that removes impulse noise from X-ray images while keeping edges. Abstract, authors, results and link.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mahyad.uk/publications/x-ray-impulse-noise-filter/">
+  <meta property="og:image" content="https://mahyad.uk/assets/og-image.png?v=3">
+  <link rel="canonical" href="https://mahyad.uk/publications/x-ray-impulse-noise-filter/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "A combinational adaptive filter for suppressing impulse noise from X-ray images", "name": "A combinational adaptive filter for suppressing impulse noise from X-ray images", "url": "https://mahyad.uk/publications/x-ray-impulse-noise-filter/", "sameAs": "https://en.civilica.com/doc/1006510/", "datePublished": "2020", "inLanguage": "en", "keywords": "Adaptive filter, Impulse noise, X-ray images, Noise removal", "identifier": "WEECONF01_015", "author": [{"@type": "Person", "name": "Pooya Soleimani Abhari"}, {"@type": "Person", "name": "Said Talebi Tooti"}, {"@type": "Person", "name": "Mahyad Mirzabagheri", "sameAs": "https://orcid.org/0009-0007-5869-1309"}, {"@type": "Person", "name": "Milad Mirzabagheri"}], "isPartOf": {"@type": "PublicationVolume", "name": "National Conference on Advanced Sciences and Technologies in Water, Energy and Environment"}}</script>
+  <script>(function(d){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+  <link rel="stylesheet" href="/style.css?v=20270101a">
+  <style>
+    .s-nav{max-width:var(--max);margin:0 auto;padding:18px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .s-nav .back{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:15px;min-height:44px}
+    .s-nav .back:hover{color:var(--em)}
+    .s-nav .mm{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--fill);color:#fff;font-weight:900;font-size:15px;letter-spacing:-.04em}
+    .paper{max-width:var(--max);margin:0 auto;padding:clamp(12px,2.5vw,32px) max(4vw,16px) 88px}
+    .paper h1{font-size:clamp(28px,3.5vw,46px);font-weight:900;letter-spacing:-.035em;line-height:1.06;max-width:24ch}
+    .paper .alt{margin-top:12px;font:600 18px/1.8 Tahoma,"Segoe UI",system-ui,sans-serif;color:var(--mute);text-align:left;max-width:70ch}
+    .p-auth{margin-top:16px;font-size:17px;max-width:80ch}
+    .p-auth strong{color:var(--em)}
+    .p-conf{margin-top:4px;color:var(--mute);font-size:16px;max-width:80ch}
+    .p-abs,.p-sec{margin-top:28px;max-width:76ch}
+    .paper h2{font-size:22px;font-weight:800;margin-bottom:10px}
+    .paper h2 small{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
+    .p-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+    .p-two [dir=rtl]{font-family:Tahoma,"Segoe UI",system-ui,sans-serif}
+    .p-two [dir=rtl] p{font-size:16px;line-height:2}
+    .p-two [dir=rtl] h2{letter-spacing:0}
+    .p-sec p{color:var(--mute);margin-bottom:12px}
+    .paper table{border-collapse:collapse;width:100%;max-width:520px;font-variant-numeric:tabular-nums}
+    .paper th,.paper td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}
+    .paper thead th{font-size:14px;font-weight:600;color:var(--mute)}
+    .p-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+    .p-other{margin-top:32px;color:var(--mute)}
+    .p-other a{color:var(--em);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+    @media (max-width:800px){.p-two{grid-template-columns:1fr;gap:0}}
+    @media (max-width:520px){.p-cta .btn{width:100%}}
+  </style>
+</head>
+<body>
+  <header class="s-nav">
+    <a class="back" href="/publications/">All publications</a>
+  </header>
+  <main class="paper">
+    <h1>A combinational adaptive filter for suppressing impulse noise from X-ray images</h1>
+    <p class="p-auth">Pooya Soleimani Abhari, Said Talebi Tooti, <strong>Mahyad Mirzabagheri</strong>, Milad Mirzabagheri</p>
+    <p class="p-conf">National Conference on Advanced Sciences and Technologies in Water, Energy and Environment, 2020. Conference paper in English.</p>
+    <section class="p-abs"><h2>Abstract</h2><p>This paper shows an efficient adaptive filter, to suppress impulse noise from X-ray images. This method has two levels. Firstly, according to the intensity, the pixels are categorized into the two groups, which are pixels containing noise and intact pixel, the noisy pixels that have been modified should be processed and the others will not be changed. In fact, the size of window is changing and this may maintain the edges. Two facts are taken into consideration the number of intact pixels and the noise level. The outcome from 200 images reveals that this filter is promising for noise removal.</p></section>
+    <section class="p-sec"><h2>Results reported in the paper</h2><p>Image quality after filtering, measured as peak signal-to-noise ratio (PSNR). Higher is better.</p>
+<table><thead><tr><th scope="col">Noise level</th><th scope="col">Median filter</th><th scope="col">Proposed filter</th></tr></thead><tbody><tr><th scope="row">30%</th><td>28.09</td><td><b>37.13</b></td></tr><tr><th scope="row">50%</th><td>25.69</td><td><b>33.94</b></td></tr></tbody></table></section>
+    <section class="p-sec"><h2>Keywords</h2><p>Adaptive filter, Impulse noise, X-ray images, Noise removal</p></section>
+    <div class="p-cta"><a class="btn" href="https://en.civilica.com/doc/1006510/" target="_blank" rel="noopener">View the paper on Civilica</a></div>
+    <p class="p-other">Other paper: <a href="/publications/biomass-steam-turbine-cycle/">Thermodynamic simulation of a steam turbine cycle for generating electrical energy from biomass</a></p>
+  </main>
+</body>
+</html>
